@@ -12,7 +12,7 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "gen:pricing-doc": "tsx scripts/gen-pricing-doc.ts",
+    "gen:pricing-doc": "tsx scripts/gen-pricing-doc.ts && prettier --write PRICING_SOURCES.md",
     "check-docs": "tsx scripts/check-docs.ts"
   },
   "dependencies": {

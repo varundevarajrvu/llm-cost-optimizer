@@ -1,0 +1,73 @@
+/**
+ * Verifies the required Markdown files exist at the repo root and that BUILD_LOG.md uses the
+ * required entry format. Word-count ranges are reported always and enforced with --strict
+ * (run that before submitting): npm run check-docs -- --strict
+ */
+import { existsSync, readFileSync } from "node:fs";
+
+interface DocRule {
+  file: string;
+  minWords?: number;
+  maxWords?: number;
+}
+
+const DOCS: DocRule[] = [
+  { file: "README.md" },
+  { file: "ARCHITECTURE.md" },
+  { file: "DEVLOG.md" },
+  { file: "BUILD_LOG.md" },
+  { file: "RETRO.md", minWords: 750, maxWords: 2000 },
+  { file: "TESTS.md" },
+  { file: "PRICING_SOURCES.md" },
+  { file: "MODEL_TIERS.md" },
+  { file: "PROMPTS.md" },
+  { file: "GTM.md", minWords: 300, maxWords: 700 },
+  { file: "UNIT_ECONOMICS.md", minWords: 300, maxWords: 700 },
+  { file: "CUSTOMER_CONVERSATIONS.md", minWords: 450 },
+  { file: "USER_INTERVIEWS.md", minWords: 450 },
+  { file: "LANDING_COPY.md" },
+  { file: "METRICS.md", minWords: 200, maxWords: 500 },
+];
+
+const strict = process.argv.includes("--strict");
+const errors: string[] = [];
+const warnings: string[] = [];
+
+const wordCount = (text: string) =>
+  text
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .split(/\s+/)
+    .filter((w) => /[A-Za-z0-9]/.test(w)).length;
+
+for (const doc of DOCS) {
+  if (!existsSync(doc.file)) {
+    errors.push(`${doc.file} is missing`);
+    continue;
+  }
+  const words = wordCount(readFileSync(doc.file, "utf8"));
+  const tooFew = doc.minWords !== undefined && words < doc.minWords;
+  const tooMany = doc.maxWords !== undefined && words > doc.maxWords;
+  if (tooFew || tooMany) {
+    const msg = `${doc.file}: ${words} words, expected ${doc.minWords ?? 0}–${doc.maxWords ?? "∞"}`;
+    (strict ? errors : warnings).push(msg);
+  }
+}
+
+if (!existsSync(".github/workflows/ci.yml")) errors.push(".github/workflows/ci.yml is missing");
+
+// BUILD_LOG entries must use the exact heading and field format.
+if (existsSync("BUILD_LOG.md")) {
+  const log = readFileSync("BUILD_LOG.md", "utf8");
+  const days = [...log.matchAll(/^## Day (\d) — (\d{4}-\d{2}-\d{2})$/gm)];
+  if (days.length === 0) errors.push("BUILD_LOG.md has no '## Day N — YYYY-MM-DD' entries");
+  for (const field of ["Hours worked", "Shipped today", "Learned", "Stuck on", "Tomorrow"]) {
+    const count = log.split(`**${field}:**`).length - 1;
+    if (count < days.length) errors.push(`BUILD_LOG.md: '**${field}:**' missing in some entries`);
+  }
+  if (strict && days.length < 6) errors.push(`BUILD_LOG.md has ${days.length} of 6 day entries`);
+}
+
+for (const w of warnings) console.warn(`warn: ${w}`);
+for (const e of errors) console.error(`error: ${e}`);
+if (errors.length > 0) process.exit(1);
+console.log(`Docs OK (${DOCS.length} files${strict ? ", strict" : ""}).`);
