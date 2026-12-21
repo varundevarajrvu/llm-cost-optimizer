@@ -3,6 +3,9 @@ import { Header } from "@/components/landing/Header";
 import { HeroPreview } from "@/components/landing/HeroPreview";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LeverCards } from "@/components/landing/LeverCards";
+import { StoryScroll } from "@/components/landing/StoryScroll";
+import { LoopVideo } from "@/components/media/LoopVideo";
+import { TiltCard } from "@/components/media/TiltCard";
 import { Footer, Faq, SocialProof } from "@/components/landing/Sections";
 import { Eyebrow } from "@/components/ui";
 import { heroExample, leverExamples } from "@/content/examples";
@@ -34,7 +37,7 @@ export default function Home() {
       </a>
       <Header />
       <main id="top">
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-28 sm:px-6 lg:grid-cols-[55fr_45fr] lg:pb-24 lg:pt-36">
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-28 sm:px-6 lg:grid-cols-[48fr_52fr] lg:pb-24 lg:pt-36">
           <div>
             <h1 className="max-w-[18ch] text-balance font-serif text-5xl leading-[1.05] text-ink sm:text-6xl lg:text-[64px]">
               {COPY.hero.headline}
@@ -57,7 +60,17 @@ export default function Home() {
               )}
             </div>
           </div>
-          <HeroPreview result={heroExample()} />
+          <div className="relative">
+            <LoopVideo
+              eager
+              src="/media/hero.mp4"
+              poster="/media/hero-poster.jpg"
+              label="Animation: a tall stack of coins shrinks to a short one as a cheaper model, caching and batch pricing are applied."
+            />
+            <TiltCard className="relative -mt-6 ml-auto w-[92%] sm:-mt-10 sm:w-[70%]">
+              <HeroPreview result={heroExample()} />
+            </TiltCard>
+          </div>
         </section>
 
         <section aria-label="Providers covered" className="border-y border-line bg-surface">
@@ -65,6 +78,8 @@ export default function Home() {
             Prices from {PROVIDERS.map((p) => PROVIDER_NAMES[p]).join(", ")} · checked {checkedOn}
           </p>
         </section>
+
+        <StoryScroll />
 
         <section
           id="how-it-works"
