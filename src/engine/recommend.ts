@@ -119,9 +119,13 @@ export function chooseStrategy(catalog: Catalog, line: WorkloadLine): PricedStra
   return winner.bestMicros < keep.bestMicros ? winner : keep;
 }
 
-/** Routing is off for must_stay_frontier: every request must stay on a tier-1 model. */
+/**
+ * Routing is off for must_stay_frontier: every request must stay on a tier-1 model. It also
+ * needs the current model to meet the bar, because it keeps handling the hard requests.
+ */
 export function bestRoute(catalog: Catalog, line: WorkloadLine): PricedStrategy | undefined {
   if (line.quality === "must_stay_frontier") return undefined;
+  if (catalog.tierOf(line.modelId, line.taskType) > MAX_TIER[line.quality]) return undefined;
   const share = ROUTING_EASY_SHARE[line.taskType];
   const currentPrice = findModel(catalog, line.modelId).inputPer1M;
   const routes = eligibleModels(catalog, line, ROUTING_TARGET_MAX_TIER)

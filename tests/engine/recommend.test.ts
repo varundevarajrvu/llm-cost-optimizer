@@ -65,6 +65,14 @@ describe("routing", () => {
     }
   });
 
+  it("never keeps hard requests on a current model that fails the quality bar", () => {
+    // Small is tier 4 for agentic work, so it can't be the "hard requests" half of a route.
+    const l = line({ modelId: "small", taskType: "agentic_multistep", quality: "good_enough" });
+    const result = analyzeLine(l, fixtureCatalog([BIG, MID, SMALL]));
+    expect(result.strategy.kind).not.toBe("route");
+    expect(result.warnings.some((w) => w.includes("below your stated quality bar"))).toBe(true);
+  });
+
   it("is off for must_stay_frontier", () => {
     const result = analyzeLine({ ...chat, quality: "must_stay_frontier" }, catalog);
     expect(result.strategy.kind).toBe("keep");
