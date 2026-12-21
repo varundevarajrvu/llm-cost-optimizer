@@ -47,4 +47,6 @@ All prices come from official pages, read as raw markdown/HTML on 2026-12-21. Se
 - Tier placements are v0 judgment calls from provider model pages. Back them with benchmark links in MODEL_TIERS.md.
 - Minimum cacheable length is unpublished for Mistral, DeepSeek, Groq, Together and Gemini Flash-Lite (TODO_VERIFY).
 - Configure Supabase (run `supabase/migrations/0001_init.sql`), an LLM key, and Resend with a verified domain; then test the full flow on the live URL.
-- Lighthouse/axe pass; screenshots and demo video for the README.
+- Lighthouse on the local production build: Accessibility 100, Best Practices 100, SEO 100, Performance 85. FCP/LCP 0.9 s, CLS 0.004, but TBT 590 ms and ~82 KiB of unused JS. Likely causes: Zod and the whole engine and catalog hydrate with the calculator, plus Motion. Next step: lazy-load the results half of the calculator and check whether `zod/mini` is enough on the client.
+- Vercel: the first CLI deploy built in 41 s; the next two (one Git-triggered, one CLI) sat in UNKNOWN with no logs. The live site kept serving the first deploy.
+- Screenshots and demo video for the README.

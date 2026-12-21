@@ -57,4 +57,4 @@ Push to `main`: Vercel builds and deploys automatically (the GitHub repo is conn
 
 ## Accessibility
 
-Labels on every input, keyboard-navigable line editor and tabs (arrow keys), visible focus rings, `aria-live` results, a table alternative for the chart, semantic headings, and `prefers-reduced-motion` respected everywhere. Lighthouse/axe score: _to be recorded_.
+Labels on every input, keyboard-navigable line editor and tabs (arrow keys), visible focus rings, `aria-live` results, a table alternative for the chart, semantic headings, and `prefers-reduced-motion` respected everywhere. Lighthouse (production build, mobile, 2026-12-21): **Accessibility 100**, Best Practices 100, SEO 100, Performance 85. Performance is held back by Total Blocking Time (590 ms) from hydrating the calculator; see DEVLOG.
