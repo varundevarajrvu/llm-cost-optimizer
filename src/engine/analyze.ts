@@ -74,6 +74,7 @@ export function analyzeLine(line: WorkloadLine, catalog: Catalog = DEFAULT_CATAL
   return {
     lineId: line.id,
     label: line.label,
+    taskType: line.taskType,
     currentModelId: line.modelId,
     strategy,
     stages: { current, afterModel, afterCaching, afterBatch },

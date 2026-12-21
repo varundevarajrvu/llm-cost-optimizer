@@ -1,0 +1,340 @@
+"use client";
+
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useState } from "react";
+import {
+  COMMITTED_DISCOUNT,
+  DEFAULT_CACHE_TTL_MINUTES,
+  HONEST_THRESHOLD_USD,
+  MAX_CACHE_HIT_RATE,
+  REASONING_OUTPUT_MULTIPLIER,
+  ROUTING_EASY_SHARE,
+} from "@/data/assumptions";
+import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
+import { formatUsd } from "@/engine/money";
+import type { LeverOutcome, LineResult, WorkloadResult } from "@/engine/types";
+import { TASK_LABEL } from "../calculator/labels";
+import { Card, cx, Eyebrow } from "../ui";
+import { LeverChart, LEVER_COLORS } from "./LeverChart";
+import { MoneyNumber } from "./MoneyNumber";
+
+const nameOf = (id: string) => MODELS.find((m) => m.modelId === id)?.displayName ?? id;
+
+interface ResultsViewProps {
+  result: WorkloadResult;
+  /** Shown in the "already efficient" card (price-drop alert signup). */
+  efficientSlot?: React.ReactNode;
+  /** Shown in the Meterline card (book a call). */
+  meterlineSlot?: React.ReactNode;
+}
+
+export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsViewProps) {
+  const { totals } = result;
+  return (
+    <div className="flex flex-col gap-6" aria-live="polite">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card className="p-5">
+          <Eyebrow>Current monthly</Eyebrow>
+          <MoneyNumber
+            micros={totals.currentMicros}
+            suffix="/mo"
+            className="mt-2 text-3xl font-semibold"
+          />
+        </Card>
+        <Card className="p-5">
+          <Eyebrow>Optimised monthly</Eyebrow>
+          <MoneyNumber
+            micros={totals.optimisedMicros}
+            suffix="/mo"
+            className="mt-2 text-3xl font-semibold"
+          />
+        </Card>
+        <div className="rounded-[8px] bg-accent-soft p-5">
+          <Eyebrow>Annual savings</Eyebrow>
+          <MoneyNumber
+            micros={totals.annualSavingsMicros}
+            suffix="/yr"
+            className="mt-1 font-serif text-5xl text-accent"
+          />
+          <p className="num mt-1 text-sm text-ink">
+            {formatUsd(totals.monthlySavingsMicros)} a month
+          </p>
+        </div>
+      </div>
+
+      {result.highSavings && (
+        <div className="rounded-[8px] bg-ink p-6 text-white sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div>
+            <p className="text-lg font-semibold">Capture more with committed capacity</p>
+            <p className="mt-1 max-w-[60ch] text-sm text-white/80">
+              Meterline sells committed-use capacity at a flat {COMMITTED_DISCOUNT * 100}% below
+              list price. On your optimised spend that&apos;s another{" "}
+              <span className="num font-semibold text-white">
+                {formatUsd(totals.committedSavingsMicros)}/mo
+              </span>
+              , on top of the savings above.
+            </p>
+          </div>
+          <div className="mt-4 shrink-0 sm:mt-0">{meterlineSlot}</div>
+        </div>
+      )}
+
+      {result.alreadyEfficient ? (
+        <Card className="border-warn/30 p-6">
+          <p className="text-lg font-semibold text-ink">Your setup is already efficient.</p>
+          <p className="mt-1 max-w-[65ch] text-sm text-muted">
+            We found {formatUsd(totals.monthlySavingsMicros)} a month in savings, under our $
+            {HONEST_THRESHOLD_USD} bar for &ldquo;worth changing anything&rdquo;. We won&apos;t
+            pretend otherwise. Prices drop often, though: we can tell you when they do for your
+            stack.
+          </p>
+          {efficientSlot && <div className="mt-4">{efficientSlot}</div>}
+        </Card>
+      ) : (
+        <Card className="p-5 sm:p-6">
+          <LeverChart result={result} />
+        </Card>
+      )}
+
+      <section aria-labelledby="per-line-heading">
+        <h3 id="per-line-heading" className="mb-3 text-sm font-semibold text-ink">
+          Line by line
+        </h3>
+        <div className="flex flex-col gap-3">
+          {result.lines.map((line) => (
+            <LineRow key={line.lineId} line={line} />
+          ))}
+        </div>
+      </section>
+
+      <HowWeCalculated result={result} />
+    </div>
+  );
+}
+
+function strategyText(line: LineResult): string {
+  const { strategy } = line;
+  if (strategy.kind === "switch") return nameOf(strategy.slices[0].modelId);
+  if (strategy.kind === "route") {
+    const [main, easy] = strategy.slices;
+    return `${nameOf(main.modelId)} + ${Math.round(easy.share * 100)}% routed to ${nameOf(easy.modelId)}`;
+  }
+  return `Keep ${nameOf(line.currentModelId)}`;
+}
+
+function LineRow({ line }: { line: LineResult }) {
+  const [open, setOpen] = useState(false);
+  const saving = line.stages.current - line.stages.afterBatch;
+  const panelId = `options-${line.lineId}`;
+
+  return (
+    <Card className="overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="grid w-full gap-3 p-4 text-left sm:grid-cols-[1.2fr_2fr_auto] sm:items-center sm:p-5"
+      >
+        <div>
+          <p className="font-medium text-ink">{line.label}</p>
+          <p className="text-xs text-muted">{nameOf(line.currentModelId)}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <span className="num text-muted">{formatUsd(line.stages.current)}/mo</span>
+          <ArrowRight size={14} className="text-muted" aria-hidden />
+          <span className="font-medium text-ink">{strategyText(line)}</span>
+          <span className="num text-muted">{formatUsd(line.stages.afterBatch)}/mo</span>
+        </div>
+        <div className="flex items-center gap-3 sm:justify-end">
+          <span className={cx("num font-semibold", saving > 0 ? "text-accent" : "text-muted")}>
+            {saving > 0 ? `−${formatUsd(saving)}/mo` : "No change"}
+          </span>
+          <ChevronDown
+            size={16}
+            aria-hidden
+            className={cx("text-muted transition-transform duration-200", open && "rotate-180")}
+          />
+        </div>
+        <p className="text-sm text-muted sm:col-span-3">{line.reason}</p>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={panelId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-line"
+          >
+            <div className="flex flex-col gap-5 p-4 sm:p-5">
+              <LeverList levers={line.levers} />
+              {line.warnings.length > 0 && (
+                <ul className="flex flex-col gap-1">
+                  {line.warnings.map((w) => (
+                    <li key={w} className="text-xs text-warn">
+                      {w}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <OptionsTable line={line} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </Card>
+  );
+}
+
+const LEVER_NAME: Record<LeverOutcome["key"], string> = {
+  switch: "Cheaper model",
+  route: "Routing",
+  caching: "Prompt caching",
+  batch: "Batch",
+};
+
+function LeverList({ levers }: { levers: LeverOutcome[] }) {
+  return (
+    <div>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+        Levers, in the order applied
+      </p>
+      <ul className="flex flex-col gap-1.5 text-sm">
+        {levers.map((l) => (
+          <li key={l.key} className="flex items-start gap-2">
+            <span
+              aria-hidden
+              className="mt-1.5 size-2 shrink-0 rounded-full"
+              style={{ background: l.status === "applied" ? LEVER_COLORS[l.key] : "var(--border)" }}
+            />
+            <span className="flex-1">
+              <span className="font-medium text-ink">{LEVER_NAME[l.key]}</span>{" "}
+              <span className="text-muted">{l.note}</span>
+            </span>
+            <span className="num shrink-0 text-ink">
+              {l.savingsMicros > 0 ? `−${formatUsd(l.savingsMicros)}` : "–"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function OptionsTable({ line }: { line: LineResult }) {
+  if (line.options.length === 0) {
+    return (
+      <p className="text-sm text-muted">
+        No other model in our catalog meets this line&apos;s quality bar for{" "}
+        {TASK_LABEL[line.taskType].toLowerCase()}.
+      </p>
+    );
+  }
+  return (
+    <div className="overflow-x-auto">
+      <table className="num w-full min-w-[520px] text-sm">
+        <caption className="mb-2 text-left text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+          Top {line.options.length} alternatives that meet your quality bar
+        </caption>
+        <thead>
+          <tr className="border-b border-line text-left text-xs text-muted">
+            <th scope="col" className="py-2 font-medium">
+              Model
+            </th>
+            <th scope="col" className="py-2 font-medium">
+              Tier
+            </th>
+            <th scope="col" className="py-2 text-right font-medium">
+              Monthly
+            </th>
+            <th scope="col" className="py-2 pl-4 font-medium">
+              Trade-off
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {line.options.map((o) => (
+            <tr key={o.modelId} className="border-b border-line/70 align-top">
+              <th scope="row" className="py-2 pr-2 text-left font-normal">
+                {o.displayName}
+                <span className="block text-xs text-muted">{PROVIDER_NAMES[o.provider]}</span>
+              </th>
+              <td className="py-2">{o.qualityTier}</td>
+              <td className="py-2 text-right">{formatUsd(o.monthlyMicros)}</td>
+              <td className="py-2 pl-4 font-sans text-xs text-muted">{o.tradeOff}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function HowWeCalculated({ result }: { result: WorkloadResult }) {
+  return (
+    <details className="group rounded-[8px] border border-line bg-surface p-5">
+      <summary className="cursor-pointer list-none text-sm font-semibold text-ink">
+        <span className="flex items-center justify-between">
+          How we calculated this
+          <ChevronDown
+            size={16}
+            aria-hidden
+            className="text-muted transition-transform group-open:rotate-180"
+          />
+        </span>
+      </summary>
+      <ul className="mt-4 flex max-w-[75ch] list-disc flex-col gap-2 pl-5 text-sm text-muted">
+        <li>
+          Prices are each provider&apos;s published list prices, checked {result.pricingVersion}.
+          This report keeps those prices even if they change later.
+        </li>
+        <li>
+          Levers apply in order: model choice (switch, routing, or keep), then prompt caching on the
+          chosen model, then batch on the share that can wait. Each lever&apos;s saving is the drop
+          from the previous step, so nothing is counted twice.
+        </li>
+        <li>
+          Quality tiers are rated per task type. &ldquo;Must stay frontier&rdquo; allows tier 1
+          only, &ldquo;good enough&rdquo; tier 1–2, &ldquo;cheapest that works&rdquo; tier 1–3. We
+          never suggest a model whose context window is smaller than your requests, or one missing
+          tool calling (agentic) or JSON output (extraction).
+        </li>
+        <li>
+          Routing assumes this share of requests is easy enough for a small model: chat and RAG{" "}
+          {ROUTING_EASY_SHARE.chat * 100}%, classification{" "}
+          {ROUTING_EASY_SHARE.classification_extraction * 100}%, summarisation{" "}
+          {ROUTING_EASY_SHARE.summarisation * 100}%, code {ROUTING_EASY_SHARE.code_generation * 100}
+          %, agentic {ROUTING_EASY_SHARE.agentic_multistep * 100}%.
+        </li>
+        <li>
+          Caching: the first request in each cache lifetime pays the write price (default{" "}
+          {DEFAULT_CACHE_TTL_MINUTES} minutes when a provider doesn&apos;t publish one), later ones
+          pay the read price, capped at {MAX_CACHE_HIT_RATE * 100}% hits. Prefixes under a
+          provider&apos;s minimum get no caching. Automatic caching (OpenAI, Gemini 4, DeepSeek,
+          Groq, Together) is already in your current bill, so we don&apos;t count it as new savings.
+        </li>
+        <li>
+          Batch and caching discounts are combined only where the provider says they stack;
+          otherwise we take the cheaper of the two.
+        </li>
+        <li>
+          Models that reason by default bill hidden thinking tokens as output; we assume{" "}
+          {REASONING_OUTPUT_MULTIPLIER}x output tokens when suggesting one. Different tokenizers can
+          count the same text differently by 10–30%; we use your token numbers as-is.
+        </li>
+        <li>
+          DeepSeek is priced at its peak rate (off-peak is half). A month is 30 days. All figures in
+          USD.
+        </li>
+        <li>
+          Meterline&apos;s committed capacity is a flat {COMMITTED_DISCOUNT * 100}% off list price,
+          applied last and shown separately.
+        </li>
+      </ul>
+    </details>
+  );
+}

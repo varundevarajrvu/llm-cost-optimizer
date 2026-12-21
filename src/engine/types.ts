@@ -153,6 +153,7 @@ export interface ModelOption {
 export interface LineResult {
   lineId: string;
   label: string;
+  taskType: TaskType;
   currentModelId: string;
   strategy: Strategy;
   /** Cost after each stage, in lever order. */
