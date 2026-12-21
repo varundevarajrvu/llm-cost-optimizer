@@ -25,7 +25,7 @@ export function Button({ variant = "primary", className, ...props }: ButtonProps
   );
 }
 
-export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       {...props}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion, useInView } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { analyzeWorkload } from "@/engine/analyze";
 import { DEFAULT_CATALOG } from "@/engine/catalog";
@@ -50,6 +50,9 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   const loaded = useRef(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const focusLineId = useRef<string | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+  // The mobile action bar belongs to the form: only show it while the form is on screen.
+  const formInView = useInView(formRef, { amount: 0.05 });
 
   // Restore saved form after hydration (reading storage during render would mismatch the server HTML).
   useEffect(() => {
@@ -206,7 +209,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
 
   return (
     <div className="flex flex-col gap-10">
-      <Card className="p-5 sm:p-8">
+      <Card ref={formRef} className="p-5 sm:p-8">
         <ModeTabs mode={mode} onChange={setMode} />
 
         <div className="mt-6">
@@ -287,7 +290,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
       </Card>
 
       {/* Mobile: live estimate and the main action stay in reach. */}
-      {mode === "manual" && (
+      {mode === "manual" && formInView && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:hidden">
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-muted">
