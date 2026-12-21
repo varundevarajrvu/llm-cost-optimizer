@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LLM Cost Optimizer (working title)
 
-## Getting Started
+A free tool that tells an engineer or founder exactly how much their LLM API bill could drop. Describe your workload and see current vs optimised monthly spend, which cheaper models still meet your quality bar, and which pricing levers (prompt caching, batch, routing) you're leaving on the table. Built as the Credex Round 1 take-home for "Meterline".
 
-First, run the development server:
+> Status (Day 1, 2026-12-21): the deterministic cost engine, pricing catalog and tests are in. The UI, AI intake, sharing and deploy land on Days 2–3. Screenshots, the demo video and the live URL will be added here.
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev               # http://localhost:3000
+npm test                  # engine tests (no API keys needed)
+npm run lint && npm run typecheck
+npm run gen:pricing-doc   # regenerate PRICING_SOURCES.md from src/data/pricing.ts
+npm run check-docs        # required docs present (add -- --strict before submitting)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment variables: see `.env.example`. None are needed to run the engine or its tests.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/data/pricing.ts`: every price, with its source URL and checked date (single source of truth)
+- `src/data/tiers.ts`: quality tier per model per task type
+- `src/data/assumptions.ts`: every non-price number the engine uses, with the reason
+- `src/engine/`: pure, deterministic cost engine (no I/O, no AI)
+- `tests/`: Vitest suite
 
-## Learn More
+## Decisions
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+_Five trade-offs and why. To be written as the build progresses._
