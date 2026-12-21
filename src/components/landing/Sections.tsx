@@ -5,6 +5,7 @@ import { MODELS, PRICING_VERSION } from "@/data/pricing";
 import { PROVIDERS } from "@/engine/types";
 import { BRAND } from "@/lib/brand";
 import { Eyebrow } from "../ui";
+import { Wordmark } from "../Wordmark";
 
 export function SocialProof() {
   return (
@@ -88,9 +89,9 @@ export function Footer({ checkedOn }: { checkedOn: string }) {
     <footer className="border-t border-line bg-surface">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-10 text-sm text-muted sm:flex-row sm:justify-between sm:px-6">
         <p>
-          <span className="font-semibold text-ink">{BRAND.name}</span> · a free tool from{" "}
-          {BRAND.partner} (fictional, for the Credex assignment). Prices checked {checkedOn}; USD;
-          list prices, standard tier.
+          <Wordmark size="sm" className="mr-1 align-middle" /> · a free tool from {BRAND.partner}{" "}
+          (fictional, for the Credex assignment). Prices checked {checkedOn}; USD; list prices,
+          standard tier.
         </p>
         <a href={BRAND.githubUrl} className="hover:text-ink" rel="noopener noreferrer">
           Source on GitHub

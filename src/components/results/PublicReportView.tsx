@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { MODELS } from "@/data/pricing";
 import { formatUsd } from "@/engine/money";
-import { BRAND } from "@/lib/brand";
+import { Wordmark } from "../Wordmark";
 import type { PublicReport } from "@/server/reports";
 import { TASK_LABEL } from "../calculator/labels";
 import { Card } from "../ui";
@@ -26,8 +26,8 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
 
   return (
     <div className="flex flex-col gap-8">
-      <Link href="/" className="text-[15px] font-semibold tracking-tight text-ink">
-        {BRAND.name}
+      <Link href="/" className="inline-flex min-h-11 w-fit items-center">
+        <Wordmark />
       </Link>
 
       <div className="flex flex-col gap-4 rounded-[8px] bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between">

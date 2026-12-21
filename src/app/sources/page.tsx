@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MODELS, PRICING_VERSION, PROVIDER_NAMES } from "@/data/pricing";
 import { getTierPlacement } from "@/data/tiers";
 import { PROVIDERS, TASK_TYPES } from "@/engine/types";
+import { Wordmark } from "@/components/Wordmark";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -27,8 +28,8 @@ const TASK_SHORT: Record<string, string> = {
 export default function SourcesPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <Link href="/" className="text-[15px] font-semibold tracking-tight text-ink">
-        {BRAND.name}
+      <Link href="/" className="inline-flex min-h-11 items-center">
+        <Wordmark />
       </Link>
       <h1 className="mt-8 font-serif text-5xl text-ink">Sources</h1>
       <p className="mt-3 max-w-[65ch] text-muted">

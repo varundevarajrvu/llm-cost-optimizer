@@ -35,7 +35,13 @@ export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28 }}>
-        <span>{BRAND.name}</span>
+        <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <span style={{ display: "flex", flexDirection: "column", gap: 5, width: 26 }}>
+            <span style={{ height: 5, background: "#1C1917" }} />
+            <span style={{ height: 5, background: "#0F766E" }} />
+          </span>
+          <span style={{ fontFamily: "Instrument Serif", fontSize: 40 }}>{BRAND.name}</span>
+        </span>
         <span style={{ color: "#6B6560" }}>LLM cost report</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
