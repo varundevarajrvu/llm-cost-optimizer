@@ -23,36 +23,49 @@ export function HeroPreview({
   const { totals } = result;
   const saved = totals.monthlySavingsMicros || 1;
   return (
-    <div className="overflow-hidden rounded-[8px] border border-line bg-surface shadow-soft">
-      {media && <div className="border-b border-line bg-[#fafaf7]">{media}</div>}
-      <div className="p-5">
-        <div className="flex items-baseline justify-between">
+    <div className="overflow-hidden rounded-[10px] bg-surface text-ink shadow-[0_24px_48px_-24px_rgb(0_0_0/0.5)]">
+      {/* The punchline sits at the top of the card so it’s above the fold on a laptop. */}
+      <div className="flex items-end justify-between gap-4 px-6 pt-5">
+        <div>
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-            Example report
+            Example report · annual savings
           </p>
-          <p className="text-xs text-muted">2 workloads</p>
+          <MoneyNumber
+            micros={totals.annualSavingsMicros}
+            className="mt-1 font-serif text-5xl leading-none text-accent"
+          />
         </div>
-        <ul className="mt-4 flex flex-col divide-y divide-line">
+        <p className="num pb-1 text-sm text-muted">
+          {formatUsd(totals.currentMicros)} → {formatUsd(totals.optimisedMicros)}/mo
+        </p>
+      </div>
+      {media && (
+        <div className="mt-4 aspect-[2/1] overflow-hidden border-y border-line bg-film [&_img]:h-full [&_img]:object-cover [&_video]:h-full [&_video]:object-cover">
+          {media}
+        </div>
+      )}
+      <div className="px-6 pb-5">
+        <ul className="flex flex-col divide-y divide-line">
           {result.lines.map((l) => (
-            <li key={l.lineId} className="py-3 text-sm">
+            <li key={l.lineId} className="py-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-medium text-ink">{l.label}</span>
+                <span className="font-medium">{l.label}</span>
                 <span className="num flex items-center gap-1.5 text-muted">
-                  {formatUsd(l.stages.current, { cents: false })}
-                  <ArrowRight size={12} aria-hidden />
+                  {formatUsd(l.stages.current)}
+                  <ArrowRight size={14} aria-hidden />
                   <span className="font-semibold text-accent">
-                    {formatUsd(l.stages.afterBatch, { cents: false })}
+                    {formatUsd(l.stages.afterBatch)}
                   </span>
                   /mo
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-muted">
+              <p className="mt-0.5 text-sm text-muted">
                 {nameOf(l.currentModelId)} → {nameOf(l.strategy.slices.at(-1)!.modelId)}
               </p>
             </li>
           ))}
         </ul>
-        <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-line" aria-hidden>
+        <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-line" aria-hidden>
           {LEVERS.map((k, i) =>
             totals.byLever[k] > 0 ? (
               <motion.div
@@ -68,13 +81,6 @@ export function HeroPreview({
               />
             ) : null,
           )}
-        </div>
-        <div className="mt-4 flex items-end justify-between">
-          <p className="text-sm text-muted">Annual savings</p>
-          <MoneyNumber
-            micros={totals.annualSavingsMicros}
-            className="font-serif text-4xl text-accent"
-          />
         </div>
       </div>
     </div>

@@ -1,20 +1,37 @@
 @import "tailwindcss";
 
-/* Design tokens (Frontend & UI/UX guide §3). One accent, used for savings only. */
+/*
+ * "Spruce & Saffron". Dark spruce bands (hero, results summary, footer) alternate with ivory
+ * paper. Money is the one colour with a fixed meaning: emerald on light, lime on dark.
+ * Each lever has its own hue. Text contrast is AA or better everywhere.
+ */
 :root {
-  --bg: #fafaf9;
+  --bg: #f6f1e7; /* ivory paper */
   --surface: #ffffff;
-  --border: #e7e5e4;
-  --text: #1c1917;
-  --muted: #6b6560; /* darkened from #78716C to pass WCAG AA on --bg */
-  --accent: #0f766e;
-  --accent-soft: #ccfbf1;
-  --warn: #b45309;
-  --danger: #b91c1c;
-  --lever-switch: #0f766e;
-  --lever-route: #475569;
-  --lever-caching: #d97706;
-  --lever-batch: #a8a29e;
+  --border: #e3dccd;
+  --text: #10211d;
+  --muted: #5e6b66;
+  --accent: #0e7a56; /* emerald: money on light */
+  --accent-hover: #0b6447;
+  --accent-soft: #e6f2ec;
+  --warn: #9a5b00;
+  --danger: #b3412a;
+
+  --spruce: #0b2a24;
+  --spruce-2: #123b33;
+  --spruce-line: #1f4a40;
+  --on-dark-muted: #a7bdb5;
+  --lime: #c6f36b; /* money on dark */
+
+  --lever-switch: #0e7a56;
+  --lever-route: #6cc3e0;
+  --lever-caching: #f2a93b;
+  --lever-batch: #a99bf5;
+
+  /* The films were rendered on this paper colour; their panels match it so no seam shows. */
+  --film-paper: #fafaf7;
+
+  --focus: var(--accent);
 }
 
 @theme inline {
@@ -24,28 +41,65 @@
   --color-ink: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
+  --color-spruce: var(--spruce);
+  --color-spruce-2: var(--spruce-2);
+  --color-spruce-line: var(--spruce-line);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-lime: var(--lime);
+  --color-film: var(--film-paper);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-instrument-serif);
-  /* Smallest text size is 13px (Tailwind's text-xs). */
+  /* Type scale: 12 eyebrow · 13 meta · 16 body · 18 lead · 20 card titles · 28 · 40 · 64. */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.25rem;
-  --radius-input: 6px;
-  --radius-card: 8px;
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.04);
+  --shadow-soft: 0 1px 2px rgb(16 33 29 / 0.06);
 }
 
 html {
-  scroll-padding-top: 72px;
+  scroll-padding-top: 80px;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-inter), system-ui, sans-serif;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* One container and one left edge for every section. */
+.page {
+  width: 100%;
+  max-width: 1248px; /* 1200 content + 2 × 24 gutters */
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+/* 96px vertical rhythm for every section (64px on phones). */
+.section {
+  padding-block: 64px;
+}
+@media (min-width: 768px) {
+  .section {
+    padding-block: 96px;
+  }
+}
+
+/* Dark bands: lighter text, lime focus rings. */
+.on-dark {
+  background: var(--spruce);
+  color: #f6f1e7;
+  --focus: var(--lime);
 }
 
 /* Every money value and token count uses tabular numerals so animating numbers don't jitter. */
@@ -55,9 +109,9 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* Lever clips: fade the top edge so tall objects melt into the card instead of being cut. */
@@ -87,11 +141,6 @@ body {
   );
 }
 
-.dot-grid {
-  background-image: radial-gradient(rgb(28 25 23 / 0.08) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -101,5 +150,16 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
   }
 }

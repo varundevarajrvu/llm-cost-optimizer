@@ -1,66 +1,50 @@
 "use client";
 
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "motion/react";
-import { useState } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import Link from "next/link";
 import { Wordmark } from "../Wordmark";
 
-/** Slim header that hides on scroll down and returns on scroll up, plus a reading-progress bar. */
+/**
+ * Slim dark header that stays put, so the Calculate button is always one click away, with a
+ * reading-progress bar along its top edge. Links are absolute so it works on every page.
+ */
 export function Header() {
-  const { scrollY, scrollYProgress } = useScroll();
+  const { scrollYProgress } = useScroll();
   const reduced = useReducedMotion();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
-  const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 8);
-    if (reduced) return;
-    if (y > 80 && y - prev > 8) setHidden(true);
-    else if (y < prev) setHidden(false);
-  });
 
   return (
-    <motion.header
-      animate={{ y: hidden ? "-100%" : "0%" }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className={`fixed inset-x-0 top-0 z-40 h-14 transition-colors ${
-        scrolled ? "border-b border-line bg-surface/95 backdrop-blur" : "bg-transparent"
-      }`}
-    >
+    <header className="on-dark sticky top-0 z-40 border-b border-spruce-line">
       <motion.div
         aria-hidden
-        className="absolute inset-x-0 top-0 h-0.5 origin-left bg-accent"
+        className="absolute inset-x-0 top-0 h-0.5 origin-left bg-lime"
         style={{ scaleX: reduced ? scrollYProgress : progress }}
       />
-      <nav
-        aria-label="Main"
-        className="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6"
-      >
-        <a href="#top" className="flex min-h-11 items-center">
-          <Wordmark />
-        </a>
-        <div className="flex items-center gap-1 text-sm text-[#3d3a33] sm:gap-2">
-          <a
-            href="#how-it-works"
-            className="hidden min-h-11 items-center px-2 hover:text-ink sm:flex"
+      <nav aria-label="Main" className="page flex h-16 items-center justify-between">
+        <Link href="/" className="flex min-h-11 items-center">
+          <Wordmark tone="dark" />
+        </Link>
+        <div className="flex items-center gap-1 text-[15px] text-[#e6efe9] sm:gap-2">
+          <Link
+            href="/#how-it-works"
+            className="hidden min-h-11 items-center px-3 hover:text-lime md:flex"
           >
             How it works
-          </a>
-          <a href="/sources" className="flex min-h-11 items-center px-2 hover:text-ink">
+          </Link>
+          <Link href="/sources" className="flex min-h-11 items-center px-3 hover:text-lime">
             Sources
-          </a>
-          <a href="#faq" className="hidden min-h-11 items-center px-2 hover:text-ink sm:flex">
+          </Link>
+          <Link href="/#faq" className="hidden min-h-11 items-center px-3 hover:text-lime md:flex">
             FAQ
-          </a>
-          <a
-            href="#calculate"
-            className="ml-1 flex min-h-11 items-center rounded-[6px] bg-accent px-4 font-semibold text-white hover:bg-[#0b5d57]"
+          </Link>
+          <Link
+            href="/#calculate"
+            className="ml-2 flex min-h-11 items-center rounded-[10px] bg-lime px-5 font-semibold text-spruce hover:bg-[#d6f88f]"
           >
             Calculate
-          </a>
+          </Link>
         </div>
       </nav>
-    </motion.header>
+    </header>
   );
 }

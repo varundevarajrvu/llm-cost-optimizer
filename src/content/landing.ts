@@ -22,7 +22,7 @@ export const COPY = {
     quotes: [
       {
         quote:
-          "We'd been on the same flagship model since launch. Two of our four jobs didn't need it.",
+          "We’d been on the same flagship model since launch. Two of our four jobs didn’t need it.",
         who: "CTO, seed-stage support tooling company (mocked)",
       },
       {
@@ -38,12 +38,12 @@ export function howItWorks({ aiEnabled, sharingEnabled }: Features) {
     {
       title: "Describe",
       body: aiEnabled
-        ? "Type it in plain English or line by line: model, volume, prompt size, what it's for."
-        : "Add each workload line by line: model, volume, prompt size, what it's for.",
+        ? "Type it in plain English or line by line: model, volume, prompt size, what it’s for."
+        : "Add each workload line by line: model, volume, prompt size, what it’s for.",
     },
     {
       title: "See the breakdown",
-      body: "Current spend, cheaper models that still meet your bar, and the levers you're not using, with the maths shown.",
+      body: "Current spend, cheaper models that still meet your bar, and the levers you’re not using, with the maths shown.",
     },
     sharingEnabled
       ? {
@@ -52,7 +52,7 @@ export function howItWorks({ aiEnabled, sharingEnabled }: Features) {
         }
       : {
           title: "Check and act",
-          body: "Every recommendation links to the price and rating it's based on, so you can verify it and make the change yourself.",
+          body: "Every recommendation links to the price and rating it’s based on, so you can verify it and make the change yourself.",
         },
   ];
 }
@@ -71,26 +71,26 @@ export function faq({ aiEnabled, sharingEnabled }: Features): FaqItem[] {
     {
       q: "Is my data stored?",
       a: aiEnabled
-        ? `${stored} A plain-English description is sent to one AI model to fill in the form, and isn't stored.`
+        ? `${stored} A plain-English description is sent to one AI model to fill in the form, and isn’t stored.`
         : stored,
     },
     {
       q: "How accurate is this?",
-      a: "Prices are copied from each provider's own pricing page, dated and linked. Savings are as good as your inputs and the stated assumptions, so treat them as a sourced estimate and confirm on your invoice.",
+      a: "Prices are copied from each provider’s own pricing page, dated and linked. Savings are as good as your inputs and the stated assumptions, so treat them as a sourced estimate and confirm on your invoice.",
       link: { href: "/sources", label: "See every price and rating with its source" },
     },
     {
-      q: "Why should I trust a 'switch models' recommendation?",
-      a: "We only suggest models rated at or above your quality bar for that task, with a big enough context window and the features the task needs. The ratings are our documented judgment calls, each linked to the provider page it's based on.",
+      q: "Why should I trust a ‘switch models’ recommendation?",
+      a: "We only suggest models rated at or above your quality bar for that task, with a big enough context window and the features the task needs. The ratings are our documented judgment calls, each linked to the provider page it’s based on.",
       link: { href: "/sources#tiers", label: "See the quality ratings" },
     },
     {
-      q: "What if I'm already efficient?",
-      a: "Then we say so. Under $50 a month in savings, you get an 'already efficient' result instead of invented savings.",
+      q: "What if I’m already efficient?",
+      a: "Then we say so. Under $50 a month in savings, you get an ‘already efficient’ result instead of invented savings.",
     },
     {
-      q: "Who is Meterline and what's the catch?",
-      a: "Meterline sells committed-use LLM capacity at a flat 20% off list. The free savings are yours with any provider; Meterline's discount is always shown separately.",
+      q: "Who is Meterline and what’s the catch?",
+      a: "Meterline sells committed-use LLM capacity at a flat 20% off list. The free savings are yours with any provider; Meterline’s discount is always shown separately.",
     },
   ];
 }

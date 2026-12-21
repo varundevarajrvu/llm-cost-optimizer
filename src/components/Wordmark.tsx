@@ -4,26 +4,35 @@ import { BRAND } from "@/lib/brand";
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 /**
- * The Tokenfloor mark: two stacked bars (a bill, and the floor it should sit on) beside the
- * serif name. One component so every page shows the same mark.
+ * The Tokenfloor mark: a coin resting on a floor line (the bill, at the floor it should be).
+ * One component so every page shows the same mark; `tone` picks colours for light or dark bands.
  */
-export function Wordmark({ size = "md", className }: { size?: "sm" | "md"; className?: string }) {
+export function Wordmark({
+  size = "md",
+  tone = "light",
+  className,
+}: {
+  size?: "sm" | "md";
+  tone?: "light" | "dark";
+  className?: string;
+}) {
+  const px = size === "sm" ? 16 : 20;
   return (
-    <span className={cx("inline-flex items-center gap-2 text-ink", className)}>
-      <span
-        aria-hidden
-        className={cx(
-          "flex flex-col justify-end",
-          size === "sm" ? "h-3 w-3 gap-[2px]" : "h-4 w-4 gap-[3px]",
-        )}
-      >
-        <span className={cx("w-full bg-ink", size === "sm" ? "h-[2px]" : "h-[3px]")} />
-        <span className={cx("w-full bg-accent", size === "sm" ? "h-[2px]" : "h-[3px]")} />
-      </span>
+    <span
+      className={cx(
+        "inline-flex items-center gap-2",
+        tone === "dark" ? "text-[#f6f1e7]" : "text-ink",
+        className,
+      )}
+    >
+      <svg width={px} height={px} viewBox="0 0 20 20" aria-hidden>
+        <circle cx="10" cy="8" r="6" fill={tone === "dark" ? "var(--lime)" : "var(--accent)"} />
+        <rect x="1" y="16" width="18" height="2.5" rx="1.25" fill="currentColor" />
+      </svg>
       <span
         className={cx(
           "font-serif leading-none tracking-tight",
-          size === "sm" ? "text-lg" : "text-2xl",
+          size === "sm" ? "text-xl" : "text-[26px]",
         )}
       >
         {BRAND.name}

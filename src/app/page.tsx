@@ -3,26 +3,19 @@ import { Header } from "@/components/landing/Header";
 import { HeroPreview } from "@/components/landing/HeroPreview";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LeverCards } from "@/components/landing/LeverCards";
+import { Faq, Footer, SectionHead, SocialProof, StatsBand } from "@/components/landing/Sections";
 import { StoryScroll } from "@/components/landing/StoryScroll";
 import { LoopVideo } from "@/components/media/LoopVideo";
 import { TiltCard } from "@/components/media/TiltCard";
-import { Footer, Faq, SocialProof } from "@/components/landing/Sections";
-import { Eyebrow } from "@/components/ui";
 import { heroExample, leverExamples } from "@/content/examples";
 import { COPY, faq, howItWorks } from "@/content/landing";
-import { PRICING_VERSION, PROVIDER_NAMES } from "@/data/pricing";
+import { MODELS, PRICING_VERSION } from "@/data/pricing";
 import { BRAND } from "@/lib/brand";
-import { PROVIDERS } from "@/engine/types";
+import { formatDate } from "@/lib/format";
 import { aiIntakeEnabled } from "@/server/intake-llm";
 import { getStore } from "@/server/store";
 
 // AI on/off and sharing are env flags, fixed per deployment, so this page can be prerendered.
-const checkedOn = new Date(`${PRICING_VERSION}T00:00:00Z`).toLocaleDateString("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -54,92 +47,100 @@ export default function Home() {
       />
       <Header />
       <main id="top">
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-28 sm:px-6 lg:grid-cols-[48fr_52fr] lg:pb-24 lg:pt-36">
-          <div>
-            <h1 className="max-w-[18ch] text-balance font-serif text-5xl leading-[1.05] text-ink sm:text-6xl lg:text-[64px]">
-              {COPY.hero.headline}
-            </h1>
-            <p className="mt-5 max-w-[52ch] text-lg text-muted">{COPY.hero.subheadline}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-5">
-              <a
-                href="#calculate"
-                className="rounded-[6px] bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[#0b5d57]"
-              >
-                {COPY.hero.primaryCta}
-              </a>
-              {aiEnabled && (
-                <a
-                  href="#calculate"
-                  className="text-sm font-medium text-ink underline underline-offset-4"
-                >
-                  {COPY.hero.secondaryCta}
-                </a>
-              )}
+        {/* Hero: the dark opening band. */}
+        <section className="on-dark">
+          <div className="page pb-16 pt-14 md:pt-20">
+            <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <div className="lg:pt-8">
+                <h1 className="max-w-[16ch] text-balance font-serif text-[48px] leading-[1.04] text-[#f6f1e7] sm:text-[64px] lg:text-[72px]">
+                  {COPY.hero.headline}
+                </h1>
+                <p className="mt-6 max-w-[48ch] text-lg text-on-dark-muted">
+                  {COPY.hero.subheadline}
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-6">
+                  <a
+                    href="#calculate"
+                    className="inline-flex min-h-12 items-center rounded-[10px] bg-lime px-6 text-base font-semibold text-spruce hover:bg-[#d6f88f]"
+                  >
+                    {COPY.hero.primaryCta}
+                  </a>
+                  {aiEnabled && (
+                    <a
+                      href="#calculate"
+                      className="text-base font-medium text-[#f6f1e7] underline underline-offset-4"
+                    >
+                      {COPY.hero.secondaryCta}
+                    </a>
+                  )}
+                </div>
+                <p className="mt-6 text-sm text-on-dark-muted">
+                  No login · {MODELS.length} models · prices checked {formatDate(PRICING_VERSION)}
+                </p>
+              </div>
+              <TiltCard>
+                <HeroPreview
+                  result={heroExample()}
+                  media={
+                    <LoopVideo
+                      eager
+                      src="/media/hero.mp4"
+                      poster="/media/hero-poster.jpg"
+                      label="Animation: a tall stack of coins shrinks to a short one as a cheaper model, caching and batch pricing are applied."
+                    />
+                  }
+                />
+              </TiltCard>
+            </div>
+            <div className="mt-16">
+              <StatsBand />
             </div>
           </div>
-          <TiltCard>
-            <HeroPreview
-              result={heroExample()}
-              media={
-                <LoopVideo
-                  eager
-                  src="/media/hero.mp4"
-                  poster="/media/hero-poster.jpg"
-                  label="Animation: a tall stack of coins shrinks to a short one as a cheaper model, caching and batch pricing are applied."
-                />
-              }
-            />
-          </TiltCard>
-        </section>
-
-        <section aria-label="Providers covered" className="border-y border-line bg-surface">
-          <p className="mx-auto max-w-6xl px-4 py-4 text-center text-sm text-muted sm:px-6">
-            Prices from {PROVIDERS.map((p) => PROVIDER_NAMES[p]).join(", ")} · checked {checkedOn}
-          </p>
         </section>
 
         <StoryScroll />
 
-        <section
-          id="how-it-works"
-          className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-24"
-        >
-          <Eyebrow>How it works</Eyebrow>
-          <h2 className="mb-10 mt-2 font-serif text-4xl text-ink">
-            Three steps, about two minutes.
-          </h2>
-          <HowItWorks steps={howItWorks(features)} />
-        </section>
-
-        <section className="border-t border-line bg-surface">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.4fr]">
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              <Eyebrow>The four levers</Eyebrow>
-              <h2 className="mt-2 font-serif text-4xl text-ink">Where LLM bills leak.</h2>
-              <p className="mt-4 max-w-[45ch] text-muted">
-                Most teams pick one model at launch and never revisit it. These are the four things
-                we check, applied in this order so no saving is counted twice. Every example on the
-                right is calculated live with today&apos;s list prices.
-              </p>
+        <section id="how-it-works" className="section scroll-mt-16 bg-surface">
+          <div className="page">
+            <SectionHead eyebrow="How it works" title="Three steps, about two minutes." />
+            <div className="mt-12">
+              <HowItWorks steps={howItWorks(features)} />
             </div>
-            <LeverCards examples={leverExamples()} />
           </div>
         </section>
 
-        <section id="calculate" className="scroll-mt-16 border-t border-line bg-[#f5f5f4]">
-          <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-24">
-            <Eyebrow>Calculator</Eyebrow>
-            <h2 className="mb-8 mt-2 font-serif text-4xl text-ink">
-              What does your workload cost?
-            </h2>
-            <Calculator aiEnabled={aiEnabled} sharingEnabled={sharingEnabled} />
+        <section className="section">
+          <div className="page">
+            <SectionHead
+              eyebrow="The four levers"
+              title="Where LLM bills leak."
+              lead={
+                <>
+                  Most teams pick one model at launch and never revisit it. These are the levers we
+                  check, in the order we apply them, so no saving is counted twice. Every example is
+                  calculated live with today’s list prices.
+                </>
+              }
+            />
+            <div className="mt-12">
+              <LeverCards examples={leverExamples()} />
+            </div>
+          </div>
+        </section>
+
+        <section id="calculate" className="section scroll-mt-16 border-t border-line">
+          <div className="page">
+            <SectionHead eyebrow="Calculator" title="What does your workload cost?" />
+            <div className="mt-10">
+              <Calculator aiEnabled={aiEnabled} sharingEnabled={sharingEnabled} />
+            </div>
           </div>
         </section>
 
         <SocialProof />
         <Faq items={faq(features)} />
       </main>
-      <Footer checkedOn={checkedOn} />
+      <Footer />
     </>
   );
 }
