@@ -8,6 +8,13 @@ export const BRAND = {
   partner: "Meterline",
 } as const;
 
+/**
+ * Absolute base URL for share links, emails and OG images. Falls back to the production domain
+ * Vercel sets automatically, so a missing env var can't make previews point at localhost.
+ */
 export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const url =
+    process.env.NEXT_PUBLIC_SITE_URL ?? (vercel ? `https://${vercel}` : "http://localhost:3000");
+  return url.replace(/\/$/, "");
 }
