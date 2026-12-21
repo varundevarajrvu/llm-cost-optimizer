@@ -14,13 +14,17 @@ Used verbatim on the live landing page (source: `src/content/landing.ts`; change
 
 ## How it works
 
-1. **Describe.** Type it in plain English or line by line: model, volume, prompt size, what it's for.
+Steps adapt to what the deployment has switched on, so the page never advertises a feature a visitor can't use.
+
+1. **Describe.** "Type it in plain English or line by line: model, volume, prompt size, what it's for." Without AI intake: "Add each workload line by line: model, volume, prompt size, what it's for."
 2. **See the breakdown.** Current spend, cheaper models that still meet your bar, and the levers you're not using, with the maths shown.
-3. **Share or save.** Get a public link for your team (no emails or company names on it) or send the report to your inbox.
+3. **Share or save.** Get a public link for your team (no emails or company names on it) or send the report to your inbox. Without storage: **Check and act.** "Every recommendation links to the price and rating it's based on, so you can verify it and make the change yourself."
 
 ## Social proof
 
-> Label shown on the page: **"Mocked for this prototype: not real customers"**
+Real facts first (computed from the pricing data): 23 models priced · 7 providers · last price check 2026-12-21 · 100% of prices linked to their source.
+
+Then, with the label shown on the page: **"Mocked for this prototype: not real customers"**
 
 - "We'd been on the same flagship model since launch. Two of our four jobs didn't need it." — CTO, seed-stage support tooling company (mocked)
 - "The caching line alone paid for the afternoon we spent switching it on." — Founding engineer, Series A analytics startup (mocked)
@@ -28,16 +32,16 @@ Used verbatim on the live landing page (source: `src/content/landing.ts`; change
 ## FAQ
 
 **Is my data stored?**
-Your form stays in your browser until you ask for a share link or email. Then we store the workload numbers and the result so the link works. Your email and company are stored separately and never appear on the public report. Plain-English descriptions are sent to one AI model to turn them into fields, and are not stored.
+With sharing off: "No. Your form is saved only in your own browser, and the calculation runs there too." With sharing on: "Your form stays in your browser until you ask for a share link or email; then we store the workload and result, and keep your email separate from the public report." When AI intake is on, it adds: "A plain-English description is sent to one AI model to fill in the form, and isn't stored."
 
 **How accurate is this?**
-The prices are exact: copied from each provider's pricing page on the date shown, with links. The savings are as accurate as your inputs and our stated assumptions (cache hit rate, how much traffic is easy enough to route, reasoning-token overhead). Every assumption is listed under "How we calculated this". Treat it as a well-sourced estimate, then confirm on your own invoices.
+Prices are copied from each provider's own pricing page, dated and linked. Savings are as good as your inputs and the stated assumptions, so treat them as a sourced estimate and confirm on your invoice. _(Links to /sources.)_
 
 **Why should I trust a "switch models" recommendation?**
-We only suggest models rated at or above your quality bar for that specific task type, with a large enough context window and the features the task needs (tool calling, JSON output). Each rating links to its source. If a switch isn't safe for your quality bar, we don't suggest it.
+We only suggest models rated at or above your quality bar for that task, with a big enough context window and the features the task needs. The ratings are our documented judgment calls, each linked to the provider page it's based on. _(Links to /sources#tiers.)_
 
 **What if I'm already efficient?**
-Then we say so. If we find less than $50 a month, you get an "already efficient" result rather than invented savings, and you can ask us to tell you when prices drop for your stack.
+Then we say so. Under $50 a month in savings, you get an "already efficient" result instead of invented savings.
 
 **Who is Meterline and what's the catch?**
-Meterline sells committed-use LLM capacity at a discount and runs a routing gateway. The free savings are yours to take with any provider. If your savings are large, we'll offer a call about Meterline's capacity pricing (a flat 20% off list); it's shown separately and never mixed into the headline number.
+Meterline sells committed-use LLM capacity at a flat 20% off list. The free savings are yours with any provider; Meterline's discount is always shown separately.

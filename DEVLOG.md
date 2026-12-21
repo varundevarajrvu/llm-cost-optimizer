@@ -51,6 +51,26 @@ All prices come from official pages, read as raw markdown/HTML on 2026-12-21. Se
 - The calculator's mobile action bar was fixed on screen everywhere; now it only shows while the form is visible.
 - **Performance, measured honestly:** Lighthouse Performance dropped from 85 (earlier today) to 66, but a same-session A/B shows most of that is this laptop being slower tonight (Lighthouse warned about CPU). The pre-video commit scores 66 / TBT 3,620 ms now; with the film it's 66 / TBT 4,310 ms; removing only the story section changes nothing (4,400 ms). The film work costs about +0.7 s TBT under 4x throttling. Needs re-measuring on a quiet machine and the planned hydration work.
 
+### External site audit (late evening)
+
+An outside audit of the live site (`TOKENFLOOR_SITE_AUDIT.md`, not in the repo) found real problems. What changed:
+
+- **Fixed: the number field corrupted input.** It stripped every non-digit, so `40k` became 40, `1.2M` 12 and `-500` 500, with no warning. Count fields now use `parseHumanNumber` (k/M/B/lakh/crore/2e5), show the value understood ("= 40,000 requests / month"), and reject negatives and fractions. Repeated prefix is capped at 95% with a visible note.
+- **Fixed: dead features on show.** Plain English was the default tab while switched off, and "How it works" promised sharing the deployment can't do. Both are now hidden when not configured and come back automatically when keys are set.
+- **Fixed: the FAQ claimed source links that didn't exist.** New `/sources` page (every price with cache/batch/context, every per-task rating, each linked and dated); every alternative in the results links to its price page and rating basis.
+- **Fixed: stale results.** Results dim and lock with a Recalculate bar as soon as an input changes.
+- **Fixed: the first click contradicted the hero.** The calculator now starts on the exact hero example; an "already lean" preset shows the honest result.
+- **Fixed: bad advice found while doing the above.** The engine recommended switching providers to save 1%. A model change now has to save at least 5% of the line (`MIN_MODEL_CHANGE_SAVING`, tested).
+- **Fixed: unexplained "current" number and fake trade-offs.** Each line shows list price minus automatic caching already applied; the options table separates the saving from real trade-offs (lower tier, new provider and tokenizer, smaller context, reasoning overhead, caching code changes). The waterfall always shows all four levers with connectors; annual savings shows cents × 12 so the arithmetic adds up.
+- **Fixed: story film.** Skips its empty first frame, loads only when reached (it was 94% of first-load bytes), masks its burned-in captions, is shorter (340vh), and its chapter text crossfades instead of blanking.
+- **Fixed: hero, nav, type.** One hero object (film inside the report card), typographic wordmark, Calculate button, 44px targets, 13px minimum text. The nav's GitHub link pointed at a private repo (404 for visitors), so it now links to Sources.
+- **Fixed: security and SEO.** CSP and security headers; malformed report ids return a real 404 via Proxy (well-formed unknown ids still get Next's streamed soft 404 with `noindex`, a documented limitation of streaming); robots.txt, sitemap.xml, canonical, theme colour, JSON-LD.
+- **Fixed: big numbers rendered twice** (visible + screen-reader copy), which pasted as `$12,342$12,342`.
+- **Declined: deleting the mocked testimonials.** The assignment brief requires a social-proof block (mocked allowed if labelled). Kept the label and added a strip of real, computed facts above it.
+- **Deferred: the "Ledger" palette and dark mode.** The three films have the current background and teal baked in; switching would box every video. Needs a re-render first.
+- **Deferred to later build days: ranges instead of point estimates, an editable routing share, a tokenizer-drift band, a stale-price flag, an intake eval set.** These are engine changes worth doing properly with tests.
+- **Already in place (the audit couldn't see the code):** structured JSON-schema LLM output validated with Zod, review-before-calculate with "inferred" pills, timeout and fallback, rate limits and a daily spend cap, localStorage persistence, and an engine test suite.
+
 ### Open items
 
 - Tier placements are v0 judgment calls from provider model pages. Back them with benchmark links in MODEL_TIERS.md.
