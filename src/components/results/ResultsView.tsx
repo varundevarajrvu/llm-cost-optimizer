@@ -12,6 +12,7 @@ import {
   ROUTING_EASY_SHARE,
 } from "@/data/assumptions";
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
+import { getTierPlacement } from "@/data/tiers";
 import { formatUsd } from "@/engine/money";
 import type { LeverOutcome, LineResult, WorkloadResult } from "@/engine/types";
 import { TASK_LABEL } from "../calculator/labels";
@@ -261,7 +262,24 @@ function OptionsTable({ line }: { line: LineResult }) {
             <tr key={o.modelId} className="border-b border-line/70 align-top">
               <th scope="row" className="py-2 pr-2 text-left font-normal">
                 {o.displayName}
-                <span className="block text-xs text-muted">{PROVIDER_NAMES[o.provider]}</span>
+                <span className="block text-xs text-muted">
+                  {PROVIDER_NAMES[o.provider]} ·{" "}
+                  <a
+                    href={MODELS.find((m) => m.modelId === o.modelId)?.sourceUrl}
+                    className="text-accent underline"
+                    rel="noopener noreferrer"
+                  >
+                    price
+                  </a>{" "}
+                  ·{" "}
+                  <a
+                    href={getTierPlacement(o.modelId, line.taskType).sourceUrl}
+                    className="text-accent underline"
+                    rel="noopener noreferrer"
+                  >
+                    rating basis
+                  </a>
+                </span>
               </th>
               <td className="py-2">{o.qualityTier}</td>
               <td className="py-2 text-right">{formatUsd(o.monthlyMicros)}</td>

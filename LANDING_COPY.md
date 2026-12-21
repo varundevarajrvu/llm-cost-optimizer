@@ -6,7 +6,7 @@ Used verbatim on the live landing page (source: `src/content/landing.ts`; change
 
 **Headline (8 words):** See what your LLM bill should actually be.
 
-**Subheadline (20 words):** Describe your workload once. See which cheaper models meet your quality bar, and what caching and batch pricing would save.
+**Subheadline (20 words):** Describe your workload once. See which cheaper models meet your quality bar, and what caching, batch and routing would save.
 
 **Primary CTA:** Calculate my savings
 
