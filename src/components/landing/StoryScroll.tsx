@@ -77,15 +77,21 @@ const CHAPTERS: Chapter[] = [
   },
 ];
 
+/**
+ * `from`/`to` trim the films: frame 0 is a deliberately empty table (so the films loop), which
+ * made the first beat of the story show nothing next to "$1,058 a month".
+ */
 const DESKTOP = {
   src: "/media/story-16x9.mp4",
   poster: "/media/story-16x9-poster.jpg",
-  duration: 35,
+  from: 2,
+  to: 34,
 };
 const MOBILE = {
   src: "/media/story-9x16.mp4",
   poster: "/media/story-9x16-poster.jpg",
-  duration: 22,
+  from: 1.6,
+  to: 21.5,
 };
 
 function chapterAt(t: number): number {
@@ -117,7 +123,8 @@ function StoryFilm() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const isDesktop = useIsDesktop();
   const media = isDesktop ? DESKTOP : MOBILE;
-  const near = useInView(sectionRef, { margin: "100% 0px", once: true });
+  // Start downloading only when the section reaches the screen, not on page load.
+  const near = useInView(sectionRef, { margin: "0px 0px 0px 0px", once: true });
   const [active, setActive] = useState(0);
 
   const { scrollYProgress } = useScroll({
@@ -127,14 +134,20 @@ function StoryFilm() {
   // A light spring so the playhead glides instead of stepping with each wheel tick.
   const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 32, mass: 0.3 });
 
-  useMotionValueEvent(progress, "change", (p) => {
+  function seekTo(p: number) {
     const video = videoRef.current;
-    const duration = video?.duration || media.duration;
-    const t = Math.min(Math.max(p, 0), 1) * (duration - 0.05);
+    const clamped = Math.min(Math.max(p, 0), 1);
+    const t = media.from + clamped * (media.to - media.from);
     if (video && video.readyState >= 1 && Math.abs(video.currentTime - t) > 0.02) {
       video.currentTime = t;
     }
-    setActive(chapterAt((t / duration) * DESKTOP.duration));
+    return clamped;
+  }
+
+  useMotionValueEvent(progress, "change", (p) => {
+    const clamped = seekTo(p);
+    // Chapters are timed on the 16:9 film; map the vertical film onto the same story.
+    setActive(chapterAt(DESKTOP.from + clamped * (DESKTOP.to - DESKTOP.from)));
   });
 
   // Some mobile browsers only allow seeking after the video has played once.
@@ -152,7 +165,8 @@ function StoryFilm() {
     if (!section) return;
     const top = section.getBoundingClientRect().top + window.scrollY;
     const travel = section.offsetHeight - window.innerHeight;
-    const ratio = (CHAPTERS[index].start + 0.6) / DESKTOP.duration;
+    const ratio =
+      Math.max(0, CHAPTERS[index].start + 0.6 - DESKTOP.from) / (DESKTOP.to - DESKTOP.from);
     window.scrollTo({ top: top + travel * ratio, behavior: "smooth" });
   }
 
@@ -162,7 +176,7 @@ function StoryFilm() {
     <section
       ref={sectionRef}
       aria-labelledby="story-heading"
-      className="relative h-[420vh] lg:h-[520vh]"
+      className="relative h-[300vh] lg:h-[340vh]"
     >
       <a
         href="#how-it-works"
@@ -186,10 +200,12 @@ function StoryFilm() {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,9fr)]">
           <div aria-hidden className="hidden lg:block">
             <Eyebrow>How the savings add up</Eyebrow>
-            <div className="mt-4 min-h-[13rem]">
-              <AnimatePresence mode="wait" initial={false}>
+            {/* Chapters crossfade in place, so the text never blanks between steps. */}
+            <div className="relative mt-4 min-h-[15rem]">
+              <AnimatePresence initial={false}>
                 <motion.div
                   key={active}
+                  className="absolute inset-x-0 top-0"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
@@ -201,7 +217,7 @@ function StoryFilm() {
                 </motion.div>
               </AnimatePresence>
             </div>
-            <ol className="mt-8 flex flex-col gap-1.5">
+            <ol className="mt-6 flex flex-col">
               {CHAPTERS.map((c, i) => (
                 <li key={c.start}>
                   <button
@@ -209,7 +225,7 @@ function StoryFilm() {
                     tabIndex={-1}
                     onClick={() => jumpTo(i)}
                     className={cx(
-                      "flex items-center gap-3 text-left text-xs transition-colors",
+                      "flex min-h-8 items-center gap-3 py-1 text-left text-xs transition-colors",
                       i === active ? "text-ink" : "text-muted hover:text-ink",
                     )}
                   >
@@ -235,16 +251,18 @@ function StoryFilm() {
               src={near ? media.src : undefined}
               poster={media.poster}
               preload={near ? "auto" : "none"}
+              // The film can finish loading after the last scroll event; catch up to it then.
+              onLoadedMetadata={() => seekTo(progress.get())}
               muted
               playsInline
               className={cx(
                 "block",
-                isDesktop ? "w-full" : "h-[86vh] w-auto max-w-full object-contain",
+                isDesktop ? "story-mask w-full" : "h-[86vh] w-auto max-w-full object-contain",
               )}
             />
           </div>
         </div>
-        <p className="absolute inset-x-0 bottom-4 text-center text-[11px] text-muted">
+        <p className="absolute inset-x-0 bottom-4 text-center text-xs text-muted">
           Example workload. Lever sizes in the film are illustrative; the calculator shows your real
           split.
         </p>

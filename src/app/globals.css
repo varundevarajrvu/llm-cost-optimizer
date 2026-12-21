@@ -29,6 +29,9 @@
   --color-danger: var(--danger);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-instrument-serif);
+  /* Smallest text size is 13px (Tailwind's text-xs). */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
   --radius-input: 6px;
   --radius-card: 8px;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.04);
@@ -61,6 +64,27 @@ body {
 .lever-clip {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
   mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+}
+
+/* Story film: fade out its burned-in caption (top) and footnote (bottom); the page carries the
+   words instead, so there's one caption, not two that disagree. */
+.story-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 17%,
+    #000 24%,
+    #000 82%,
+    transparent 90%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 17%,
+    #000 24%,
+    #000 82%,
+    transparent 90%
+  );
 }
 
 .dot-grid {
