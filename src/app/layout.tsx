@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif } from "next/font/google";
 import { BRAND, siteUrl } from "@/lib/brand";
 import { MotionProvider } from "@/components/MotionProvider";
@@ -21,6 +21,11 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fafaf9",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

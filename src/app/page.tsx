@@ -11,6 +11,7 @@ import { Eyebrow } from "@/components/ui";
 import { heroExample, leverExamples } from "@/content/examples";
 import { COPY, faq, howItWorks } from "@/content/landing";
 import { PRICING_VERSION, PROVIDER_NAMES } from "@/data/pricing";
+import { BRAND } from "@/lib/brand";
 import { PROVIDERS } from "@/engine/types";
 import { aiIntakeEnabled } from "@/server/intake-llm";
 import { getStore } from "@/server/store";
@@ -22,6 +23,16 @@ const checkedOn = new Date(`${PRICING_VERSION}T00:00:00Z`).toLocaleDateString("e
   year: "numeric",
   timeZone: "UTC",
 });
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: BRAND.name,
+  description: BRAND.description,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
 
 export default function Home() {
   const aiEnabled = aiIntakeEnabled();
@@ -36,6 +47,11 @@ export default function Home() {
       >
         Skip to calculator
       </a>
+      <script
+        type="application/ld+json"
+        // Static, server-built JSON describing the app for search engines.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
       <Header />
       <main id="top">
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-28 sm:px-6 lg:grid-cols-[48fr_52fr] lg:pb-24 lg:pt-36">
