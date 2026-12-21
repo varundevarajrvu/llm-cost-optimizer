@@ -1,0 +1,340 @@
+import {
+  COMMITTED_DISCOUNT,
+  HIGH_SAVINGS_USD,
+  HONEST_THRESHOLD_USD,
+  REALTIME_TASKS,
+  ROUTING_EASY_SHARE,
+  TOP_OPTIONS,
+} from "@/data/assumptions";
+import { type Catalog, DEFAULT_CATALOG, findModel } from "./catalog";
+import {
+  cacheEligibility,
+  currentCostMicros,
+  prefixTokens,
+  priceSetFor,
+  strategyCostMicros,
+} from "./cost";
+import { usdToMicros } from "./money";
+import { chooseStrategy, MAX_TIER, rankOptions, type PricedStrategy } from "./recommend";
+import type {
+  LeverKey,
+  LeverOutcome,
+  LineResult,
+  ModelOption,
+  ModelPricing,
+  TaskType,
+  WorkloadLine,
+  WorkloadResult,
+} from "./types";
+
+const TASK_LABEL: Record<TaskType, string> = {
+  chat: "Chat",
+  classification_extraction: "Classification",
+  summarisation: "Summarisation",
+  code_generation: "Code generation",
+  rag_qa: "RAG Q&A",
+  agentic_multistep: "Agentic work",
+};
+
+const pctText = (share: number) => `${Math.round(share * 100)}%`;
+const countText = (n: number) => new Intl.NumberFormat("en-US").format(Math.round(n));
+
+/**
+ * Lever order (and why):
+ *   1. model strategy (switch / route / keep) — it sets the base price everything else scales
+ *   2. prompt caching — priced on the chosen model(s), only on the repeated prefix
+ *   3. batch — on the deferrable share of the already-cached cost
+ *   4. Meterline committed capacity — 20% off what's left, reported separately
+ * Each lever's saving is the drop from the previous stage, so the levers add up exactly to
+ * current − optimised and nothing is counted twice.
+ */
+export function analyzeLine(line: WorkloadLine, catalog: Catalog = DEFAULT_CATALOG): LineResult {
+  const current = currentCostMicros(catalog, line);
+  const chosen = chooseStrategy(catalog, line);
+  const { strategy } = chosen;
+
+  const afterModel = chosen.modelOnlyMicros;
+  const afterCaching = strategyCostMicros(catalog, line, strategy, {
+    optInCaching: chosen.optInCaching,
+    batch: false,
+  });
+  const afterBatch = chosen.bestMicros;
+
+  const levers: LeverOutcome[] = [
+    modelLever("switch", line, chosen, current - afterModel, catalog),
+    modelLever("route", line, chosen, current - afterModel, catalog),
+    cachingLever(line, chosen, afterModel - afterCaching, catalog),
+    batchLever(line, chosen, afterCaching - afterBatch, catalog),
+  ];
+
+  const options = rankOptions(catalog, line)
+    .slice(0, TOP_OPTIONS)
+    .map((o) => toOption(o, line, current, catalog));
+
+  return {
+    lineId: line.id,
+    label: line.label,
+    currentModelId: line.modelId,
+    strategy,
+    stages: { current, afterModel, afterCaching, afterBatch },
+    levers,
+    committedSavingsMicros: Math.round(afterBatch * COMMITTED_DISCOUNT),
+    options,
+    reason: reasonFor(line, chosen, current, catalog),
+    warnings: warningsFor(line, chosen, catalog),
+  };
+}
+
+export function analyzeWorkload(
+  lines: WorkloadLine[],
+  catalog: Catalog = DEFAULT_CATALOG,
+): WorkloadResult {
+  const results = lines.map((l) => analyzeLine(l, catalog));
+  const byLever: Record<LeverKey, number> = { switch: 0, route: 0, caching: 0, batch: 0 };
+  let currentMicros = 0;
+  let optimisedMicros = 0;
+  let committedSavingsMicros = 0;
+
+  for (const r of results) {
+    currentMicros += r.stages.current;
+    optimisedMicros += r.stages.afterBatch;
+    committedSavingsMicros += r.committedSavingsMicros;
+    for (const lever of r.levers) byLever[lever.key] += lever.savingsMicros;
+  }
+
+  const monthlySavingsMicros = currentMicros - optimisedMicros;
+  return {
+    pricingVersion: catalog.pricingVersion,
+    lines: results,
+    totals: {
+      currentMicros,
+      optimisedMicros,
+      monthlySavingsMicros,
+      annualSavingsMicros: monthlySavingsMicros * 12,
+      committedSavingsMicros,
+      withMeterlineMicros: optimisedMicros - committedSavingsMicros,
+      byLever,
+    },
+    alreadyEfficient: monthlySavingsMicros < usdToMicros(HONEST_THRESHOLD_USD),
+    highSavings: monthlySavingsMicros > usdToMicros(HIGH_SAVINGS_USD),
+  };
+}
+
+// ── Levers ──────────────────────────────────────────────────────────────────────────────────
+
+function modelLever(
+  key: "switch" | "route",
+  line: WorkloadLine,
+  chosen: PricedStrategy,
+  delta: number,
+  catalog: Catalog,
+): LeverOutcome {
+  if (chosen.strategy.kind === key) {
+    const target = findModel(catalog, chosen.strategy.slices.at(-1)!.modelId);
+    const note =
+      key === "switch"
+        ? `Move this line to ${target.displayName}.`
+        : `Send an estimated ${pctText(ROUTING_EASY_SHARE[line.taskType])} of easy requests to ${target.displayName}.`;
+    return { key, status: "applied", savingsMicros: delta, note };
+  }
+  if (key === "route" && line.quality === "must_stay_frontier") {
+    return {
+      key,
+      status: "not_chosen",
+      savingsMicros: 0,
+      note: "Off: you asked to keep every request on a frontier model.",
+    };
+  }
+  return {
+    key,
+    status: "not_chosen",
+    savingsMicros: 0,
+    note:
+      chosen.strategy.kind === "keep"
+        ? "No cheaper model meets your quality bar for this task."
+        : "Another model strategy saves more.",
+  };
+}
+
+/** Main model of the chosen strategy: the one carrying the most traffic. */
+function primaryModel(chosen: PricedStrategy, catalog: Catalog): ModelPricing {
+  const main = [...chosen.strategy.slices].sort((a, b) => b.share - a.share)[0];
+  return findModel(catalog, main.modelId);
+}
+
+function cachingLever(
+  line: WorkloadLine,
+  chosen: PricedStrategy,
+  delta: number,
+  catalog: Catalog,
+): LeverOutcome {
+  const model = primaryModel(chosen, catalog);
+  const prefix = prefixTokens(line);
+  if (delta > 0) {
+    return {
+      key: "caching",
+      status: "applied",
+      savingsMicros: delta,
+      note: `Cache the ${countText(prefix)}-token repeated prefix on ${model.displayName}.`,
+    };
+  }
+  const eligibility = cacheEligibility(model, prefix);
+  const base = { key: "caching" as const, savingsMicros: 0 };
+  switch (eligibility) {
+    case "not_available":
+      return {
+        ...base,
+        status: "not_available",
+        note: `${model.displayName} has no prompt caching.`,
+      };
+    case "no_prefix":
+      return { ...base, status: "no_prefix", note: "No repeated prefix to cache." };
+    case "below_min_cache":
+      return {
+        ...base,
+        status: "below_min_cache",
+        note: `Prefix of ${countText(prefix)} tokens is under ${model.displayName}'s ${countText(model.minCacheTokens!)}-token minimum.`,
+      };
+    case "ok":
+      return model.caching === "automatic"
+        ? {
+            ...base,
+            status: "already_included",
+            note: `${model.displayName} caches repeated prefixes automatically; that's already in the cost.`,
+          }
+        : {
+            ...base,
+            status: "not_worth_it",
+            note: "Too few requests per cache lifetime: cache writes would cost more than reads save.",
+          };
+  }
+}
+
+function batchLever(
+  line: WorkloadLine,
+  chosen: PricedStrategy,
+  delta: number,
+  catalog: Catalog,
+): LeverOutcome {
+  const model = primaryModel(chosen, catalog);
+  const base = { key: "batch" as const, savingsMicros: 0 };
+  if (delta > 0) {
+    return {
+      key: "batch",
+      status: "applied",
+      savingsMicros: delta,
+      note: `Run the ${line.batchPct}% of requests that can wait through ${model.displayName}'s batch API.`,
+    };
+  }
+  if (line.batchPct === 0) {
+    return { ...base, status: "no_batchable_share", note: "No requests marked as able to wait." };
+  }
+  if (model.batchDiscount === undefined) {
+    return {
+      ...base,
+      status: "not_available",
+      note: `${model.displayName} has no discounted batch API.`,
+    };
+  }
+  return {
+    ...base,
+    status: "not_worth_it",
+    note: "Batch pricing doesn't stack with caching here, and caching is already cheaper.",
+  };
+}
+
+// ── Text ────────────────────────────────────────────────────────────────────────────────────
+
+function percentLess(from: number, to: number): number {
+  return from > 0 ? Math.round(((from - to) / from) * 100) : 0;
+}
+
+function reasonFor(
+  line: WorkloadLine,
+  chosen: PricedStrategy,
+  current: number,
+  catalog: Catalog,
+): string {
+  const task = TASK_LABEL[line.taskType];
+  const cur = findModel(catalog, line.modelId);
+  const curTier = catalog.tierOf(cur.modelId, line.taskType);
+  const less = percentLess(current, chosen.bestMicros);
+
+  if (chosen.strategy.kind === "switch") {
+    const target = findModel(catalog, chosen.strategy.slices[0].modelId);
+    const tier = catalog.tierOf(target.modelId, line.taskType);
+    const volume = `${task} at ${countText(line.requestsPerMonth)} requests/month`;
+    if (tier < curTier) {
+      return `${volume}: ${target.displayName} is rated a higher tier (${tier} vs ${curTier}) for ${task.toLowerCase()} and still costs ${less}% less with these settings.`;
+    }
+    const tierText =
+      tier === curTier
+        ? `is rated the same tier (${tier}) for ${task.toLowerCase()}`
+        : `is rated tier ${tier} for ${task.toLowerCase()} (yours: tier ${curTier}), which meets your bar`;
+    return `${volume} doesn't need ${cur.displayName}: ${target.displayName} ${tierText} and costs ${less}% less with these settings.`;
+  }
+  if (chosen.strategy.kind === "route") {
+    const target = findModel(catalog, chosen.strategy.slices[1].modelId);
+    return `Keep ${cur.displayName} for hard requests and route an estimated ${pctText(chosen.strategy.slices[1].share)} of easy ${task.toLowerCase()} requests to ${target.displayName}; no full switch meets your bar for less.`;
+  }
+  if (less > 0) {
+    return `${cur.displayName} is already the cheapest model that meets your bar for ${task.toLowerCase()}; the savings come from how you call it.`;
+  }
+  return `${cur.displayName} is already the cheapest way to run this line at your quality bar.`;
+}
+
+function toOption(
+  o: PricedStrategy,
+  line: WorkloadLine,
+  current: number,
+  catalog: Catalog,
+): ModelOption {
+  const model = findModel(catalog, o.strategy.slices[0].modelId);
+  const tier = catalog.tierOf(model.modelId, line.taskType);
+  const curTier = catalog.tierOf(line.modelId, line.taskType);
+  const parts: string[] = [];
+  const less = percentLess(current, o.bestMicros);
+  parts.push(less >= 0 ? `${less}% cheaper` : `${-less}% more expensive`);
+  if (tier > curTier) parts.push(`one tier lower for ${TASK_LABEL[line.taskType].toLowerCase()}`);
+  if (tier < curTier) parts.push("higher quality tier");
+  if (model.thinkingByDefault) parts.push("reasons by default, so we assume 1.5x output tokens");
+  if (line.batchPct > 0 && model.batchDiscount === undefined) parts.push("no batch discount");
+  if (model.contextWindow < 200_000) parts.push(`${countText(model.contextWindow)}-token context`);
+  return {
+    modelId: model.modelId,
+    displayName: model.displayName,
+    provider: model.provider,
+    qualityTier: tier,
+    monthlyMicros: o.bestMicros,
+    tradeOff: parts.join("; "),
+  };
+}
+
+function warningsFor(line: WorkloadLine, chosen: PricedStrategy, catalog: Catalog): string[] {
+  const warnings: string[] = [];
+  const cur = findModel(catalog, line.modelId);
+  if (REALTIME_TASKS.includes(line.taskType) && line.batchPct > 0) {
+    warnings.push(
+      `Batch results can take up to 24 hours, which rarely suits ${TASK_LABEL[line.taskType].toLowerCase()}. We counted ${line.batchPct}% as batchable because you said it can wait.`,
+    );
+  }
+  if (cur.contextWindow < line.avgInputTokens + line.avgOutputTokens) {
+    warnings.push(
+      `${cur.displayName}'s ${countText(cur.contextWindow)}-token context window is smaller than your average request; check your token numbers.`,
+    );
+  }
+  for (const slice of chosen.strategy.slices) {
+    const m = findModel(catalog, slice.modelId);
+    if (priceSetFor(m, line.avgInputTokens) !== m) {
+      warnings.push(
+        `Requests over ${countText(m.longContext!.aboveInputTokens)} input tokens pay ${m.displayName}'s long-context price; we've used it.`,
+      );
+    }
+  }
+  if (catalog.tierOf(line.modelId, line.taskType) > MAX_TIER[line.quality]) {
+    warnings.push(
+      `Your current model is rated below your stated quality bar for this task, so switching may raise quality as well as cut cost.`,
+    );
+  }
+  return warnings;
+}

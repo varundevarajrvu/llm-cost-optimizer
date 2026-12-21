@@ -1,0 +1,146 @@
+import { ROUTING_EASY_SHARE } from "@/data/assumptions";
+import { type Catalog, findModel } from "./catalog";
+import { currentCostMicros, keepStrategy, NO_LEVERS, strategyCostMicros } from "./cost";
+import type {
+  Capability,
+  ModelPricing,
+  QualityRequirement,
+  QualityTier,
+  Strategy,
+  TaskType,
+  WorkloadLine,
+} from "./types";
+
+/** Worst tier each quality requirement accepts. */
+export const MAX_TIER: Record<QualityRequirement, QualityTier> = {
+  must_stay_frontier: 1,
+  good_enough: 2,
+  cheapest_that_works: 3,
+};
+
+/** Easy requests may go to a model up to this tier when routing. */
+const ROUTING_TARGET_MAX_TIER: QualityTier = 3;
+
+export function requiredCapabilities(task: TaskType): Capability[] {
+  if (task === "agentic_multistep") return ["tool_calling"];
+  if (task === "classification_extraction") return ["json_mode"];
+  return [];
+}
+
+export type ExclusionReason = "legacy" | "tier" | "context_window" | "capability";
+
+/** Why a model can't take this line, or null if it can. */
+export function exclusionReason(
+  catalog: Catalog,
+  model: ModelPricing,
+  line: WorkloadLine,
+  maxTier: QualityTier,
+): ExclusionReason | null {
+  if (model.status === "legacy") return "legacy";
+  if (catalog.tierOf(model.modelId, line.taskType) > maxTier) return "tier";
+  if (model.contextWindow < line.avgInputTokens + line.avgOutputTokens) return "context_window";
+  const caps = requiredCapabilities(line.taskType);
+  if (!caps.every((c) => model.capabilities.includes(c))) return "capability";
+  return null;
+}
+
+export function eligibleModels(
+  catalog: Catalog,
+  line: WorkloadLine,
+  maxTier: QualityTier,
+): ModelPricing[] {
+  return catalog.models.filter(
+    (m) => m.modelId !== line.modelId && exclusionReason(catalog, m, line, maxTier) === null,
+  );
+}
+
+export interface PricedStrategy {
+  strategy: Strategy;
+  /** Model change only, no optional levers. */
+  modelOnlyMicros: number;
+  /** With opt-in caching if it helps, then batch. */
+  bestMicros: number;
+  optInCaching: boolean;
+}
+
+/**
+ * Cost a strategy with each optional lever on only if it lowers the bill. Caching is decided
+ * before batch because batch discounts apply to the (possibly cached) price.
+ */
+export function priceStrategy(
+  catalog: Catalog,
+  line: WorkloadLine,
+  strategy: Strategy,
+): PricedStrategy {
+  const modelOnly = strategyCostMicros(catalog, line, strategy, NO_LEVERS);
+  const withCache = strategyCostMicros(catalog, line, strategy, {
+    optInCaching: true,
+    batch: false,
+  });
+  const optInCaching = withCache < modelOnly;
+  const best = strategyCostMicros(catalog, line, strategy, { optInCaching, batch: true });
+  return { strategy, modelOnlyMicros: modelOnly, bestMicros: best, optInCaching };
+}
+
+function switchStrategy(modelId: string): Strategy {
+  return { kind: "switch", slices: [{ modelId, share: 1 }] };
+}
+
+function cheapest(options: PricedStrategy[]): PricedStrategy | undefined {
+  return options.reduce<PricedStrategy | undefined>(
+    (best, o) => (best === undefined || o.bestMicros < best.bestMicros ? o : best),
+    undefined,
+  );
+}
+
+/**
+ * Compare the three mutually exclusive model strategies and keep the cheapest:
+ *   keep   — stay on the current model
+ *   switch — move all traffic to the cheapest model that meets the quality bar
+ *   route  — keep the current model for hard requests, send the easy share to a small model
+ * A switch or route must be cheaper on its own (before caching/batch). Otherwise the
+ * "model" lever could show a negative saving that caching then hides.
+ * Ties go to keep: no change beats a change that saves nothing.
+ */
+export function chooseStrategy(catalog: Catalog, line: WorkloadLine): PricedStrategy {
+  const keep = priceStrategy(catalog, line, keepStrategy(line));
+  const baseline = currentCostMicros(catalog, line);
+  const viable = (s: PricedStrategy) => s.modelOnlyMicros <= baseline;
+
+  const switches = eligibleModels(catalog, line, MAX_TIER[line.quality])
+    .map((m) => priceStrategy(catalog, line, switchStrategy(m.modelId)))
+    .filter(viable);
+
+  const candidates = [keep, ...switches];
+  const route = bestRoute(catalog, line);
+  if (route && viable(route)) candidates.push(route);
+
+  const winner = cheapest(candidates) ?? keep;
+  return winner.bestMicros < keep.bestMicros ? winner : keep;
+}
+
+/** Routing is off for must_stay_frontier: every request must stay on a tier-1 model. */
+export function bestRoute(catalog: Catalog, line: WorkloadLine): PricedStrategy | undefined {
+  if (line.quality === "must_stay_frontier") return undefined;
+  const share = ROUTING_EASY_SHARE[line.taskType];
+  const currentPrice = findModel(catalog, line.modelId).inputPer1M;
+  const routes = eligibleModels(catalog, line, ROUTING_TARGET_MAX_TIER)
+    .filter((m) => m.inputPer1M < currentPrice)
+    .map((m) =>
+      priceStrategy(catalog, line, {
+        kind: "route",
+        slices: [
+          { modelId: line.modelId, share: 1 - share },
+          { modelId: m.modelId, share },
+        ],
+      }),
+    );
+  return cheapest(routes);
+}
+
+/** Alternatives that meet the quality bar, cheapest first, each with every free lever on. */
+export function rankOptions(catalog: Catalog, line: WorkloadLine): PricedStrategy[] {
+  return eligibleModels(catalog, line, MAX_TIER[line.quality])
+    .map((m) => priceStrategy(catalog, line, switchStrategy(m.modelId)))
+    .sort((a, b) => a.bestMicros - b.bestMicros);
+}
