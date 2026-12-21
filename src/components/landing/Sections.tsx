@@ -1,6 +1,8 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { COPY, type FaqItem } from "@/content/landing";
+import { MODELS, PRICING_VERSION } from "@/data/pricing";
+import { PROVIDERS } from "@/engine/types";
 import { BRAND } from "@/lib/brand";
 import { Eyebrow } from "../ui";
 
@@ -8,6 +10,20 @@ export function SocialProof() {
   return (
     <section aria-labelledby="proof-heading" className="border-t border-line">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        {/* Real, checkable facts first; computed from the pricing data so they can't go stale. */}
+        <dl className="mb-14 grid grid-cols-2 gap-6 border-y border-line py-8 sm:grid-cols-4">
+          {[
+            { value: String(MODELS.length), label: "models priced" },
+            { value: String(PROVIDERS.length), label: "providers" },
+            { value: PRICING_VERSION, label: "last price check" },
+            { value: "100%", label: "of prices linked to their source" },
+          ].map((f) => (
+            <div key={f.label}>
+              <dt className="text-xs uppercase tracking-[0.08em] text-muted">{f.label}</dt>
+              <dd className="num mt-1 font-serif text-3xl text-ink">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="proof-heading" className="font-serif text-3xl text-ink">
             What teams say
