@@ -1,0 +1,30 @@
+import { z } from "zod";
+import { MODEL_IDS } from "@/data/pricing";
+import { QUALITY_REQUIREMENTS, TASK_TYPES } from "./types";
+
+/**
+ * Validation for a workload. Shared by the manual form, the AI intake (after the model's
+ * JSON is parsed) and the API routes, so all three agree on what a valid line is.
+ * Bounds are "sane", not "plausible": they reject typos and abuse, not big customers.
+ */
+
+const pct = z.number().min(0).max(100);
+
+export const WorkloadLineSchema = z.object({
+  id: z.string().min(1).max(40),
+  label: z.string().trim().min(1).max(60),
+  modelId: z.enum(MODEL_IDS),
+  requestsPerMonth: z.number().int().min(1).max(10_000_000_000),
+  avgInputTokens: z.number().int().min(1).max(2_000_000),
+  avgOutputTokens: z.number().int().min(1).max(1_000_000),
+  taskType: z.enum(TASK_TYPES),
+  quality: z.enum(QUALITY_REQUIREMENTS),
+  prefixPct: pct,
+  batchPct: pct,
+});
+
+export const WorkloadSchema = z.object({
+  lines: z.array(WorkloadLineSchema).min(1).max(20),
+});
+
+export type WorkloadInput = z.infer<typeof WorkloadSchema>;
