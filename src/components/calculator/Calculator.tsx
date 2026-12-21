@@ -19,6 +19,7 @@ import {
   STORAGE_KEY,
   validateDraft,
 } from "@/lib/workload-draft";
+import { PRESETS } from "@/content/presets";
 import { LeadForm } from "../results/LeadForm";
 import { PriceAlertForm } from "../results/PriceAlertForm";
 import { ResultsView } from "../results/ResultsView";
@@ -39,7 +40,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   const [mode, setMode] = useState<Mode>(aiEnabled ? "plain" : "manual");
-  const [lines, setLines] = useState<DraftLine[]>(() => [defaultLine({ id: "line-initial" })]);
+  const [lines, setLines] = useState<DraftLine[]>(() => PRESETS[0].lines.map((l) => ({ ...l })));
   const [errors, setErrors] = useState<Record<string, FieldErrors>>({});
   const [notice, setNotice] = useState<Notice>(null);
   const [result, setResult] = useState<WorkloadResult | null>(null);
@@ -187,6 +188,14 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     else setShareStatus(res.message);
   }
 
+  function loadPreset(id: string) {
+    const preset = PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    setLines(preset.lines.map((l) => ({ ...l, id: newLineId() })));
+    setErrors({});
+    setNotice(null);
+  }
+
   function handleExtracted(extracted: DraftLine[], repaired: number) {
     setLines(extracted);
     setErrors({});
@@ -232,6 +241,19 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
                 />
               ) : (
                 <div className="flex flex-col gap-4">
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-muted">Start from:</span>
+                    {PRESETS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => loadPreset(p.id)}
+                        className="rounded-full border border-line bg-surface px-3 py-1.5 text-ink hover:border-accent"
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
                   {notice && (
                     <p
                       role="status"
@@ -329,27 +351,38 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
               <h2 id="results-heading" className="font-serif text-4xl text-ink">
                 Your results
               </h2>
-              {stale && (
-                <p role="status" className="text-sm text-warn">
-                  You&apos;ve changed inputs since this was calculated.{" "}
-                  <button type="button" onClick={calculate} className="font-semibold underline">
-                    Recalculate
-                  </button>
-                </p>
-              )}
             </div>
-            <ResultsView
-              result={result}
-              efficientSlot={sharingEnabled ? <PriceAlertForm modelIds={modelIds} /> : undefined}
-              meterlineSlot={
-                <a
-                  href={sharingEnabled ? "#save-report" : "#faq"}
-                  className="inline-flex rounded-[6px] bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-accent-soft"
-                >
-                  Book a 15-min call
-                </a>
-              }
-            />
+            {stale && (
+              <div
+                role="status"
+                className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-warn/40 bg-[#fffbeb] px-4 py-3 text-sm text-ink shadow-soft"
+              >
+                Out of date: you&apos;ve changed the inputs since these numbers were calculated.
+                <Button type="button" onClick={calculate}>
+                  Recalculate
+                </Button>
+              </div>
+            )}
+            <div
+              className={cx(
+                "transition-opacity duration-200",
+                stale && "pointer-events-none select-none opacity-35",
+              )}
+              aria-hidden={stale || undefined}
+            >
+              <ResultsView
+                result={result}
+                efficientSlot={sharingEnabled ? <PriceAlertForm modelIds={modelIds} /> : undefined}
+                meterlineSlot={
+                  <a
+                    href={sharingEnabled ? "#save-report" : "#faq"}
+                    className="inline-flex rounded-[6px] bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-accent-soft"
+                  >
+                    Book a 15-min call
+                  </a>
+                }
+              />
+            </div>
             {sharingEnabled && (
               <>
                 <Card className="flex flex-col gap-4 p-5 sm:p-6">
