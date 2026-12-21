@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { MODELS } from "@/data/pricing";
 import { formatUsd } from "@/engine/money";
-import { Wordmark } from "../Wordmark";
 import type { PublicReport } from "@/server/reports";
 import { TASK_LABEL } from "../calculator/labels";
 import { Card } from "../ui";
@@ -26,34 +25,30 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
 
   return (
     <div className="flex flex-col gap-8">
-      <Link href="/" className="inline-flex min-h-11 w-fit items-center">
-        <Wordmark />
-      </Link>
-
-      <div className="flex flex-col gap-4 rounded-[8px] bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+      <div className="on-dark flex flex-col gap-4 rounded-[10px] p-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-lg">
           {totals.monthlySavingsMicros > 0 ? (
             <>
-              Someone&apos;s LLM bill could drop by{" "}
+              Someone’s LLM bill could drop by{" "}
               <span className="num font-semibold">
                 {formatUsd(totals.monthlySavingsMicros, { cents: false })}/mo
               </span>
               .
             </>
           ) : (
-            "This team's LLM setup is already efficient."
+            "This team’s LLM setup is already efficient."
           )}
         </p>
         <Link
           href="/#calculate"
-          className="inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-accent-soft"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[10px] bg-lime px-5 font-semibold text-spruce hover:bg-[#d6f88f]"
         >
           Run your own numbers <ArrowRight size={16} aria-hidden />
         </Link>
       </div>
 
       <div>
-        <h1 className="font-serif text-4xl text-ink">LLM cost report</h1>
+        <h1 className="font-serif text-[64px] leading-none text-ink">LLM cost report</h1>
         <p className="mt-1 text-sm text-muted">
           Created {created} · prices as of {report.pricingVersion} (this report keeps them even if
           prices change)
@@ -110,7 +105,7 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
         meterlineSlot={
           <Link
             href="/#calculate"
-            className="inline-flex rounded-[6px] bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-accent-soft"
+            className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-5 font-semibold text-white hover:bg-accent-hover"
           >
             Run your own numbers
           </Link>

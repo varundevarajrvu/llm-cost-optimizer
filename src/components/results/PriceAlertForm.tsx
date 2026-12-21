@@ -18,7 +18,7 @@ export function PriceAlertForm({ modelIds }: { modelIds: string[] }) {
     const res = await api.alert({ email: email.trim(), modelIds, website });
     if (res.ok) {
       setState("done");
-      setMessage("Done. We'll email you when a price on your stack drops.");
+      setMessage("Done. We’ll email you when a price on your stack drops.");
     } else {
       setState("error");
       setMessage(res.message);

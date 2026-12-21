@@ -16,7 +16,7 @@ import { getTierPlacement } from "@/data/tiers";
 import { formatUsd } from "@/engine/money";
 import type { LeverOutcome, LineResult, WorkloadResult } from "@/engine/types";
 import { TASK_LABEL } from "../calculator/labels";
-import { Card, cx, Eyebrow } from "../ui";
+import { Card, cx } from "../ui";
 import { LeverChart, LEVER_COLORS } from "./LeverChart";
 import { MoneyNumber } from "./MoneyNumber";
 
@@ -33,73 +33,58 @@ interface ResultsViewProps {
 export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsViewProps) {
   const { totals } = result;
   return (
-    <div className="flex flex-col gap-6" aria-live="polite">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="p-5">
-          <Eyebrow>Current monthly</Eyebrow>
+    <div className="flex flex-col gap-8" aria-live="polite">
+      {/* The payoff moment gets the dark band. Money on dark is lime. */}
+      <div className="on-dark grid gap-6 rounded-[10px] p-6 sm:grid-cols-3 sm:p-8">
+        <div>
+          <p className="text-sm text-on-dark-muted">Current monthly</p>
           <MoneyNumber
             micros={totals.currentMicros}
             suffix="/mo"
-            className="mt-1 font-serif text-5xl text-ink"
+            className="mt-1 font-serif text-5xl text-[#f6f1e7]"
           />
-        </Card>
-        <Card className="p-5">
-          <Eyebrow>Optimised monthly</Eyebrow>
+        </div>
+        <div>
+          <p className="text-sm text-on-dark-muted">Optimised monthly</p>
           <MoneyNumber
             micros={totals.optimisedMicros}
             suffix="/mo"
-            className="mt-1 font-serif text-5xl text-ink"
+            className="mt-1 font-serif text-5xl text-[#f6f1e7]"
           />
-        </Card>
-        <div className="rounded-[8px] bg-accent-soft p-5">
-          <Eyebrow>Annual savings</Eyebrow>
+        </div>
+        <div className="sm:border-l sm:border-spruce-line sm:pl-6">
+          <p className="text-sm text-on-dark-muted">Annual savings</p>
           <MoneyNumber
             micros={totals.annualSavingsMicros}
             suffix="/yr"
-            className="mt-1 font-serif text-5xl text-accent"
+            className="mt-1 font-serif text-5xl text-lime"
           />
-          <p className="num mt-1 text-sm text-ink">
+          <p className="num mt-1 text-sm text-on-dark-muted">
             {formatUsd(totals.monthlySavingsMicros, { cents: true })} a month × 12
           </p>
         </div>
       </div>
 
-      {result.highSavings && (
-        <div className="rounded-[8px] bg-ink p-6 text-white sm:flex sm:items-center sm:justify-between sm:gap-6">
-          <div>
-            <p className="text-lg font-semibold">Capture more with committed capacity</p>
-            <p className="mt-1 max-w-[60ch] text-sm text-white/80">
-              Meterline sells committed-use capacity at a flat {COMMITTED_DISCOUNT * 100}% below
-              list price. On your optimised spend that&apos;s another{" "}
-              <span className="num font-semibold text-white">
-                {formatUsd(totals.committedSavingsMicros)}/mo
-              </span>
-              , on top of the savings above.
-            </p>
-          </div>
-          <div className="mt-4 shrink-0 sm:mt-0">{meterlineSlot}</div>
-        </div>
-      )}
+      <NextSteps result={result} />
 
       {result.alreadyEfficient ? (
-        <Card className="border-warn/30 p-6">
-          <p className="text-lg font-semibold text-ink">Your setup is already efficient.</p>
-          <p className="mt-1 max-w-[65ch] text-sm text-muted">
+        <Card className="p-6">
+          <p className="text-xl font-semibold text-ink">Your setup is already efficient.</p>
+          <p className="mt-2 max-w-[65ch] text-ink/80">
             We found {formatUsd(totals.monthlySavingsMicros)} a month in savings, under our $
-            {HONEST_THRESHOLD_USD} bar for &ldquo;worth changing anything&rdquo;. We won&apos;t
-            pretend otherwise. Prices drop often, though: we can tell you when they do for your
-            stack.
+            {HONEST_THRESHOLD_USD} bar for “worth changing anything”. We won’t pretend otherwise.
+            Prices drop often, though: we can tell you when they do for your stack.
           </p>
           {efficientSlot && <div className="mt-4">{efficientSlot}</div>}
         </Card>
       ) : (
-        <Card className="p-5 sm:p-6">
+        <Card className="p-6">
           <LeverChart result={result} />
         </Card>
       )}
 
       <section aria-labelledby="per-line-heading">
-        <h3 id="per-line-heading" className="mb-3 text-sm font-semibold text-ink">
+        <h3 id="per-line-heading" className="mb-4 text-xl font-semibold text-ink">
           Line by line
         </h3>
         <div className="flex flex-col gap-3">
@@ -109,7 +94,64 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
         </div>
       </section>
 
+      {/* The offer comes after the explanation, and stays quiet. */}
+      {result.highSavings && (
+        <div className="rounded-[10px] border border-spruce bg-surface p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+              Optional · shown separately
+            </p>
+            <p className="mt-1 text-xl font-semibold text-ink">
+              Another {formatUsd(totals.committedSavingsMicros)}/mo with committed capacity
+            </p>
+            <p className="mt-1 max-w-[60ch] text-ink/80">
+              Meterline sells committed-use capacity at a flat {COMMITTED_DISCOUNT * 100}% below
+              list price. It isn’t included in the savings above.
+            </p>
+          </div>
+          <div className="mt-4 shrink-0 sm:mt-0">{meterlineSlot}</div>
+        </div>
+      )}
+
       <HowWeCalculated result={result} />
+    </div>
+  );
+}
+
+/** What to do with the result: copy it, print it, or go back and change the inputs. */
+function NextSteps({ result }: { result: WorkloadResult }) {
+  const [copied, setCopied] = useState(false);
+  const { totals } = result;
+  const summary = [
+    `LLM cost report (prices as of ${result.pricingVersion})`,
+    `Current: ${formatUsd(totals.currentMicros)}/mo · Optimised: ${formatUsd(totals.optimisedMicros)}/mo · Saves ${formatUsd(totals.annualSavingsMicros)}/yr`,
+    ...result.lines.map(
+      (l) =>
+        `- ${l.label}: ${formatUsd(l.stages.current)}/mo → ${formatUsd(l.stages.afterBatch)}/mo (${l.reason})`,
+    ),
+  ].join("\n");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Copy this summary", summary);
+    }
+  }
+  const btn =
+    "inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[15px] font-medium text-ink hover:border-accent";
+  return (
+    <div className="no-print flex flex-wrap gap-2">
+      <button type="button" onClick={copy} className={btn} aria-live="polite">
+        {copied ? "Copied" : "Copy summary"}
+      </button>
+      <button type="button" onClick={() => window.print()} className={btn}>
+        Print or save as PDF
+      </button>
+      <a href="#calculate" className={btn}>
+        Edit inputs ↑
+      </a>
     </div>
   );
 }
@@ -162,7 +204,7 @@ function LineRow({ line }: { line: LineResult }) {
           {line.reason}
           {line.stages.list > line.stages.current && (
             <span className="num mt-1 block text-xs">
-              Today&apos;s {formatUsd(line.stages.current)}/mo is list price{" "}
+              Today’s {formatUsd(line.stages.current)}/mo is list price{" "}
               {formatUsd(line.stages.list)} minus{" "}
               {formatUsd(line.stages.list - line.stages.current)} of automatic caching your provider
               already applies.
@@ -208,14 +250,22 @@ const LEVER_NAME: Record<LeverOutcome["key"], string> = {
   batch: "Batch",
 };
 
+/** Switch and routing are alternatives for step 1, so they show as one "model choice" row. */
+function stepRows(levers: LeverOutcome[]) {
+  const switchL = levers.find((l) => l.key === "switch")!;
+  const routeL = levers.find((l) => l.key === "route")!;
+  const model = routeL.status === "applied" ? routeL : switchL;
+  return [model, ...levers.filter((l) => l.key === "caching" || l.key === "batch")];
+}
+
 function LeverList({ levers }: { levers: LeverOutcome[] }) {
   return (
     <div>
       <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
         Levers, in the order applied
       </p>
-      <ul className="flex flex-col gap-1.5 text-sm">
-        {levers.map((l) => (
+      <ul className="flex flex-col gap-2 text-[15px]">
+        {stepRows(levers).map((l) => (
           <li key={l.key} className="flex items-start gap-2">
             <span
               aria-hidden
@@ -223,7 +273,11 @@ function LeverList({ levers }: { levers: LeverOutcome[] }) {
               style={{ background: l.status === "applied" ? LEVER_COLORS[l.key] : "var(--border)" }}
             />
             <span className="flex-1">
-              <span className="font-medium text-ink">{LEVER_NAME[l.key]}</span>{" "}
+              <span className="font-medium text-ink">
+                {(l.key === "switch" || l.key === "route") && l.status !== "applied"
+                  ? "Model choice"
+                  : LEVER_NAME[l.key]}
+              </span>{" "}
               <span className="text-muted">{l.note}</span>
             </span>
             <span className="num shrink-0 text-ink">
@@ -240,7 +294,7 @@ function OptionsTable({ line }: { line: LineResult }) {
   if (line.options.length === 0) {
     return (
       <p className="text-sm text-muted">
-        No other model in our catalog meets this line&apos;s quality bar for{" "}
+        No other model in our catalog meets this line’s quality bar for{" "}
         {TASK_LABEL[line.taskType].toLowerCase()}.
       </p>
     );
@@ -316,7 +370,7 @@ function OptionsTable({ line }: { line: LineResult }) {
 
 function HowWeCalculated({ result }: { result: WorkloadResult }) {
   return (
-    <details className="group rounded-[8px] border border-line bg-surface p-5">
+    <details className="group rounded-[10px] border border-line bg-surface p-5">
       <summary className="cursor-pointer list-none text-sm font-semibold text-ink">
         <span className="flex items-center justify-between">
           How we calculated this
@@ -329,13 +383,13 @@ function HowWeCalculated({ result }: { result: WorkloadResult }) {
       </summary>
       <ul className="mt-4 flex max-w-[75ch] list-disc flex-col gap-2 pl-5 text-sm text-muted">
         <li>
-          Prices are each provider&apos;s published list prices, checked {result.pricingVersion}.
-          This report keeps those prices even if they change later.
+          Prices are each provider’s published list prices, checked {result.pricingVersion}. This
+          report keeps those prices even if they change later.
         </li>
         <li>
           Levers apply in order: model choice (switch, routing, or keep), then prompt caching on the
-          chosen model, then batch on the share that can wait. Each lever&apos;s saving is the drop
-          from the previous step, so nothing is counted twice.
+          chosen model, then batch on the share that can wait. Each lever’s saving is the drop from
+          the previous step, so nothing is counted twice.
         </li>
         <li>
           Quality tiers are rated per task type. &ldquo;Must stay frontier&rdquo; allows tier 1
@@ -352,10 +406,10 @@ function HowWeCalculated({ result }: { result: WorkloadResult }) {
         </li>
         <li>
           Caching: the first request in each cache lifetime pays the write price (default{" "}
-          {DEFAULT_CACHE_TTL_MINUTES} minutes when a provider doesn&apos;t publish one), later ones
-          pay the read price, capped at {MAX_CACHE_HIT_RATE * 100}% hits. Prefixes under a
-          provider&apos;s minimum get no caching. Automatic caching (OpenAI, Gemini 4, DeepSeek,
-          Groq, Together) is already in your current bill, so we don&apos;t count it as new savings.
+          {DEFAULT_CACHE_TTL_MINUTES} minutes when a provider doesn’t publish one), later ones pay
+          the read price, capped at {MAX_CACHE_HIT_RATE * 100}% hits. Prefixes under a provider’s
+          minimum get no caching. Automatic caching (OpenAI, Gemini 4, DeepSeek, Groq, Together) is
+          already in your current bill, so we don’t count it as new savings.
         </li>
         <li>
           Batch and caching discounts are combined only where the provider says they stack;
@@ -371,7 +425,7 @@ function HowWeCalculated({ result }: { result: WorkloadResult }) {
           USD.
         </li>
         <li>
-          Meterline&apos;s committed capacity is a flat {COMMITTED_DISCOUNT * 100}% off list price,
+          Meterline’s committed capacity is a flat {COMMITTED_DISCOUNT * 100}% off list price,
           applied last and shown separately.
         </li>
       </ul>

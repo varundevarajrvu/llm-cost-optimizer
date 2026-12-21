@@ -15,8 +15,8 @@ interface ShareBarProps {
 
 function shareText(monthly: number): string {
   return monthly > 0
-    ? `Our LLM bill could drop by ${formatUsd(monthly, { cents: false })}/mo. Here's the breakdown by model, caching and batch:`
-    : "Checked our LLM spend against every major provider's current prices:";
+    ? `Our LLM bill could drop by ${formatUsd(monthly, { cents: false })}/mo. Here’s the breakdown by model, caching and batch:`
+    : "Checked our LLM spend against every major provider’s current prices:";
 }
 
 export function ShareBar({ url, monthlySavingsMicros, status }: ShareBarProps) {
@@ -73,7 +73,7 @@ export function ShareBar({ url, monthlySavingsMicros, status }: ShareBarProps) {
         href={x}
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded-[6px] border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-bg"
+        className="rounded-[10px] border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-bg"
       >
         Share on X
       </a>
@@ -81,7 +81,7 @@ export function ShareBar({ url, monthlySavingsMicros, status }: ShareBarProps) {
         href={linkedin}
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded-[6px] border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-bg"
+        className="rounded-[10px] border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-bg"
       >
         Share on LinkedIn
       </a>

@@ -35,25 +35,29 @@ export function buildSteps(result: WorkloadResult): Step[] {
     },
   ];
   let level = totals.currentMicros;
+  // Step 1 is one model choice: a full switch or routing (never both), then caching, then
+  // batch, the same order the engine applies them. Unused steps stay as "not used" stubs so
+  // the chart keeps its shape and teaches the order.
+  const routed = totals.byLever.route > 0;
   const levers = [
-    { key: "switch", label: "Cheaper model" },
-    { key: "route", label: "Routing" },
-    { key: "caching", label: "Caching" },
-    { key: "batch", label: "Batch" },
+    {
+      key: routed ? "route" : "switch",
+      label: routed ? "Routing" : "Cheaper model",
+      saving: totals.byLever.switch + totals.byLever.route,
+    },
+    { key: "caching", label: "Caching", saving: totals.byLever.caching },
+    { key: "batch", label: "Batch", saving: totals.byLever.batch },
   ] as const;
-  // Every lever always appears (a $0 stub when unused) so the chart keeps the same shape
-  // and teaches the order the levers are applied in.
   for (const l of levers) {
-    const saving = totals.byLever[l.key];
     steps.push({
       key: l.key,
       label: l.label,
       start: level,
-      end: level - saving,
+      end: level - l.saving,
       kind: "drop",
       color: LEVER_COLORS[l.key],
     });
-    level -= saving;
+    level -= l.saving;
   }
   steps.push({
     key: "optimised",
@@ -159,11 +163,15 @@ export function LeverChart({ result }: { result: WorkloadResult }) {
           {steps.map((s, i) => {
             const x = slot * i + (slot - barW) / 2;
             const top = y(Math.max(s.start, s.end));
-            const height = Math.max(2, Math.abs(y(s.end) - y(s.start)));
+            // Small drops still get a visible 8px bar; the label carries the exact value.
+            const height = Math.max(
+              s.kind === "drop" && s.start !== s.end ? 8 : 2,
+              Math.abs(y(s.end) - y(s.start)),
+            );
             const value =
               s.kind === "drop"
                 ? s.start === s.end
-                  ? "$0"
+                  ? "not used"
                   : `−${formatUsd(s.start - s.end)}`
                 : formatUsd(s.start);
             const next = steps[i + 1];
@@ -224,8 +232,8 @@ export function LeverChart({ result }: { result: WorkloadResult }) {
       )}
       <p className="mt-2 text-xs text-muted">
         Levers are applied in this order and each bar is the extra saving on top of the previous
-        step, so nothing is counted twice. Meterline&apos;s committed-capacity price (flat 20% off
-        list) is shown separately and is not in the free savings.
+        step, so nothing is counted twice. Meterline’s committed-capacity price (flat 20% off list)
+        is shown separately and is not in the free savings.
       </p>
     </div>
   );

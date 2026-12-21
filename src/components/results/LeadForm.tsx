@@ -52,8 +52,8 @@ export function LeadForm({
           : res.emailSent
             ? "Sent. Check your inbox (and spam, just in case)."
             : res.duplicate
-              ? "You've already saved this report with that email."
-              : "Saved. We couldn't send the email just now, but your link above works.",
+              ? "You’ve already saved this report with that email."
+              : "Saved. We couldn’t send the email just now, but your link above works.",
       );
     } else {
       setState("error");

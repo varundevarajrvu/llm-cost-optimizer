@@ -158,8 +158,10 @@ function modelLever(
     savingsMicros: 0,
     note:
       chosen.strategy.kind === "keep"
-        ? "No cheaper model meets your quality bar for this task."
-        : "Another model strategy saves more.",
+        ? "Keep the current model: nothing cheaper meets your quality bar here by at least 5%."
+        : chosen.strategy.kind === "switch"
+          ? "Not used: moving the whole line saves more than splitting traffic."
+          : "Not used: routing the easy share saves more than a full switch.",
   };
 }
 
@@ -207,7 +209,7 @@ function cachingLever(
         ? {
             ...base,
             status: "already_included",
-            note: `${model.displayName} caches repeated prefixes automatically; that's already in the cost.`,
+            note: `${model.displayName} caches repeated prefixes automatically; that’s already in the cost.`,
           }
         : {
             ...base,
@@ -246,7 +248,7 @@ function batchLever(
   return {
     ...base,
     status: "not_worth_it",
-    note: "Batch pricing doesn't stack with caching here, and caching is already cheaper.",
+    note: "Batch pricing doesn’t stack with caching here, and caching is already cheaper.",
   };
 }
 
@@ -278,7 +280,7 @@ function reasonFor(
       tier === curTier
         ? `is rated the same tier (${tier}) for ${task.toLowerCase()}`
         : `is rated tier ${tier} for ${task.toLowerCase()} (yours: tier ${curTier}), which meets your bar`;
-    return `${volume} doesn't need ${cur.displayName}: ${target.displayName} ${tierText} and costs ${less}% less with these settings.`;
+    return `${volume} doesn’t need ${cur.displayName}: ${target.displayName} ${tierText} and costs ${less}% less with these settings.`;
   }
   if (chosen.strategy.kind === "route") {
     const target = findModel(catalog, chosen.strategy.slices[1].modelId);
@@ -354,7 +356,7 @@ function warningsFor(line: WorkloadLine, chosen: PricedStrategy, catalog: Catalo
     const m = findModel(catalog, slice.modelId);
     if (priceSetFor(m, line.avgInputTokens) !== m) {
       warnings.push(
-        `Requests over ${countText(m.longContext!.aboveInputTokens)} input tokens pay ${m.displayName}'s long-context price; we've used it.`,
+        `Requests over ${countText(m.longContext!.aboveInputTokens)} input tokens pay ${m.displayName}'s long-context price; we’ve used it.`,
       );
     }
   }
