@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Header } from "@/components/landing/Header";
+import { Footer } from "@/components/landing/Sections";
 import { PublicReportView } from "@/components/results/PublicReportView";
 import { formatUsd } from "@/engine/money";
 import { BRAND, siteUrl } from "@/lib/brand";
@@ -28,11 +30,15 @@ export async function generateMetadata({ params }: PageProps<"/r/[id]">): Promis
 
 export default function ReportPage({ params }: PageProps<"/r/[id]">) {
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6">
-      <Suspense fallback={<ReportSkeleton />}>
-        <Report params={params} />
-      </Suspense>
-    </main>
+    <>
+      <Header />
+      <main className="page section">
+        <Suspense fallback={<ReportSkeleton />}>
+          <Report params={params} />
+        </Suspense>
+      </main>
+      <Footer />
+    </>
   );
 }
 
@@ -46,13 +52,13 @@ async function Report({ params }: { params: PageProps<"/r/[id]">["params"] }) {
 function ReportSkeleton() {
   return (
     <div aria-hidden className="flex animate-pulse flex-col gap-6">
-      <div className="h-16 rounded-[8px] bg-line/60" />
+      <div className="h-16 rounded-[10px] bg-line/60" />
       <div className="grid gap-4 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-28 rounded-[8px] bg-line/60" />
+          <div key={i} className="h-28 rounded-[10px] bg-line/60" />
         ))}
       </div>
-      <div className="h-72 rounded-[8px] bg-line/60" />
+      <div className="h-72 rounded-[10px] bg-line/60" />
     </div>
   );
 }
