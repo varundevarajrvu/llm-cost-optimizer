@@ -10,6 +10,7 @@ import { type Catalog, DEFAULT_CATALOG, findModel } from "./catalog";
 import {
   cacheEligibility,
   currentCostMicros,
+  keepStrategy,
   prefixTokens,
   priceSetFor,
   strategyCostMicros,
@@ -50,6 +51,11 @@ const countText = (n: number) => new Intl.NumberFormat("en-US").format(Math.roun
  */
 export function analyzeLine(line: WorkloadLine, catalog: Catalog = DEFAULT_CATALOG): LineResult {
   const current = currentCostMicros(catalog, line);
+  const list = strategyCostMicros(catalog, line, keepStrategy(line), {
+    optInCaching: false,
+    batch: false,
+    noCaching: true,
+  });
   const chosen = chooseStrategy(catalog, line);
   const { strategy } = chosen;
 
@@ -77,7 +83,7 @@ export function analyzeLine(line: WorkloadLine, catalog: Catalog = DEFAULT_CATAL
     taskType: line.taskType,
     currentModelId: line.modelId,
     strategy,
-    stages: { current, afterModel, afterCaching, afterBatch },
+    stages: { list, current, afterModel, afterCaching, afterBatch },
     levers,
     committedSavingsMicros: Math.round(afterBatch * COMMITTED_DISCOUNT),
     options,
@@ -284,6 +290,8 @@ function reasonFor(
   return `${cur.displayName} is already the cheapest way to run this line at your quality bar.`;
 }
 
+const ctxText = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : `${Math.round(n / 1000)}k`);
+
 function toOption(
   o: PricedStrategy,
   line: WorkloadLine,
@@ -291,23 +299,41 @@ function toOption(
   catalog: Catalog,
 ): ModelOption {
   const model = findModel(catalog, o.strategy.slices[0].modelId);
+  const cur = findModel(catalog, line.modelId);
   const tier = catalog.tierOf(model.modelId, line.taskType);
-  const curTier = catalog.tierOf(line.modelId, line.taskType);
-  const parts: string[] = [];
-  const less = percentLess(current, o.bestMicros);
-  parts.push(less >= 0 ? `${less}% cheaper` : `${-less}% more expensive`);
-  if (tier > curTier) parts.push(`one tier lower for ${TASK_LABEL[line.taskType].toLowerCase()}`);
-  if (tier < curTier) parts.push("higher quality tier");
-  if (model.thinkingByDefault) parts.push("reasons by default, so we assume 1.5x output tokens");
-  if (line.batchPct > 0 && model.batchDiscount === undefined) parts.push("no batch discount");
-  if (model.contextWindow < 200_000) parts.push(`${countText(model.contextWindow)}-token context`);
+  const curTier = catalog.tierOf(cur.modelId, line.taskType);
+  const task = TASK_LABEL[line.taskType].toLowerCase();
+  const tradeOffs: string[] = [];
+  if (tier > curTier) {
+    tradeOffs.push(
+      `Rated ${tier - curTier === 1 ? "one tier" : `${tier - curTier} tiers`} lower for ${task}: test it on your hardest prompts`,
+    );
+  }
+  if (model.provider !== cur.provider) {
+    tradeOffs.push("New provider: new SDK and keys, and token counts can differ 10–30%");
+  }
+  if (model.contextWindow < cur.contextWindow) {
+    tradeOffs.push(
+      `Smaller context window (${ctxText(model.contextWindow)} vs ${ctxText(cur.contextWindow)})`,
+    );
+  }
+  if (model.thinkingByDefault) {
+    tradeOffs.push("Reasons by default: slower replies, and we assume 1.5x output tokens");
+  }
+  if (line.prefixPct > 0 && model.caching === "opt_in") {
+    tradeOffs.push("Caching needs code changes (cache breakpoints or a cache key)");
+  }
+  if (line.prefixPct > 0 && model.caching === "none") tradeOffs.push("No prompt caching");
+  if (line.batchPct > 0 && model.batchDiscount === undefined) tradeOffs.push("No batch discount");
+  if (tradeOffs.length === 0) tradeOffs.push("Same provider and features: the easiest switch");
   return {
     modelId: model.modelId,
     displayName: model.displayName,
     provider: model.provider,
     qualityTier: tier,
     monthlyMicros: o.bestMicros,
-    tradeOff: parts.join("; "),
+    savingPct: percentLess(current, o.bestMicros),
+    tradeOffs,
   };
 }
 

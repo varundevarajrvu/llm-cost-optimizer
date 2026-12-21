@@ -13,6 +13,8 @@ export interface LeverFlags {
   optInCaching: boolean;
   /** Send the line's deferrable share through the batch API. */
   batch: boolean;
+  /** Price at list with no caching at all, even automatic (to explain today's bill). */
+  noCaching?: boolean;
 }
 
 export const NO_LEVERS: LeverFlags = { optInCaching: false, batch: false };
@@ -59,7 +61,7 @@ export function cacheEligibility(model: ModelPricing, prefix: number): CacheElig
 }
 
 function cachingActive(model: ModelPricing, prefix: number, flags: LeverFlags): boolean {
-  if (cacheEligibility(model, prefix) !== "ok") return false;
+  if (flags.noCaching || cacheEligibility(model, prefix) !== "ok") return false;
   return model.caching === "automatic" || flags.optInCaching;
 }
 

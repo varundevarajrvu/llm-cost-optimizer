@@ -147,7 +147,10 @@ export interface ModelOption {
   qualityTier: QualityTier;
   /** Cost of running the whole line on this model with every free lever applied. */
   monthlyMicros: number;
-  tradeOff: string;
+  /** Saving vs today, as a whole percentage (negative = more expensive). */
+  savingPct: number;
+  /** What you give up or have to do to switch. */
+  tradeOffs: string[];
 }
 
 export interface LineResult {
@@ -158,6 +161,8 @@ export interface LineResult {
   strategy: Strategy;
   /** Cost after each stage, in lever order. */
   stages: {
+    /** Today's model at list price with no caching at all. */
+    list: number;
     current: number;
     afterModel: number;
     afterCaching: number;

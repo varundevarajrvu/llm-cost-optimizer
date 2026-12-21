@@ -55,5 +55,11 @@ export const HIGH_SAVINGS_USD = 1000;
 /** Batch is asynchronous (up to 24h). It doesn't fit live user-facing traffic. */
 export const REALTIME_TASKS: TaskType[] = ["chat", "agentic_multistep"];
 
+/**
+ * A model switch or route has a real cost (re-testing prompts, new SDK, new failure modes), so
+ * we only recommend one that saves at least this share of the line's current spend.
+ */
+export const MIN_MODEL_CHANGE_SAVING = 0.05;
+
 /** How many alternatives we show per line. */
 export const TOP_OPTIONS = 3;

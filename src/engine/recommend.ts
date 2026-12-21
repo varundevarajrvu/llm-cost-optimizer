@@ -1,4 +1,4 @@
-import { ROUTING_EASY_SHARE } from "@/data/assumptions";
+import { MIN_MODEL_CHANGE_SAVING, ROUTING_EASY_SHARE } from "@/data/assumptions";
 import { type Catalog, findModel } from "./catalog";
 import { currentCostMicros, keepStrategy, NO_LEVERS, strategyCostMicros } from "./cost";
 import type {
@@ -116,7 +116,9 @@ export function chooseStrategy(catalog: Catalog, line: WorkloadLine): PricedStra
   if (route && viable(route)) candidates.push(route);
 
   const winner = cheapest(candidates) ?? keep;
-  return winner.bestMicros < keep.bestMicros ? winner : keep;
+  // A change of model has to be worth the migration effort, not just a few cents cheaper.
+  const worthIt = keep.bestMicros - winner.bestMicros >= keep.bestMicros * MIN_MODEL_CHANGE_SAVING;
+  return winner !== keep && worthIt ? winner : keep;
 }
 
 /**
