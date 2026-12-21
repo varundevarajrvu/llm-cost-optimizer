@@ -1,0 +1,458 @@
+"use client";
+
+import { Plus } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { analyzeWorkload } from "@/engine/analyze";
+import { DEFAULT_CATALOG } from "@/engine/catalog";
+import { currentCostMicros } from "@/engine/cost";
+import { formatUsd } from "@/engine/money";
+import type { WorkloadLine, WorkloadResult } from "@/engine/types";
+import { api } from "@/lib/api-client";
+import {
+  defaultLine,
+  deserializeDrafts,
+  type DraftLine,
+  type FieldErrors,
+  newLineId,
+  serializeDrafts,
+  STORAGE_KEY,
+  validateDraft,
+} from "@/lib/workload-draft";
+import { LeadForm } from "../results/LeadForm";
+import { PriceAlertForm } from "../results/PriceAlertForm";
+import { ResultsView } from "../results/ResultsView";
+import { ShareBar } from "../results/ShareBar";
+import { Button, Card, cx } from "../ui";
+import { IntakePanel } from "./IntakePanel";
+import { LineCard } from "./LineCard";
+
+type Mode = "plain" | "manual";
+type Notice = { tone: "info" | "warn"; text: string } | null;
+
+interface CalculatorProps {
+  aiEnabled: boolean;
+  sharingEnabled: boolean;
+}
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
+  const [mode, setMode] = useState<Mode>(aiEnabled ? "plain" : "manual");
+  const [lines, setLines] = useState<DraftLine[]>(() => [defaultLine({ id: "line-initial" })]);
+  const [errors, setErrors] = useState<Record<string, FieldErrors>>({});
+  const [notice, setNotice] = useState<Notice>(null);
+  const [result, setResult] = useState<WorkloadResult | null>(null);
+  const [calculatedLines, setCalculatedLines] = useState<WorkloadLine[] | null>(null);
+  const [report, setReport] = useState<{ id: string; url: string } | null>(null);
+  const [shareStatus, setShareStatus] = useState<string>();
+  const [undo, setUndo] = useState<{ line: DraftLine; index: number } | null>(null);
+  const loaded = useRef(false);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const focusLineId = useRef<string | null>(null);
+
+  // Restore saved form after hydration (reading storage during render would mismatch the server HTML).
+  useEffect(() => {
+    let saved: DraftLine[] | null = null;
+    try {
+      saved = deserializeDrafts(window.localStorage.getItem(STORAGE_KEY));
+    } catch {
+      saved = null;
+    }
+    loaded.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from storage
+    if (saved) setLines(saved);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded.current) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, serializeDrafts(lines));
+    } catch {
+      // Storage full or blocked (private mode): the form still works, it just won't persist.
+    }
+  }, [lines]);
+
+  // Focus the first input of a newly added line.
+  useEffect(() => {
+    if (!focusLineId.current) return;
+    const el = document.getElementById(`${focusLineId.current}-label`);
+    focusLineId.current = null;
+    el?.focus();
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [lines.length]);
+
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), 5000);
+    return () => clearTimeout(t);
+  }, [undo]);
+
+  const stale = useMemo(() => {
+    if (!calculatedLines) return false;
+    const now = lines.map((l) => validateDraft(l));
+    return (
+      now.length !== calculatedLines.length ||
+      now.some((v, i) => !v.ok || JSON.stringify(v.line) !== JSON.stringify(calculatedLines[i]))
+    );
+  }, [lines, calculatedLines]);
+
+  const liveEstimate = useMemo(
+    () =>
+      lines.reduce((sum, l) => {
+        const v = validateDraft(l);
+        return v.ok ? sum + currentCostMicros(DEFAULT_CATALOG, v.line) : sum;
+      }, 0),
+    [lines],
+  );
+
+  const updateLine = useCallback((id: string, patch: Partial<DraftLine>) => {
+    setLines((prev) =>
+      prev.map((l) => {
+        if (l.id !== id) return l;
+        // Editing a value the AI guessed means the user has now checked it.
+        const inferred = { ...l.inferred };
+        for (const key of Object.keys(patch)) delete inferred[key as keyof typeof inferred];
+        return { ...l, ...patch, inferred };
+      }),
+    );
+    setErrors((prev) => {
+      if (!prev[id]) return prev;
+      const next = { ...prev[id] };
+      for (const key of Object.keys(patch)) delete next[key as keyof FieldErrors];
+      return { ...prev, [id]: next };
+    });
+  }, []);
+
+  function addLine() {
+    const line = defaultLine({
+      id: newLineId(),
+      label: `Workload ${lines.length + 1}`,
+      requestsPerMonth: 10_000,
+      prefixPct: 30,
+    });
+    focusLineId.current = line.id;
+    setLines((prev) => [...prev, line]);
+  }
+
+  function duplicateLine(index: number) {
+    const src = lines[index];
+    const copy = { ...src, id: newLineId(), label: `${src.label} (copy)`.slice(0, 60) };
+    focusLineId.current = copy.id;
+    setLines((prev) => [...prev.slice(0, index + 1), copy, ...prev.slice(index + 1)]);
+  }
+
+  function removeLine(index: number) {
+    setUndo({ line: lines[index], index });
+    setLines((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function restoreLine() {
+    if (!undo) return;
+    setLines((prev) => [...prev.slice(0, undo.index), undo.line, ...prev.slice(undo.index)]);
+    setUndo(null);
+  }
+
+  async function calculate() {
+    const checked = lines.map((l) => ({ id: l.id, v: validateDraft(l) }));
+    const nextErrors: Record<string, FieldErrors> = {};
+    for (const { id, v } of checked) if (!v.ok) nextErrors[id] = v.errors;
+    setErrors(nextErrors);
+
+    const firstBad = checked.find((c) => !c.v.ok);
+    if (firstBad && !firstBad.v.ok) {
+      const field = Object.keys(firstBad.v.errors)[0];
+      document.getElementById(`${firstBad.id}-${field}`)?.focus();
+      return;
+    }
+
+    const valid = checked.map((c) => (c.v.ok ? c.v.line : null)).filter((l) => l !== null);
+    setResult(analyzeWorkload(valid));
+    setCalculatedLines(valid);
+    setReport(null);
+    requestAnimationFrame(() =>
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+
+    if (!sharingEnabled) {
+      setShareStatus("Share links and email aren't available on this deployment yet.");
+      return;
+    }
+    setShareStatus(undefined);
+    const res = await api.report(valid);
+    if (res.ok) setReport({ id: res.id, url: res.url });
+    else setShareStatus(res.message);
+  }
+
+  function handleExtracted(extracted: DraftLine[], repaired: number) {
+    setLines(extracted);
+    setErrors({});
+    setMode("manual");
+    setNotice({
+      tone: "info",
+      text:
+        repaired > 0
+          ? "Check these values before we calculate. Some couldn't be read and were set to defaults (marked inferred)."
+          : "Check these values before we calculate. Anything marked inferred was guessed from your description.",
+    });
+  }
+
+  function handleFailed(message: string) {
+    setMode("manual");
+    setNotice({ tone: "warn", text: message });
+  }
+
+  const modelIds = [...new Set(lines.map((l) => l.modelId).filter(Boolean))];
+
+  return (
+    <div className="flex flex-col gap-10">
+      <Card className="p-5 sm:p-8">
+        <ModeTabs mode={mode} onChange={setMode} />
+
+        <div className="mt-6">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={mode}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={{ duration: 0.18 }}
+              role="tabpanel"
+              id={`panel-${mode}`}
+              aria-labelledby={`tab-${mode}`}
+            >
+              {mode === "plain" ? (
+                <IntakePanel
+                  enabled={aiEnabled}
+                  onExtracted={handleExtracted}
+                  onFailed={handleFailed}
+                />
+              ) : (
+                <div className="flex flex-col gap-4">
+                  {notice && (
+                    <p
+                      role="status"
+                      className={cx(
+                        "rounded-[6px] border p-3 text-sm",
+                        notice.tone === "warn"
+                          ? "border-warn/30 bg-[#fffbeb] text-ink"
+                          : "border-accent/30 bg-accent-soft/60 text-ink",
+                      )}
+                    >
+                      {notice.text}
+                    </p>
+                  )}
+                  <LayoutGroup>
+                    <AnimatePresence initial={false}>
+                      {lines.map((line, i) => (
+                        <motion.div
+                          key={line.id}
+                          layout
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.22, ease: EASE }}
+                        >
+                          <LineCard
+                            line={line}
+                            index={i}
+                            errors={errors[line.id]}
+                            canRemove={lines.length > 1}
+                            onChange={(patch) => updateLine(line.id, patch)}
+                            onRemove={() => removeLine(i)}
+                            onDuplicate={() => duplicateLine(i)}
+                          />
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </LayoutGroup>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={addLine}
+                      disabled={lines.length >= 20}
+                    >
+                      <Plus size={16} aria-hidden /> Add another workload
+                    </Button>
+                    <Button type="button" onClick={calculate} className="hidden sm:inline-flex">
+                      Calculate savings
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </Card>
+
+      {/* Mobile: live estimate and the main action stay in reach. */}
+      {mode === "manual" && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-muted">
+              Current spend{" "}
+              <span className="num block text-base font-semibold text-ink">
+                ~{formatUsd(liveEstimate, { cents: false })}/mo
+              </span>
+            </p>
+            <Button type="button" onClick={calculate}>
+              See savings
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {undo && (
+        <div
+          role="status"
+          className="fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded-[6px] bg-ink px-4 py-3 text-sm text-white shadow-soft sm:bottom-6"
+        >
+          Removed &ldquo;{undo.line.label}&rdquo;
+          <button
+            type="button"
+            onClick={restoreLine}
+            className="font-semibold text-accent-soft underline"
+          >
+            Undo
+          </button>
+        </div>
+      )}
+
+      <div ref={resultsRef} className="scroll-mt-20">
+        {result && (
+          <section aria-labelledby="results-heading" className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 id="results-heading" className="font-serif text-4xl text-ink">
+                Your results
+              </h2>
+              {stale && (
+                <p role="status" className="text-sm text-warn">
+                  You&apos;ve changed inputs since this was calculated.{" "}
+                  <button type="button" onClick={calculate} className="font-semibold underline">
+                    Recalculate
+                  </button>
+                </p>
+              )}
+            </div>
+            <ResultsView
+              result={result}
+              efficientSlot={<PriceAlertForm modelIds={modelIds} />}
+              meterlineSlot={
+                <a
+                  href="#save-report"
+                  className="inline-flex rounded-[6px] bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-accent-soft"
+                >
+                  Book a 15-min call
+                </a>
+              }
+            />
+            <Card className="flex flex-col gap-4 p-5 sm:p-6">
+              <h3 className="text-sm font-semibold text-ink">Share this report</h3>
+              <ShareBar
+                url={report?.url ?? null}
+                monthlySavingsMicros={result.totals.monthlySavingsMicros}
+                status={shareStatus}
+              />
+            </Card>
+            <Card id="save-report" className="scroll-mt-24 p-5 sm:p-6">
+              <h3 className="text-sm font-semibold text-ink">
+                {result.highSavings
+                  ? "Save the report, or talk to Meterline"
+                  : "Email me this report"}
+              </h3>
+              <p className="mb-4 mt-1 text-sm text-muted">
+                {result.highSavings
+                  ? "Get the link in your inbox. Tick the box below and Meterline will reach out about committed capacity."
+                  : "Get a link to this report in your inbox, so you can come back to it."}
+              </p>
+              {sharingEnabled ? (
+                <LeadBlock reportId={report?.id ?? null} highSavings={result.highSavings} />
+              ) : (
+                <p className="text-sm text-muted">{shareStatus}</p>
+              )}
+            </Card>
+          </section>
+        )}
+      </div>
+      <div className="h-16 sm:hidden" aria-hidden />
+    </div>
+  );
+}
+
+function LeadBlock({ reportId, highSavings }: { reportId: string | null; highSavings: boolean }) {
+  const [wantsCall, setWantsCall] = useState(highSavings);
+  return (
+    <div className="flex flex-col gap-4">
+      {highSavings && (
+        <label className="flex items-center gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            checked={wantsCall}
+            onChange={(e) => setWantsCall(e.target.checked)}
+            className="size-4 accent-[var(--accent)]"
+          />
+          Yes, I&apos;d like a 15-minute call with Meterline about committed capacity
+        </label>
+      )}
+      <LeadForm
+        reportId={reportId}
+        wantsCall={wantsCall}
+        submitLabel={wantsCall ? "Send report and book a call" : "Email me this report"}
+      />
+    </div>
+  );
+}
+
+const TABS: { id: Mode; label: string }[] = [
+  { id: "plain", label: "Plain English" },
+  { id: "manual", label: "Line by line" },
+];
+
+/** Accessible tabs: arrow keys move between them, sliding underline shows the active one. */
+function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const next = mode === "plain" ? "manual" : "plain";
+    onChange(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  }
+  return (
+    <div
+      role="tablist"
+      aria-label="How to enter your workload"
+      className="flex gap-6 border-b border-line"
+      onKeyDown={onKeyDown}
+    >
+      {TABS.map((t) => {
+        const active = mode === t.id;
+        return (
+          <button
+            key={t.id}
+            id={`tab-${t.id}`}
+            role="tab"
+            type="button"
+            aria-selected={active}
+            aria-controls={`panel-${t.id}`}
+            tabIndex={active ? 0 : -1}
+            onClick={() => onChange(t.id)}
+            className={cx(
+              "relative -mb-px pb-3 text-sm font-medium transition-colors",
+              active ? "text-ink" : "text-muted hover:text-ink",
+            )}
+          >
+            {t.label}
+            {active && (
+              <motion.span
+                layoutId="tab-indicator"
+                className="absolute inset-x-0 bottom-0 h-0.5 bg-accent"
+                transition={{ type: "spring", stiffness: 400, damping: 35 }}
+              />
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

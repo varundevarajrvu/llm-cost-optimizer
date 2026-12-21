@@ -22,7 +22,8 @@ export function newLineId(): string {
 
 export function defaultLine(overrides: Partial<DraftLine> = {}): DraftLine {
   return {
-    id: newLineId(),
+    // Only mint an id when none is given: the initial line is prerendered on the server.
+    id: overrides.id ?? newLineId(),
     label: "Support bot",
     modelId: "gpt-6.2-sol",
     requestsPerMonth: 40_000,
