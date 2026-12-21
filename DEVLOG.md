@@ -30,7 +30,21 @@ All prices come from official pages, read as raw markdown/HTML on 2026-12-21. Se
 - A switch or route must be cheaper _before_ caching and batch. Otherwise the model lever could go negative and the chart would mislead.
 - Reasoning overhead (1.5x output tokens) applies only to candidate models that think by default, never to the user's current model, whose numbers already include it.
 
+### App build (same day)
+
+- **Next 16 has Cache Components on by default.** `export const dynamic = "force-dynamic"` is a build error now. The home page is prerendered (env flags are fixed per deployment); `/r/[id]` awaits `params` inside `<Suspense>` so it gets a static shell with the report streamed in.
+- Next flagged `Date.now()` during prerender: `defaultLine()` minted an id even when one was passed in. Fixed by only generating ids when none is given.
+- The browser console also showed hydration warnings caused by a Chrome extension injecting `bis_skin_checked` attributes, not by our code. Worth remembering when reading console output.
+- **CI caught what local didn't:** `tsc` failed on a clean checkout because `LayoutProps` is generated into `.next/` by `next typegen`. `typecheck` now runs `next typegen && tsc --noEmit`.
+- **Routing bug found by sweeping every catalog model through the engine:** routing kept the current model for "hard" requests even when that model failed the quality bar (gpt-oss-20b on agentic work). Fixed with a regression test.
+- **Landing example mislabelled:** the "Routing" lever card silently fell back to switch numbers. With today's tiers a full switch usually beats routing, so the example now uses a line already on a cheap mid-tier model, where routing genuinely wins.
+- A check command piped through `tail` hid ESLint's exit code, so a commit ran despite lint errors. The errors were in a file not yet committed, but check commands are no longer piped.
+- Supabase, Resend and the LLM key aren't configured yet. The production deploy runs with AI off and says sharing is unavailable rather than handing out links that would 404.
+- Deployed to Vercel (`llm-cost-optimizer-tau.vercel.app`), GitHub repo connected so pushes to `main` deploy.
+
 ### Open items
 
 - Tier placements are v0 judgment calls from provider model pages. Back them with benchmark links in MODEL_TIERS.md.
 - Minimum cacheable length is unpublished for Mistral, DeepSeek, Groq, Together and Gemini Flash-Lite (TODO_VERIFY).
+- Configure Supabase (run `supabase/migrations/0001_init.sql`), an LLM key, and Resend with a verified domain; then test the full flow on the live URL.
+- Lighthouse/axe pass; screenshots and demo video for the README.
