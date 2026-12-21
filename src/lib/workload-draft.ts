@@ -1,0 +1,112 @@
+import { z } from "zod";
+import { WorkloadLineSchema } from "@/engine/schema";
+import type { WorkloadLine } from "@/engine/types";
+
+/**
+ * A line as the form holds it: numbers may be NaN while the user is typing, and the model
+ * may be "" when the AI intake couldn't map a name to our catalog. `inferred` maps a field
+ * to the AI's short reason for guessing it.
+ */
+export type DraftLine = Omit<WorkloadLine, "modelId"> & {
+  modelId: string;
+  inferred?: Partial<Record<keyof WorkloadLine, string>>;
+};
+
+export const STORAGE_KEY = "lco:v1:workload";
+
+let counter = 0;
+export function newLineId(): string {
+  counter += 1;
+  return `line-${Date.now().toString(36)}-${counter}`;
+}
+
+export function defaultLine(overrides: Partial<DraftLine> = {}): DraftLine {
+  return {
+    id: newLineId(),
+    label: "Support bot",
+    modelId: "gpt-6.2-sol",
+    requestsPerMonth: 40_000,
+    avgInputTokens: 2_000,
+    avgOutputTokens: 300,
+    taskType: "chat",
+    quality: "good_enough",
+    prefixPct: 60,
+    batchPct: 0,
+    ...overrides,
+  };
+}
+
+export type FieldErrors = Partial<Record<keyof WorkloadLine, string>>;
+
+const MESSAGES: Partial<Record<keyof WorkloadLine, string>> = {
+  label: "Give this line a short name.",
+  modelId: "Pick the model you use today.",
+  requestsPerMonth: "Enter requests per month (1 to 10 billion).",
+  avgInputTokens: "Enter average input tokens (1 to 2,000,000).",
+  avgOutputTokens: "Enter average output tokens (1 to 1,000,000).",
+};
+
+/** Validate one draft; returns the clean line or per-field messages for the form. */
+export function validateDraft(
+  draft: DraftLine,
+): { ok: true; line: WorkloadLine } | { ok: false; errors: FieldErrors } {
+  const { inferred: _inferred, ...rest } = draft;
+  const parsed = WorkloadLineSchema.safeParse(rest);
+  if (parsed.success) return { ok: true, line: parsed.data };
+  const errors: FieldErrors = {};
+  for (const issue of parsed.error.issues) {
+    const key = issue.path[0] as keyof WorkloadLine;
+    errors[key] ??= MESSAGES[key] ?? "Check this value.";
+  }
+  return { ok: false, errors };
+}
+
+// ── Persistence ─────────────────────────────────────────────────────────────────────────────
+
+const StoredSchema = z.object({
+  version: z.literal(1),
+  lines: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      modelId: z.string(),
+      requestsPerMonth: z.number().nullable(),
+      avgInputTokens: z.number().nullable(),
+      avgOutputTokens: z.number().nullable(),
+      taskType: WorkloadLineSchema.shape.taskType,
+      quality: WorkloadLineSchema.shape.quality,
+      prefixPct: z.number(),
+      batchPct: z.number(),
+    }),
+  ),
+});
+
+/** NaN doesn't survive JSON, so empty numeric fields are stored as null. */
+export function serializeDrafts(lines: DraftLine[]): string {
+  return JSON.stringify({
+    version: 1,
+    lines: lines.map(({ inferred: _inferred, ...l }) => ({
+      ...l,
+      requestsPerMonth: Number.isFinite(l.requestsPerMonth) ? l.requestsPerMonth : null,
+      avgInputTokens: Number.isFinite(l.avgInputTokens) ? l.avgInputTokens : null,
+      avgOutputTokens: Number.isFinite(l.avgOutputTokens) ? l.avgOutputTokens : null,
+    })),
+  });
+}
+
+/** Returns null for missing, corrupt or old-version data, so the caller falls back to defaults. */
+export function deserializeDrafts(raw: string | null): DraftLine[] | null {
+  if (!raw) return null;
+  try {
+    const parsed = StoredSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success || parsed.data.lines.length === 0) return null;
+    return parsed.data.lines.map((l) => ({
+      ...l,
+      requestsPerMonth: l.requestsPerMonth ?? NaN,
+      avgInputTokens: l.avgInputTokens ?? NaN,
+      avgOutputTokens: l.avgOutputTokens ?? NaN,
+    }));
+  } catch {
+    return null;
+  }
+}
