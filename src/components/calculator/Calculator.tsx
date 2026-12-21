@@ -179,7 +179,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     );
 
     if (!sharingEnabled) {
-      setShareStatus("Share links and email aren't available on this deployment yet.");
+      setShareStatus("Share links and email aren’t available on this deployment yet.");
       return;
     }
     setShareStatus(undefined);
@@ -204,7 +204,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
       tone: "info",
       text:
         repaired > 0
-          ? "Check these values before we calculate. Some couldn't be read and were set to defaults (marked inferred)."
+          ? "Check these values before we calculate. Some couldn’t be read and were set to defaults (marked inferred)."
           : "Check these values before we calculate. Anything marked inferred was guessed from your description.",
     });
   }
@@ -240,15 +240,15 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
                   onFailed={handleFailed}
                 />
               ) : (
-                <div className="flex flex-col gap-4">
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                <div className="flex flex-col gap-8">
+                  <div className="flex flex-wrap items-center gap-2 text-[15px]">
                     <span className="text-muted">Start from:</span>
                     {PRESETS.map((p) => (
                       <button
                         key={p.id}
                         type="button"
                         onClick={() => loadPreset(p.id)}
-                        className="rounded-full border border-line bg-surface px-3 py-1.5 text-ink hover:border-accent"
+                        className="min-h-11 rounded-full border border-line bg-surface px-4 text-[15px] text-ink hover:border-accent"
                       >
                         {p.label}
                       </button>
@@ -258,9 +258,9 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
                     <p
                       role="status"
                       className={cx(
-                        "rounded-[6px] border p-3 text-sm",
+                        "rounded-[10px] border p-3 text-sm",
                         notice.tone === "warn"
-                          ? "border-warn/30 bg-[#fffbeb] text-ink"
+                          ? "border-warn/30 bg-[#fbf0dc] text-ink"
                           : "border-accent/30 bg-accent-soft/60 text-ink",
                       )}
                     >
@@ -331,7 +331,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
       {undo && (
         <div
           role="status"
-          className="fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded-[6px] bg-ink px-4 py-3 text-sm text-white shadow-soft sm:bottom-6"
+          className="fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded-[10px] bg-ink px-4 py-3 text-sm text-white shadow-soft sm:bottom-6"
         >
           Removed &ldquo;{undo.line.label}&rdquo;
           <button
@@ -355,9 +355,9 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
             {stale && (
               <div
                 role="status"
-                className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-warn/40 bg-[#fffbeb] px-4 py-3 text-sm text-ink shadow-soft"
+                className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-warn/40 bg-[#fbf0dc] px-4 py-3 text-sm text-ink shadow-soft"
               >
-                Out of date: you&apos;ve changed the inputs since these numbers were calculated.
+                Out of date: you’ve changed the inputs since these numbers were calculated.
                 <Button type="button" onClick={calculate}>
                   Recalculate
                 </Button>
@@ -376,7 +376,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
                 meterlineSlot={
                   <a
                     href={sharingEnabled ? "#save-report" : "#faq"}
-                    className="inline-flex rounded-[6px] bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-accent-soft"
+                    className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-5 font-semibold text-white hover:bg-accent-hover"
                   >
                     Book a 15-min call
                   </a>
@@ -428,7 +428,7 @@ function LeadBlock({ reportId, highSavings }: { reportId: string | null; highSav
             onChange={(e) => setWantsCall(e.target.checked)}
             className="size-4 accent-[var(--accent)]"
           />
-          Yes, I&apos;d like a 15-minute call with Meterline about committed capacity
+          Yes, I’d like a 15-minute call with Meterline about committed capacity
         </label>
       )}
       <LeadForm

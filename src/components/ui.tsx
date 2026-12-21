@@ -16,8 +16,8 @@ export function Button({ variant = "primary", className, ...props }: ButtonProps
     <button
       {...props}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-[6px] px-4 py-2.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-accent text-white hover:bg-[#0b5d57]",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-base font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+        variant === "primary" && "bg-accent text-white hover:bg-accent-hover",
         variant === "secondary" && "border border-line bg-surface text-ink hover:bg-bg",
         variant === "ghost" && "text-muted hover:bg-line/50 hover:text-ink",
         className,
@@ -30,7 +30,7 @@ export function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       {...props}
-      className={cx("rounded-[8px] border border-line bg-surface shadow-soft", className)}
+      className={cx("rounded-[10px] border border-line bg-surface shadow-soft", className)}
     />
   );
 }
@@ -53,7 +53,7 @@ export function InferredPill({ reason }: { reason: string }) {
         onMouseLeave={() => setOpen(false)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="rounded-full border border-accent px-2 py-px text-[11px] font-medium leading-4 text-accent"
+        className="rounded-full border border-accent px-2 py-px text-xs font-medium leading-4 text-accent"
       >
         inferred
       </button>
@@ -61,7 +61,7 @@ export function InferredPill({ reason }: { reason: string }) {
         id={id}
         role="tooltip"
         className={cx(
-          "absolute bottom-full left-0 z-20 mb-1.5 w-64 rounded-[6px] bg-ink px-3 py-2 text-xs text-white shadow-soft",
+          "absolute bottom-full left-0 z-20 mb-1.5 w-64 rounded-[10px] bg-ink px-3 py-2 text-xs text-white shadow-soft",
           open ? "block" : "sr-only",
         )}
       >
@@ -84,7 +84,7 @@ export function Field({ label, htmlFor, helper, error, inferred, children }: Fie
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
-        <label htmlFor={htmlFor} className="text-sm font-medium text-ink">
+        <label htmlFor={htmlFor} className="text-[15px] font-medium text-ink">
           {label}
         </label>
         {inferred !== undefined && <InferredPill reason={inferred} />}
@@ -104,7 +104,7 @@ export function Field({ label, htmlFor, helper, error, inferred, children }: Fie
 }
 
 const inputBase =
-  "w-full rounded-[6px] border bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus-visible:outline-2";
+  "h-11 w-full rounded-[10px] border bg-surface px-3 text-base text-ink placeholder:text-muted/70 focus-visible:outline-2";
 
 const formatInt = (n: number) =>
   Number.isFinite(n) ? new Intl.NumberFormat("en-US").format(n) : "";
@@ -172,8 +172,8 @@ export function NumberInput({
           }}
           className={cx(
             inputBase,
-            "num text-right",
-            suffix && "pr-28",
+            "num",
+            suffix && "pr-32",
             invalid || error ? "border-danger" : "border-line",
           )}
         />
@@ -187,7 +187,7 @@ export function NumberInput({
         <p
           id={noteId}
           aria-live="polite"
-          className={cx("num mt-1 text-right text-xs", error ? "text-danger" : "text-accent")}
+          className={cx("num mt-1 text-sm", error ? "text-danger" : "text-accent")}
         >
           {error ?? understood}
         </p>
@@ -236,7 +236,7 @@ export function PercentInput({
           onChange={(e) => set(Number(e.target.value))}
           className="h-1.5 flex-1 cursor-pointer accent-[var(--accent)]"
         />
-        <div className="relative w-24">
+        <div className="flex h-11 w-24 items-center rounded-[10px] border border-line bg-surface px-3 focus-within:outline-2 focus-within:outline-[var(--focus)]">
           <input
             id={id}
             inputMode="numeric"
@@ -246,15 +246,15 @@ export function PercentInput({
               const digits = e.target.value.replace(/[^\d]/g, "");
               set(digits === "" ? 0 : Number(digits));
             }}
-            className={cx(inputBase, "num border-line pr-7 text-right")}
+            className="num w-full min-w-0 bg-transparent text-right text-base text-ink outline-none"
           />
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted">
+          <span aria-hidden className="text-base text-ink">
             %
           </span>
         </div>
       </div>
       {capped && (
-        <p aria-live="polite" className="mt-1 text-right text-xs text-warn">
+        <p aria-live="polite" className="mt-1 text-sm text-warn">
           Capped at {max}%{capNote ? `: ${capNote}` : "."}
         </p>
       )}

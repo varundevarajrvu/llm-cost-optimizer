@@ -1,15 +1,18 @@
 "use client";
 
-import { Copy, Trash2 } from "lucide-react";
+import { ChevronDown, Copy, Trash2 } from "lucide-react";
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
 import { PROVIDERS, type WorkloadLine } from "@/engine/types";
 import type { DraftLine, FieldErrors } from "@/lib/workload-draft";
 import { Button, Field, NumberInput, PercentInput, Select, TextInput } from "../ui";
-import { QUALITY_OPTIONS, TASK_OPTIONS } from "./labels";
+import { formatPrice as price } from "@/lib/format";
+import { QUALITY_OPTIONS, TASK_LABEL, TASK_OPTIONS } from "./labels";
 
 interface LineCardProps {
   line: DraftLine;
   index: number;
+  /** Helper text only on the first line, so it isn't repeated on every line. */
+  showHelp?: boolean;
   errors?: FieldErrors;
   canRemove: boolean;
   onChange: (patch: Partial<DraftLine>) => void;
@@ -17,11 +20,10 @@ interface LineCardProps {
   onDuplicate: () => void;
 }
 
-const price = (n: number) => `$${n < 1 ? n.toFixed(3).replace(/0+$/, "") : n}`;
-
 export function LineCard({
   line,
   index,
+  showHelp = index === 0,
   errors = {},
   canRemove,
   onChange,
@@ -35,7 +37,7 @@ export function LineCard({
   const quality = QUALITY_OPTIONS.find((q) => q.value === line.quality);
 
   return (
-    <fieldset className="rounded-[8px] border border-line bg-surface p-5 shadow-soft sm:p-6">
+    <fieldset className={index > 0 ? "border-t border-line pt-8" : undefined}>
       <legend className="sr-only">Workload line {index + 1}</legend>
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="flex-1">
@@ -56,7 +58,7 @@ export function LineCard({
             type="button"
             onClick={onDuplicate}
             aria-label={`Duplicate ${line.label || `line ${index + 1}`}`}
-            className="px-2.5"
+            className="min-w-11 px-0"
           >
             <Copy size={16} aria-hidden />
           </Button>
@@ -66,7 +68,7 @@ export function LineCard({
               type="button"
               onClick={onRemove}
               aria-label={`Remove ${line.label || `line ${index + 1}`}`}
-              className="px-2.5"
+              className="min-w-11 px-0"
             >
               <Trash2 size={16} aria-hidden />
             </Button>
@@ -74,13 +76,13 @@ export function LineCard({
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
         <Field
           label="Model you use today"
           htmlFor={id("modelId")}
           error={errors.modelId}
           inferred={inferred("modelId")}
-          helper="Price per 1M input / output tokens."
+          helper={showHelp ? "Price per 1M input / output tokens." : undefined}
         >
           <Select
             id={id("modelId")}
@@ -109,7 +111,7 @@ export function LineCard({
           htmlFor={id("requestsPerMonth")}
           error={errors.requestsPerMonth}
           inferred={inferred("requestsPerMonth")}
-          helper="Shorthand works: 40k, 1.2M, 2 lakh. Per day × 30."
+          helper={showHelp ? "Shorthand works: 40k, 1.2M, 2 lakh." : undefined}
         >
           <NumberInput
             id={id("requestsPerMonth")}
@@ -127,7 +129,7 @@ export function LineCard({
           htmlFor={id("avgInputTokens")}
           error={errors.avgInputTokens}
           inferred={inferred("avgInputTokens")}
-          helper="Everything you send: system prompt, context, user message. ~750 words ≈ 1,000 tokens."
+          helper={showHelp ? "Everything you send. ~750 words ≈ 1,000 tokens." : undefined}
         >
           <NumberInput
             id={id("avgInputTokens")}
@@ -145,7 +147,7 @@ export function LineCard({
           htmlFor={id("avgOutputTokens")}
           error={errors.avgOutputTokens}
           inferred={inferred("avgOutputTokens")}
-          helper="What the model writes back. A short reply is ~100–300 tokens."
+          helper={showHelp ? "What it writes back. A short reply is 100–300." : undefined}
         >
           <NumberInput
             id={id("avgOutputTokens")}
@@ -157,79 +159,97 @@ export function LineCard({
             onChange={(v) => onChange({ avgOutputTokens: v })}
           />
         </Field>
-
-        <Field
-          label="Task type"
-          htmlFor={id("taskType")}
-          inferred={inferred("taskType")}
-          helper="Model quality is rated per task, so this changes the recommendation."
-        >
-          <Select
-            id={id("taskType")}
-            value={line.taskType}
-            aria-describedby={describedBy("taskType")}
-            onChange={(e) => onChange({ taskType: e.target.value as DraftLine["taskType"] })}
-          >
-            {TASK_OPTIONS.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-
-        <Field
-          label="Quality requirement"
-          htmlFor={id("quality")}
-          inferred={inferred("quality")}
-          helper={quality?.help}
-        >
-          <Select
-            id={id("quality")}
-            value={line.quality}
-            aria-describedby={describedBy("quality")}
-            onChange={(e) => onChange({ quality: e.target.value as DraftLine["quality"] })}
-          >
-            {QUALITY_OPTIONS.map((q) => (
-              <option key={q.value} value={q.value}>
-                {q.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-
-        <Field
-          label="Repeated prefix"
-          htmlFor={id("prefixPct")}
-          inferred={inferred("prefixPct")}
-          helper="Share of input that's the same every time (system prompt, shared docs). Drives caching."
-        >
-          <PercentInput
-            id={id("prefixPct")}
-            label="Repeated prefix"
-            max={95}
-            capNote="each user's own message is never repeated"
-            value={line.prefixPct}
-            describedBy={describedBy("prefixPct")}
-            onChange={(v) => onChange({ prefixPct: v })}
-          />
-        </Field>
-
-        <Field
-          label="Can wait up to 24h"
-          htmlFor={id("batchPct")}
-          inferred={inferred("batchPct")}
-          helper="Share of requests nobody is waiting on (nightly jobs, backfills). Drives batch pricing."
-        >
-          <PercentInput
-            id={id("batchPct")}
-            label="Can wait up to 24h"
-            value={line.batchPct}
-            describedBy={describedBy("batchPct")}
-            onChange={(v) => onChange({ batchPct: v })}
-          />
-        </Field>
       </div>
+
+      <details className="group mt-6 rounded-[10px] border border-line">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-[15px]">
+          <span>
+            <span className="font-medium text-ink">More settings</span>{" "}
+            <span className="text-muted">
+              {TASK_LABEL[line.taskType]} · {quality?.label} · {line.prefixPct}% prefix ·{" "}
+              {line.batchPct}% can wait
+            </span>
+          </span>
+          <ChevronDown
+            size={18}
+            aria-hidden
+            className="shrink-0 text-muted transition-transform group-open:rotate-180"
+          />
+        </summary>
+        <div className="grid gap-5 border-t border-line p-4 sm:grid-cols-2">
+          <Field
+            label="Task type"
+            htmlFor={id("taskType")}
+            inferred={inferred("taskType")}
+            helper={showHelp ? "Ratings are per task, so this matters." : undefined}
+          >
+            <Select
+              id={id("taskType")}
+              value={line.taskType}
+              aria-describedby={describedBy("taskType")}
+              onChange={(e) => onChange({ taskType: e.target.value as DraftLine["taskType"] })}
+            >
+              {TASK_OPTIONS.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field
+            label="Quality requirement"
+            htmlFor={id("quality")}
+            inferred={inferred("quality")}
+            helper={showHelp ? quality?.help : undefined}
+          >
+            <Select
+              id={id("quality")}
+              value={line.quality}
+              aria-describedby={describedBy("quality")}
+              onChange={(e) => onChange({ quality: e.target.value as DraftLine["quality"] })}
+            >
+              {QUALITY_OPTIONS.map((q) => (
+                <option key={q.value} value={q.value}>
+                  {q.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field
+            label="Repeated prefix"
+            htmlFor={id("prefixPct")}
+            inferred={inferred("prefixPct")}
+            helper={showHelp ? "Same on every request: system prompt, shared docs." : undefined}
+          >
+            <PercentInput
+              id={id("prefixPct")}
+              label="Repeated prefix"
+              max={95}
+              capNote="each user’s own message is never repeated"
+              value={line.prefixPct}
+              describedBy={describedBy("prefixPct")}
+              onChange={(v) => onChange({ prefixPct: v })}
+            />
+          </Field>
+
+          <Field
+            label="Can wait up to 24h"
+            htmlFor={id("batchPct")}
+            inferred={inferred("batchPct")}
+            helper={showHelp ? "Nightly jobs, backfills: anything nobody waits on." : undefined}
+          >
+            <PercentInput
+              id={id("batchPct")}
+              label="Can wait up to 24h"
+              value={line.batchPct}
+              describedBy={describedBy("batchPct")}
+              onChange={(v) => onChange({ batchPct: v })}
+            />
+          </Field>
+        </div>
+      </details>
     </fieldset>
   );
 }

@@ -34,7 +34,7 @@ export function IntakePanel({ enabled, onExtracted, onFailed }: IntakePanelProps
 
   if (!enabled) {
     return (
-      <p className="rounded-[6px] border border-warn/30 bg-[#fffbeb] p-4 text-sm text-ink">
+      <p className="rounded-[10px] border border-warn/30 bg-[#fbf0dc] p-4 text-sm text-ink">
         Plain-English input is switched off right now. The manual form gives exactly the same
         results.
       </p>
@@ -67,7 +67,7 @@ export function IntakePanel({ enabled, onExtracted, onFailed }: IntakePanelProps
         onChange={(e) => setText(e.target.value)}
         placeholder={EXAMPLE}
         aria-describedby={`${id}-help`}
-        className="w-full resize-y rounded-[6px] border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted/70"
+        className="w-full resize-y rounded-[10px] border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted/70"
       />
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <input
@@ -79,8 +79,8 @@ export function IntakePanel({ enabled, onExtracted, onFailed }: IntakePanelProps
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p id={`${id}-help`} className="text-xs text-muted">
-          Models, volumes, prompt length, what it&apos;s for. We turn it into editable lines; you
-          check them before anything is calculated.{" "}
+          Models, volumes, prompt length, what it’s for. We turn it into editable lines; you check
+          them before anything is calculated.{" "}
           <span className="num">
             {text.length.toLocaleString("en-US")} / {MAX_INTAKE_CHARS.toLocaleString("en-US")}
           </span>
