@@ -25,9 +25,17 @@ const CLIPS: Record<LeverExample["key"], { file: string; label: string }> = {
   },
 };
 
+/** Step label in the order the engine applies levers. Switch and routing are alternatives. */
+const STEP: Record<LeverExample["key"], string> = {
+  switch: "Step 1 · model choice",
+  route: "Step 1 · model choice (alternative)",
+  caching: "Step 2",
+  batch: "Step 3",
+};
+
 export function LeverCards({ examples }: { examples: LeverExample[] }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid gap-6 md:grid-cols-2">
       {examples.map((ex) => {
         const pct = Math.round((1 - ex.afterMicros / ex.beforeMicros) * 100);
         return (
@@ -35,36 +43,42 @@ export function LeverCards({ examples }: { examples: LeverExample[] }) {
             key={ex.title}
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
+            viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden rounded-[8px] border border-line bg-surface shadow-soft"
+            className="flex flex-col overflow-hidden rounded-[10px] border border-line bg-surface"
+            style={{ borderTop: `3px solid ${LEVER_COLORS[ex.key]}` }}
           >
-            <div className="lever-clip border-b border-line bg-[#fafaf7]">
+            <div className="lever-clip border-b border-line bg-film">
               <LoopVideo
                 src={`/media/${CLIPS[ex.key].file}.mp4`}
                 poster={`/media/${CLIPS[ex.key].file}.jpg`}
                 label={CLIPS[ex.key].label}
               />
             </div>
-            <div className="p-5 sm:p-6">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-1 flex-col p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                {STEP[ex.key]}
+              </p>
+              <div className="mt-2 flex items-center gap-2">
                 <span
                   aria-hidden
                   className="size-2.5 rounded-full"
                   style={{ background: LEVER_COLORS[ex.key] }}
                 />
-                <h3 className="font-semibold text-ink">{ex.title}</h3>
+                <h3 className="text-xl font-semibold text-ink">{ex.title}</h3>
               </div>
-              <p className="mt-2 max-w-[60ch] text-sm text-muted">{ex.body}</p>
-              <div className="mt-4 rounded-[6px] bg-bg p-3 text-sm">
-                <p className="text-xs text-muted">{ex.setup}</p>
-                <p className="num mt-1 text-ink">
-                  {formatUsd(ex.beforeMicros, { cents: false })}/mo →{" "}
-                  <span className="font-semibold text-accent">
-                    {formatUsd(ex.afterMicros, { cents: false })}/mo
-                  </span>{" "}
-                  <span className="text-muted">({pct}% less)</span>
-                </p>
+              <p className="mt-2 text-ink/80">{ex.body}</p>
+              <div className="mt-auto pt-5">
+                <div className="rounded-[10px] bg-bg p-4">
+                  <p className="text-sm text-muted">{ex.setup}</p>
+                  <p className="num mt-1 text-lg text-ink">
+                    {formatUsd(ex.beforeMicros)}/mo →{" "}
+                    <span className="font-semibold text-accent">
+                      {formatUsd(ex.afterMicros)}/mo
+                    </span>{" "}
+                    <span className="text-muted">({pct}% less)</span>
+                  </p>
+                </div>
               </div>
             </div>
           </motion.article>

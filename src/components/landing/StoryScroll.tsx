@@ -196,12 +196,14 @@ function StoryFilm() {
         ))}
       </ol>
 
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,9fr)]">
+      <div className="sticky top-16 flex h-[calc(100vh-4rem)] items-center overflow-hidden">
+        <div className="page grid w-full items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-12">
           <div aria-hidden className="hidden lg:block">
-            <Eyebrow>How the savings add up</Eyebrow>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+              How the savings add up
+            </p>
             {/* Chapters crossfade in place, so the text never blanks between steps. */}
-            <div className="relative mt-4 min-h-[15rem]">
+            <div className="relative mt-4 min-h-[16rem]">
               <AnimatePresence initial={false}>
                 <motion.div
                   key={active}
@@ -209,57 +211,72 @@ function StoryFilm() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <p className="text-sm font-medium text-accent">{chapter.eyebrow}</p>
-                  <p className="mt-2 font-serif text-4xl leading-tight text-ink">{chapter.title}</p>
-                  <p className="mt-3 max-w-[40ch] text-muted">{chapter.body}</p>
+                  <p className="text-sm font-semibold text-accent">{chapter.eyebrow}</p>
+                  <p className="mt-2 font-serif text-[40px] leading-[1.1] text-ink">
+                    {chapter.title}
+                  </p>
+                  <p className="mt-3 text-lg text-ink/80">{chapter.body}</p>
                 </motion.div>
               </AnimatePresence>
             </div>
-            <ol className="mt-6 flex flex-col">
+          </div>
+
+          <div className="flex flex-col items-center gap-5">
+            <div
+              className={cx(
+                "overflow-hidden rounded-[10px] border border-line bg-film",
+                isDesktop ? "w-full" : "w-auto",
+              )}
+            >
+              <video
+                key={media.src}
+                ref={videoRef}
+                aria-hidden
+                tabIndex={-1}
+                src={near ? media.src : undefined}
+                poster={media.poster}
+                preload={near ? "auto" : "none"}
+                // The film can finish loading after the last scroll event; catch up to it then.
+                onLoadedMetadata={() => seekTo(progress.get())}
+                muted
+                playsInline
+                className={cx(
+                  "block",
+                  isDesktop ? "story-mask w-full" : "h-[70vh] w-auto max-w-full object-contain",
+                )}
+              />
+            </div>
+            {/* Eight-segment progress bar; each segment jumps to its chapter. */}
+            <ol aria-hidden className="hidden w-full grid-cols-8 gap-1.5 lg:grid">
               {CHAPTERS.map((c, i) => (
                 <li key={c.start}>
                   <button
                     type="button"
                     tabIndex={-1}
+                    title={c.eyebrow}
                     onClick={() => jumpTo(i)}
-                    className={cx(
-                      "flex min-h-8 items-center gap-3 py-1 text-left text-xs transition-colors",
-                      i === active ? "text-ink" : "text-muted hover:text-ink",
-                    )}
+                    className="group flex min-h-11 w-full flex-col justify-center gap-1.5"
                   >
                     <span
                       className={cx(
-                        "h-px transition-all duration-300",
-                        i === active ? "w-8 bg-accent" : "w-4 bg-line",
+                        "h-1 w-full rounded-full transition-colors duration-300",
+                        i <= active ? "bg-accent" : "bg-line group-hover:bg-muted/40",
                       )}
                     />
-                    {c.eyebrow}
+                    <span
+                      className={cx(
+                        "truncate text-left text-xs",
+                        i === active ? "font-medium text-ink" : "text-muted",
+                      )}
+                    >
+                      {c.eyebrow.replace(/^Lever \d · /, "")}
+                    </span>
                   </button>
                 </li>
               ))}
             </ol>
-          </div>
-
-          <div className="flex justify-center">
-            <video
-              key={media.src}
-              ref={videoRef}
-              aria-hidden
-              tabIndex={-1}
-              src={near ? media.src : undefined}
-              poster={media.poster}
-              preload={near ? "auto" : "none"}
-              // The film can finish loading after the last scroll event; catch up to it then.
-              onLoadedMetadata={() => seekTo(progress.get())}
-              muted
-              playsInline
-              className={cx(
-                "block",
-                isDesktop ? "story-mask w-full" : "h-[86vh] w-auto max-w-full object-contain",
-              )}
-            />
           </div>
         </div>
         <p className="absolute inset-x-0 bottom-4 text-center text-xs text-muted">
@@ -274,7 +291,7 @@ function StoryFilm() {
 /** Reduced motion: the same story as eight still frames. */
 function StoryStills() {
   return (
-    <section aria-labelledby="story-heading" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <section aria-labelledby="story-heading" className="page section">
       <Eyebrow>How the savings add up</Eyebrow>
       <h2 id="story-heading" className="mb-8 mt-2 font-serif text-4xl text-ink">
         From $1,058 to $29 a month.
@@ -287,7 +304,7 @@ function StoryStills() {
               src={`/media/story-${i}.jpg`}
               alt=""
               loading="lazy"
-              className="w-full rounded-[8px] border border-line"
+              className="w-full rounded-[10px] border border-line"
             />
             <p className="mt-3 text-sm font-medium text-accent">{c.eyebrow}</p>
             <p className="font-semibold text-ink">{c.title}</p>

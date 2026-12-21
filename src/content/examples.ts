@@ -105,11 +105,11 @@ export function leverExamples(): LeverExample[] {
   const b = leverSaving(batchLine, "batch");
   const ro = leverSaving(routeLine, "route");
 
-  return [
+  const cards: LeverExample[] = [
     {
       key: "switch",
       title: "Cheaper model",
-      body: "Most tasks don't need the model you launched with. We only suggest models rated at your quality bar for that task.",
+      body: "Most tasks don’t need the model you launched with. We only suggest models rated at your quality bar for that task.",
       setup: "100k ticket classifications/month on Claude Opus 5.5",
       beforeMicros: s.r.stages.current,
       afterMicros: s.r.stages.current - s.saving,
@@ -133,10 +133,13 @@ export function leverExamples(): LeverExample[] {
     {
       key: "route",
       title: "Routing",
-      body: "Send the easy share of requests to a small model and keep the hard ones where they are.",
+      body: "The alternative to a full switch: send the easy share to a small model and keep hard requests where they are.",
       setup: "100k chats/month already on Mistral 5 Flash; 40% are easy enough for Mistral 5 Nano",
       beforeMicros: ro.r.stages.current,
       afterMicros: ro.r.stages.current - ro.saving,
     },
   ];
+  // Same order the engine applies them: model choice (switch, or routing instead), caching, batch.
+  const order: LeverKey[] = ["switch", "route", "caching", "batch"];
+  return order.map((k) => cards.find((c) => c.key === k)!);
 }
