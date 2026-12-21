@@ -71,6 +71,19 @@ An outside audit of the live site (`TOKENFLOOR_SITE_AUDIT.md`, not in the repo) 
 - **Deferred to later build days: ranges instead of point estimates, an editable routing share, a tokenizer-drift band, a stale-price flag, an intake eval set.** These are engine changes worth doing properly with tests.
 - **Already in place (the audit couldn't see the code):** structured JSON-schema LLM output validated with Zod, review-before-calculate with "inferred" pills, timeout and fallback, rate limits and a daily spend cap, localStorage persistence, and an engine test suite.
 
+### Design audit v2 (late evening)
+
+A second outside audit (`TOKENFLOOR_DESIGN_AUDIT_v2.md`, not in the repo) measured why the site looked plain: one teal and three greys, 13px muted body text, three different left edges (208/272/400px), no type or spacing system, and half-empty sections. What changed:
+
+- **Palette "Spruce & Saffron".** Dark spruce bands for the hero, results summary and footer; ivory paper elsewhere; money is emerald on light and lime on dark; each lever has its own hue (emerald, sky, saffron, lavender). Tokens in `globals.css`.
+- **One system.** A single 1200px container and left edge, 96px section padding, 16px ink body text, 40px section headings, 44px/16px controls with 10px radii, one date format (21 Dec 2026), one rounding rule (whole dollars from $100, cents below) including the big numbers.
+- **Layout.** Top-aligned hero with the $12,342 punchline in the card's first row (it was below the fold at 695px); stats moved into the hero; How it works as 3 columns; levers as a 2×2 grid; a larger framed story film with an 8-segment progress bar; ruled workload lines with advanced fields folded behind a one-line summary; a 3-column footer; /sources, reports and 404 share the header and footer.
+- **Results.** Summary on spruce; Copy summary / Print / Edit inputs; the Meterline offer moved below the breakdown as an outlined card; one "model choice" step in the waterfall and the per-line list (switch and routing are alternatives in the engine), unused levers say "not used", small drops get an 8px bar.
+- **Found while verifying:** Zod v4 probes `Function("")` and the CSP blocked it on every page load (a Best Practices hit). `z.config({ jitless: true })` removes the probe; verified 0 CSP violations with the Reporting API.
+- **Declined: dark mode.** A second full colour scheme; the dark-led palette already gives the contrast and rhythm the audit asked for.
+- **Not yet: re-rendered films.** They keep their teal and paper background; each now sits on a matching paper panel so the ivory page shows no seams. The audit's author offered to re-render them in the new palette.
+- **Measured after:** Lighthouse mobile on the production build: Accessibility 100, SEO 100, Best Practices 96 before the Zod fix (the CSP issue), Performance 72 (TBT 1.9 s on this laptop). No horizontal overflow at 412px.
+
 ### Open items
 
 - Tier placements are v0 judgment calls from provider model pages. Back them with benchmark links in MODEL_TIERS.md.
