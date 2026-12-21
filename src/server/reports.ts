@@ -32,7 +32,7 @@ export interface PublicReport {
  * What the public /r/[id] page may show. An explicit allow-list, so even if a record ever
  * carried contact details they could not leak into the public page or the OG image.
  */
-export function toPublicReport(report: StoredReport & Record<string, unknown>): PublicReport {
+export function toPublicReport(report: StoredReport): PublicReport {
   return {
     id: report.id,
     createdAt: report.createdAt,
