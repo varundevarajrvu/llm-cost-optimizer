@@ -42,6 +42,15 @@ All prices come from official pages, read as raw markdown/HTML on 2026-12-21. Se
 - Supabase, Resend and the LLM key aren't configured yet. The production deploy runs with AI off and says sharing is unavailable rather than handing out links that would 404.
 - Deployed to Vercel (`llm-cost-optimizer-tau.vercel.app`), GitHub repo connected so pushes to `main` deploy.
 
+### Product film (evening)
+
+- Three Gemini-generated films (hero 8 s, story 35 s 16:9, story 22 s 9:16) went into the site: the hero loop behind the live report card, a pinned section that scrubs the 35 s film with scroll (vertical cut on phones), and per-lever loops on the lever cards.
+- Scrubbing needs dense keyframes: re-encoded with `-g 6` (a keyframe every 0.2 s). The 16:9 story is 1.9 MB, the 9:16 1.2 MB.
+- Scene boundaries were measured by sampling the film's own captions every 0.25 s. The 3D scene changes about 0.5 s after its caption, so the batch and routing clips start 0.6 s later than the caption change.
+- Checked the numbers in the films against the engine: $1,058 → $29/mo and $12,342/yr match. The vertical film counts up through $902 to $1,058 (it looked wrong in a single frame). The films show a routing drop that the real example doesn't have, so the page labels lever sizes as illustrative.
+- The calculator's mobile action bar was fixed on screen everywhere; now it only shows while the form is visible.
+- **Performance, measured honestly:** Lighthouse Performance dropped from 85 (earlier today) to 66, but a same-session A/B shows most of that is this laptop being slower tonight (Lighthouse warned about CPU). The pre-video commit scores 66 / TBT 3,620 ms now; with the film it's 66 / TBT 4,310 ms; removing only the story section changes nothing (4,400 ms). The film work costs about +0.7 s TBT under 4x throttling. Needs re-measuring on a quiet machine and the planned hydration work.
+
 ### Open items
 
 - Tier placements are v0 judgment calls from provider model pages. Back them with benchmark links in MODEL_TIERS.md.
