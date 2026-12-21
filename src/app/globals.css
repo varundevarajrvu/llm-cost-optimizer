@@ -57,6 +57,12 @@ body {
   border-radius: 4px;
 }
 
+/* Lever clips: fade the top edge so tall objects melt into the card instead of being cut. */
+.lever-clip {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+}
+
 .dot-grid {
   background-image: radial-gradient(rgb(28 25 23 / 0.08) 1px, transparent 1px);
   background-size: 16px 16px;
