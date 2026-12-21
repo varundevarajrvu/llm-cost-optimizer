@@ -19,7 +19,8 @@ export const WorkloadLineSchema = z.object({
   avgOutputTokens: z.number().int().min(1).max(1_000_000),
   taskType: z.enum(TASK_TYPES),
   quality: z.enum(QUALITY_REQUIREMENTS),
-  prefixPct: pct,
+  // The user's own message always differs, so a prefix can't be the whole input.
+  prefixPct: z.number().min(0).max(95),
   batchPct: pct,
 });
 

@@ -25,6 +25,8 @@ const FIELD_TO_LINE: Record<IntakeFieldName, keyof WorkloadLine> = {
   batchPct: "batchPct",
 };
 
+const MAX_PREFIX_PCT = 95;
+
 const REPAIRED = "We couldn't read a sensible value here, so we used a default. Please check it.";
 
 /**
@@ -65,10 +67,15 @@ export function normalizeIntake(raw: string): NormalizeResult {
         inferred.modelId = "No model was named. Pick the one you use today.";
         continue;
       }
-      const clean =
-        name === "prefixPct" || name === "batchPct" ? Math.round(value as number) : value;
+      let clean = name === "prefixPct" || name === "batchPct" ? Math.round(value as number) : value;
+      if (name === "prefixPct" && (clean as number) > MAX_PREFIX_PCT) {
+        clean = MAX_PREFIX_PCT;
+        inferred[target] =
+          `Capped at ${MAX_PREFIX_PCT}%: each user's own message is never repeated.`;
+      } else if (wasInferred) {
+        inferred[target] = reason || "Guessed from your description.";
+      }
       (line as Record<string, unknown>)[target] = clean;
-      if (wasInferred) inferred[target] = reason || "Guessed from your description.";
     }
     line.inferred = inferred;
     return line;

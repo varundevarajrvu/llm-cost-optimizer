@@ -109,12 +109,13 @@ export function LineCard({
           htmlFor={id("requestsPerMonth")}
           error={errors.requestsPerMonth}
           inferred={inferred("requestsPerMonth")}
-          helper="Per day × 30 if you only know a daily number."
+          helper="Shorthand works: 40k, 1.2M, 2 lakh. Per day × 30."
         >
           <NumberInput
             id={id("requestsPerMonth")}
             value={line.requestsPerMonth}
             suffix="req / month"
+            unit="requests / month"
             invalid={!!errors.requestsPerMonth}
             describedBy={describedBy("requestsPerMonth")}
             onChange={(v) => onChange({ requestsPerMonth: v })}
@@ -132,6 +133,7 @@ export function LineCard({
             id={id("avgInputTokens")}
             value={line.avgInputTokens}
             suffix="tokens"
+            unit="tokens"
             invalid={!!errors.avgInputTokens}
             describedBy={describedBy("avgInputTokens")}
             onChange={(v) => onChange({ avgInputTokens: v })}
@@ -149,6 +151,7 @@ export function LineCard({
             id={id("avgOutputTokens")}
             value={line.avgOutputTokens}
             suffix="tokens"
+            unit="tokens"
             invalid={!!errors.avgOutputTokens}
             describedBy={describedBy("avgOutputTokens")}
             onChange={(v) => onChange({ avgOutputTokens: v })}
@@ -203,6 +206,9 @@ export function LineCard({
         >
           <PercentInput
             id={id("prefixPct")}
+            label="Repeated prefix"
+            max={95}
+            capNote="each user's own message is never repeated"
             value={line.prefixPct}
             describedBy={describedBy("prefixPct")}
             onChange={(v) => onChange({ prefixPct: v })}
@@ -217,6 +223,7 @@ export function LineCard({
         >
           <PercentInput
             id={id("batchPct")}
+            label="Can wait up to 24h"
             value={line.batchPct}
             describedBy={describedBy("batchPct")}
             onChange={(v) => onChange({ batchPct: v })}

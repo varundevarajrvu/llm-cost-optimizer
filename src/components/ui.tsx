@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { parseHumanNumber } from "@/lib/parse-number";
 
 export function cx(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
@@ -113,43 +114,83 @@ interface NumberInputProps {
   value: number;
   onChange: (value: number) => void;
   suffix?: string;
+  /** Unit for the "= 40,000 …" confirmation, e.g. "requests". */
+  unit?: string;
   invalid?: boolean;
   describedBy?: string;
 }
 
-/** Integer input that shows thousand separators while typing and a unit suffix. */
+/**
+ * Count input that accepts what people type ("40k", "1.2M", "2 lakh"), shows the number it
+ * understood, and reports anything it can't read instead of silently stripping characters.
+ */
 export function NumberInput({
   id,
   value,
   onChange,
   suffix,
+  unit,
   invalid,
   describedBy,
 }: NumberInputProps) {
+  // null = not editing: show the formatted value. A string = exactly what the user typed.
+  const [text, setText] = useState<string | null>(null);
+  const parsed = text === null ? null : parseHumanNumber(text);
+  const error = parsed && !parsed.ok ? parsed.error : null;
+  const understood =
+    parsed &&
+    parsed.ok &&
+    parsed.value !== null &&
+    text!.replace(/[,\s]/g, "") !== String(parsed.value)
+      ? `= ${formatInt(parsed.value)}${unit ? ` ${unit}` : ""}`
+      : null;
+  const noteId = `${id}-parsed`;
+
   return (
-    <div className="relative">
-      <input
-        id={id}
-        inputMode="numeric"
-        autoComplete="off"
-        value={formatInt(value)}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-        onChange={(e) => {
-          const digits = e.target.value.replace(/[^\d]/g, "");
-          onChange(digits === "" ? NaN : Number(digits));
-        }}
-        className={cx(
-          inputBase,
-          "num text-right",
-          suffix && "pr-28",
-          invalid ? "border-danger" : "border-line",
+    <div>
+      <div className="relative">
+        <input
+          id={id}
+          inputMode="text"
+          autoComplete="off"
+          spellCheck={false}
+          value={text ?? formatInt(value)}
+          aria-invalid={invalid || !!error || undefined}
+          aria-describedby={
+            [describedBy, error || understood ? noteId : null].filter(Boolean).join(" ") ||
+            undefined
+          }
+          onChange={(e) => {
+            const next = e.target.value;
+            setText(next);
+            const result = parseHumanNumber(next);
+            onChange(result.ok && result.value !== null ? result.value : NaN);
+          }}
+          onBlur={() => {
+            // Once the value is valid, show it formatted; keep the raw text if it isn't.
+            if (parsed && parsed.ok) setText(null);
+          }}
+          className={cx(
+            inputBase,
+            "num text-right",
+            suffix && "pr-28",
+            invalid || error ? "border-danger" : "border-line",
+          )}
+        />
+        {suffix && (
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted">
+            {suffix}
+          </span>
         )}
-      />
-      {suffix && (
-        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted">
-          {suffix}
-        </span>
+      </div>
+      {(error || understood) && (
+        <p
+          id={noteId}
+          aria-live="polite"
+          className={cx("num mt-1 text-right text-xs", error ? "text-danger" : "text-accent")}
+        >
+          {error ?? understood}
+        </p>
       )}
     </div>
   );
@@ -157,43 +198,66 @@ export function NumberInput({
 
 interface PercentFieldProps {
   id: string;
+  label: string;
   value: number;
   onChange: (value: number) => void;
+  /** Highest allowed value; anything above is capped with a visible note. */
+  max?: number;
+  capNote?: string;
   describedBy?: string;
 }
 
-/** Slider and number box kept in sync, 0–100. */
-export function PercentInput({ id, value, onChange, describedBy }: PercentFieldProps) {
-  const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
+/** Slider and number box kept in sync. Values above `max` are capped, and the user is told. */
+export function PercentInput({
+  id,
+  label,
+  value,
+  onChange,
+  max = 100,
+  capNote,
+  describedBy,
+}: PercentFieldProps) {
+  const [capped, setCapped] = useState(false);
+  const set = (n: number) => {
+    const rounded = Math.max(0, Math.round(n));
+    setCapped(rounded > max);
+    onChange(Math.min(max, rounded));
+  };
   return (
-    <div className="flex items-center gap-3">
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={Number.isFinite(value) ? value : 0}
-        onChange={(e) => onChange(clamp(Number(e.target.value)))}
-        className="h-1.5 flex-1 cursor-pointer accent-[var(--accent)]"
-        tabIndex={-1}
-        aria-hidden
-      />
-      <div className="relative w-24">
+    <div>
+      <div className="flex items-center gap-3">
         <input
-          id={id}
-          inputMode="numeric"
-          value={Number.isFinite(value) ? String(value) : ""}
-          aria-describedby={describedBy}
-          onChange={(e) => {
-            const digits = e.target.value.replace(/[^\d]/g, "");
-            onChange(digits === "" ? 0 : clamp(Number(digits)));
-          }}
-          className={cx(inputBase, "num border-line pr-7 text-right")}
+          type="range"
+          min={0}
+          max={max}
+          step={5}
+          value={Number.isFinite(value) ? value : 0}
+          aria-label={label}
+          onChange={(e) => set(Number(e.target.value))}
+          className="h-1.5 flex-1 cursor-pointer accent-[var(--accent)]"
         />
-        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted">
-          %
-        </span>
+        <div className="relative w-24">
+          <input
+            id={id}
+            inputMode="numeric"
+            value={Number.isFinite(value) ? String(value) : ""}
+            aria-describedby={describedBy}
+            onChange={(e) => {
+              const digits = e.target.value.replace(/[^\d]/g, "");
+              set(digits === "" ? 0 : Number(digits));
+            }}
+            className={cx(inputBase, "num border-line pr-7 text-right")}
+          />
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-muted">
+            %
+          </span>
+        </div>
       </div>
+      {capped && (
+        <p aria-live="polite" className="mt-1 text-right text-xs text-warn">
+          Capped at {max}%{capNote ? `: ${capNote}` : "."}
+        </p>
+      )}
     </div>
   );
 }
