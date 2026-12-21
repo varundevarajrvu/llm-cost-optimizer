@@ -16,9 +16,15 @@ export type IntakeFailure =
   | "invalid_output"
   | "no_workload";
 
+interface Usage {
+  costMicros: number;
+  inputTokens: number;
+  outputTokens: number;
+}
+
 export type IntakeResult =
-  | { ok: true; lines: DraftLine[]; repairedFields: number; costMicros: number }
-  | { ok: false; reason: IntakeFailure; message: string; costMicros: number };
+  | ({ ok: true; lines: DraftLine[]; repairedFields: number } & Usage)
+  | ({ ok: false; reason: IntakeFailure; message: string } & Usage);
 
 /** What the user sees when we drop back to the manual form. Short and honest. */
 export const FAILURE_MESSAGES: Record<IntakeFailure, string> = {
@@ -35,11 +41,13 @@ export const FAILURE_MESSAGES: Record<IntakeFailure, string> = {
     "We couldn't find a workload in that description. Try naming the model, volume and task, or fill in the details below.",
 };
 
-const fail = (reason: IntakeFailure, costMicros = 0): IntakeResult => ({
+const NO_USAGE: Usage = { costMicros: 0, inputTokens: 0, outputTokens: 0 };
+
+const fail = (reason: IntakeFailure, usage: Usage = NO_USAGE): IntakeResult => ({
   ok: false,
   reason,
   message: FAILURE_MESSAGES[reason],
-  costMicros,
+  ...usage,
 });
 
 /** Estimated spend of one intake call, in µ$, priced from our own catalog when we know the model. */
@@ -70,15 +78,14 @@ export async function runIntake(text: string, llm: IntakeLlm): Promise<IntakeRes
     return fail("provider_error");
   }
 
-  const cost = intakeCostMicros(llm.model, completion.inputTokens, completion.outputTokens);
+  const usage: Usage = {
+    costMicros: intakeCostMicros(llm.model, completion.inputTokens, completion.outputTokens),
+    inputTokens: completion.inputTokens,
+    outputTokens: completion.outputTokens,
+  };
   const normalized = normalizeIntake(completion.text);
   if (!normalized.ok) {
-    return fail(normalized.reason === "no_workload" ? "no_workload" : "invalid_output", cost);
+    return fail(normalized.reason === "no_workload" ? "no_workload" : "invalid_output", usage);
   }
-  return {
-    ok: true,
-    lines: normalized.lines,
-    repairedFields: normalized.repairedFields,
-    costMicros: cost,
-  };
+  return { ok: true, lines: normalized.lines, repairedFields: normalized.repairedFields, ...usage };
 }
