@@ -43,6 +43,7 @@ export function LoopVideo({ src, poster, label, className, eager = false }: Loop
       poster={poster}
       src={eager || near ? src : undefined}
       preload={eager ? "auto" : "none"}
+      autoPlay={eager}
       muted
       loop
       playsInline

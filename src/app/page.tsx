@@ -61,17 +61,19 @@ export default function Home() {
               )}
             </div>
           </div>
-          <div className="relative">
-            <LoopVideo
-              eager
-              src="/media/hero.mp4"
-              poster="/media/hero-poster.jpg"
-              label="Animation: a tall stack of coins shrinks to a short one as a cheaper model, caching and batch pricing are applied."
+          <TiltCard>
+            <HeroPreview
+              result={heroExample()}
+              media={
+                <LoopVideo
+                  eager
+                  src="/media/hero.mp4"
+                  poster="/media/hero-poster.jpg"
+                  label="Animation: a tall stack of coins shrinks to a short one as a cheaper model, caching and batch pricing are applied."
+                />
+              }
             />
-            <TiltCard className="relative -mt-6 ml-auto w-[92%] sm:-mt-10 sm:w-[70%]">
-              <HeroPreview result={heroExample()} />
-            </TiltCard>
-          </div>
+          </TiltCard>
         </section>
 
         <section aria-label="Providers covered" className="border-y border-line bg-surface">
@@ -93,7 +95,7 @@ export default function Home() {
           <HowItWorks steps={howItWorks(features)} />
         </section>
 
-        <section className="border-t border-line">
+        <section className="border-t border-line bg-surface">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.4fr]">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow>The four levers</Eyebrow>
