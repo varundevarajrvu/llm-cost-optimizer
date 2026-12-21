@@ -41,9 +41,10 @@ export function buildSteps(result: WorkloadResult): Step[] {
     { key: "caching", label: "Caching" },
     { key: "batch", label: "Batch" },
   ] as const;
+  // Every lever always appears (a $0 stub when unused) so the chart keeps the same shape
+  // and teaches the order the levers are applied in.
   for (const l of levers) {
     const saving = totals.byLever[l.key];
-    if (saving <= 0) continue;
     steps.push({
       key: l.key,
       label: l.label,
@@ -159,19 +160,41 @@ export function LeverChart({ result }: { result: WorkloadResult }) {
             const x = slot * i + (slot - barW) / 2;
             const top = y(Math.max(s.start, s.end));
             const height = Math.max(2, Math.abs(y(s.end) - y(s.start)));
-            const value = s.kind === "drop" ? `−${formatUsd(s.start - s.end)}` : formatUsd(s.start);
+            const value =
+              s.kind === "drop"
+                ? s.start === s.end
+                  ? "$0"
+                  : `−${formatUsd(s.start - s.end)}`
+                : formatUsd(s.start);
+            const next = steps[i + 1];
+            // Dashed connector from where this step ends to where the next one starts.
+            const level = s.kind === "drop" ? s.end : s.start;
+            const connector =
+              next && s.kind !== "meterline" && next.kind !== "meterline" ? (
+                <line
+                  x1={x + barW}
+                  x2={slot * (i + 1) + (slot - barW) / 2}
+                  y1={y(level)}
+                  y2={y(level)}
+                  stroke="var(--muted)"
+                  strokeDasharray="3 3"
+                  strokeWidth={1}
+                  opacity={0.6}
+                />
+              ) : null;
             return (
               <g key={s.key}>
+                {connector}
                 <motion.rect
                   x={x}
                   y={top}
                   width={barW}
                   height={height}
                   rx={3}
-                  fill={s.kind === "meterline" ? "transparent" : s.color}
-                  stroke={s.kind === "meterline" ? s.color : "none"}
+                  fill={s.kind === "meterline" || s.start === s.end ? "transparent" : s.color}
+                  stroke={s.kind === "meterline" || s.start === s.end ? s.color : "none"}
                   strokeDasharray={s.kind === "meterline" ? "4 3" : undefined}
-                  strokeWidth={s.kind === "meterline" ? 1.5 : 0}
+                  strokeWidth={s.kind === "meterline" || s.start === s.end ? 1.5 : 0}
                   style={{ originY: 1, transformBox: "fill-box" }}
                   initial={{ scaleY: 0 }}
                   whileInView={{ scaleY: 1 }}

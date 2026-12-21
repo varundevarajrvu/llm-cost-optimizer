@@ -39,8 +39,7 @@ export function MoneyNumber({ micros, suffix, className }: MoneyNumberProps) {
   const display = !inView || reduced ? micros : shown;
   return (
     <span ref={ref} className={`num inline-block ${className ?? ""}`}>
-      <span aria-hidden>{formatUsd(display, { cents: false })}</span>
-      <span className="sr-only">{formatUsd(micros, { cents: false })}</span>
+      {formatUsd(display, { cents: false })}
       {suffix && <span className="ml-0.5 text-[0.45em] font-normal text-muted">{suffix}</span>}
     </span>
   );

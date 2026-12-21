@@ -40,7 +40,7 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
           <MoneyNumber
             micros={totals.currentMicros}
             suffix="/mo"
-            className="mt-2 text-3xl font-semibold"
+            className="mt-1 font-serif text-5xl text-ink"
           />
         </Card>
         <Card className="p-5">
@@ -48,7 +48,7 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
           <MoneyNumber
             micros={totals.optimisedMicros}
             suffix="/mo"
-            className="mt-2 text-3xl font-semibold"
+            className="mt-1 font-serif text-5xl text-ink"
           />
         </Card>
         <div className="rounded-[8px] bg-accent-soft p-5">
@@ -59,7 +59,7 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
             className="mt-1 font-serif text-5xl text-accent"
           />
           <p className="num mt-1 text-sm text-ink">
-            {formatUsd(totals.monthlySavingsMicros)} a month
+            {formatUsd(totals.monthlySavingsMicros, { cents: true })} a month × 12
           </p>
         </div>
       </div>
@@ -158,7 +158,17 @@ function LineRow({ line }: { line: LineResult }) {
             className={cx("text-muted transition-transform duration-200", open && "rotate-180")}
           />
         </div>
-        <p className="text-sm text-muted sm:col-span-3">{line.reason}</p>
+        <p className="text-sm text-muted sm:col-span-3">
+          {line.reason}
+          {line.stages.list > line.stages.current && (
+            <span className="num mt-1 block text-xs">
+              Today&apos;s {formatUsd(line.stages.current)}/mo is list price{" "}
+              {formatUsd(line.stages.list)} minus{" "}
+              {formatUsd(line.stages.list - line.stages.current)} of automatic caching your provider
+              already applies.
+            </span>
+          )}
+        </p>
       </button>
 
       <AnimatePresence initial={false}>
@@ -252,8 +262,11 @@ function OptionsTable({ line }: { line: LineResult }) {
             <th scope="col" className="py-2 text-right font-medium">
               Monthly
             </th>
+            <th scope="col" className="py-2 text-right font-medium">
+              Saving
+            </th>
             <th scope="col" className="py-2 pl-4 font-medium">
-              Trade-off
+              Trade-offs
             </th>
           </tr>
         </thead>
@@ -283,7 +296,16 @@ function OptionsTable({ line }: { line: LineResult }) {
               </th>
               <td className="py-2">{o.qualityTier}</td>
               <td className="py-2 text-right">{formatUsd(o.monthlyMicros)}</td>
-              <td className="py-2 pl-4 font-sans text-xs text-muted">{o.tradeOff}</td>
+              <td className="py-2 text-right">
+                {o.savingPct >= 0 ? `${o.savingPct}%` : `+${-o.savingPct}% cost`}
+              </td>
+              <td className="py-2 pl-4 font-sans text-xs text-muted">
+                <ul className="flex flex-col gap-0.5">
+                  {o.tradeOffs.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </td>
             </tr>
           ))}
         </tbody>
