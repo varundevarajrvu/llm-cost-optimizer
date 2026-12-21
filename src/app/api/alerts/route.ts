@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const store = getStore();
   if (!store) {
     return Response.json(
-      { ok: false, message: "Sign-up isn't available right now." },
+      { ok: false, message: "Sign-up isn’t available right now." },
       { status: 503 },
     );
   }

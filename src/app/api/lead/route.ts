@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   const store = getStore();
   if (!store) {
     return Response.json(
-      { ok: false, message: "Saving isn't available right now." },
+      { ok: false, message: "Saving isn’t available right now." },
       { status: 503 },
     );
   }

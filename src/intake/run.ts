@@ -31,14 +31,14 @@ export const FAILURE_MESSAGES: Record<IntakeFailure, string> = {
   empty: "Describe your workload first.",
   too_long: `Please keep the description under ${MAX_INTAKE_CHARS.toLocaleString("en-US")} characters.`,
   disabled: "Plain-English input is switched off right now. Fill in the details below instead.",
-  rate_limited: "You've used plain-English input a lot in a short time. Fill in the details below.",
+  rate_limited: "You’ve used plain-English input a lot in a short time. Fill in the details below.",
   cap_reached:
-    "Plain-English input has hit today's usage cap. Fill in the details below; the calculator works the same.",
-  timeout: "We couldn't read that automatically in time. Fill in the details below.",
-  provider_error: "We couldn't read that automatically. Fill in the details below.",
-  invalid_output: "We couldn't read that automatically. Fill in the details below.",
+    "Plain-English input has hit today’s usage cap. Fill in the details below; the calculator works the same.",
+  timeout: "We couldn’t read that automatically in time. Fill in the details below.",
+  provider_error: "We couldn’t read that automatically. Fill in the details below.",
+  invalid_output: "We couldn’t read that automatically. Fill in the details below.",
   no_workload:
-    "We couldn't find a workload in that description. Try naming the model, volume and task, or fill in the details below.",
+    "We couldn’t find a workload in that description. Try naming the model, volume and task, or fill in the details below.",
 };
 
 const NO_USAGE: Usage = { costMicros: 0, inputTokens: 0, outputTokens: 0 };

@@ -1,4 +1,8 @@
 import { z } from "zod";
+
+// Our CSP forbids eval. Without this, Zod probes `Function("")` to decide whether it can
+// compile validators, and every page load logs a CSP violation. Validation works the same.
+z.config({ jitless: true });
 import { MODEL_IDS } from "@/data/pricing";
 import { QUALITY_REQUIREMENTS, TASK_TYPES } from "./types";
 
