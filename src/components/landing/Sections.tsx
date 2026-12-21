@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
-import { COPY } from "@/content/landing";
+import Link from "next/link";
+import { COPY, type FaqItem } from "@/content/landing";
 import { BRAND } from "@/lib/brand";
 import { Eyebrow } from "../ui";
 
@@ -28,7 +29,7 @@ export function SocialProof() {
   );
 }
 
-export function Faq() {
+export function Faq({ items }: { items: FaqItem[] }) {
   return (
     <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-20 border-t border-line">
       <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
@@ -37,7 +38,7 @@ export function Faq() {
           Questions, answered plainly.
         </h2>
         <div className="divide-y divide-line border-y border-line">
-          {COPY.faq.map((item) => (
+          {items.map((item) => (
             <details key={item.q} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">
                 {item.q}
@@ -47,7 +48,17 @@ export function Faq() {
                   className="shrink-0 text-muted transition-transform duration-200 group-open:rotate-180"
                 />
               </summary>
-              <p className="mt-3 max-w-[65ch] text-muted">{item.a}</p>
+              <p className="mt-3 max-w-[65ch] text-muted">
+                {item.a}
+                {item.link && (
+                  <>
+                    {" "}
+                    <Link href={item.link.href} className="font-medium text-accent underline">
+                      {item.link.label}
+                    </Link>
+                  </>
+                )}
+              </p>
             </details>
           ))}
         </div>

@@ -9,7 +9,7 @@ import { TiltCard } from "@/components/media/TiltCard";
 import { Footer, Faq, SocialProof } from "@/components/landing/Sections";
 import { Eyebrow } from "@/components/ui";
 import { heroExample, leverExamples } from "@/content/examples";
-import { COPY } from "@/content/landing";
+import { COPY, faq, howItWorks } from "@/content/landing";
 import { PRICING_VERSION, PROVIDER_NAMES } from "@/data/pricing";
 import { PROVIDERS } from "@/engine/types";
 import { aiIntakeEnabled } from "@/server/intake-llm";
@@ -26,6 +26,7 @@ const checkedOn = new Date(`${PRICING_VERSION}T00:00:00Z`).toLocaleDateString("e
 export default function Home() {
   const aiEnabled = aiIntakeEnabled();
   const sharingEnabled = getStore() !== null;
+  const features = { aiEnabled, sharingEnabled };
 
   return (
     <>
@@ -89,7 +90,7 @@ export default function Home() {
           <h2 className="mb-10 mt-2 font-serif text-4xl text-ink">
             Three steps, about two minutes.
           </h2>
-          <HowItWorks />
+          <HowItWorks steps={howItWorks(features)} />
         </section>
 
         <section className="border-t border-line">
@@ -118,7 +119,7 @@ export default function Home() {
         </section>
 
         <SocialProof />
-        <Faq />
+        <Faq items={faq(features)} />
       </main>
       <Footer checkedOn={checkedOn} />
     </>

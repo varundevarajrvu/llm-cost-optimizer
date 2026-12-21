@@ -210,9 +210,9 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   return (
     <div className="flex flex-col gap-10">
       <Card ref={formRef} className="p-5 sm:p-8">
-        <ModeTabs mode={mode} onChange={setMode} />
+        {aiEnabled && <ModeTabs mode={mode} onChange={setMode} />}
 
-        <div className="mt-6">
+        <div className={aiEnabled ? "mt-6" : undefined}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={mode}
@@ -220,9 +220,9 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4 }}
               transition={{ duration: 0.18 }}
-              role="tabpanel"
+              role={aiEnabled ? "tabpanel" : undefined}
               id={`panel-${mode}`}
-              aria-labelledby={`tab-${mode}`}
+              aria-labelledby={aiEnabled ? `tab-${mode}` : undefined}
             >
               {mode === "plain" ? (
                 <IntakePanel
@@ -340,41 +340,41 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
             </div>
             <ResultsView
               result={result}
-              efficientSlot={<PriceAlertForm modelIds={modelIds} />}
+              efficientSlot={sharingEnabled ? <PriceAlertForm modelIds={modelIds} /> : undefined}
               meterlineSlot={
                 <a
-                  href="#save-report"
+                  href={sharingEnabled ? "#save-report" : "#faq"}
                   className="inline-flex rounded-[6px] bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-accent-soft"
                 >
                   Book a 15-min call
                 </a>
               }
             />
-            <Card className="flex flex-col gap-4 p-5 sm:p-6">
-              <h3 className="text-sm font-semibold text-ink">Share this report</h3>
-              <ShareBar
-                url={report?.url ?? null}
-                monthlySavingsMicros={result.totals.monthlySavingsMicros}
-                status={shareStatus}
-              />
-            </Card>
-            <Card id="save-report" className="scroll-mt-24 p-5 sm:p-6">
-              <h3 className="text-sm font-semibold text-ink">
-                {result.highSavings
-                  ? "Save the report, or talk to Meterline"
-                  : "Email me this report"}
-              </h3>
-              <p className="mb-4 mt-1 text-sm text-muted">
-                {result.highSavings
-                  ? "Get the link in your inbox. Tick the box below and Meterline will reach out about committed capacity."
-                  : "Get a link to this report in your inbox, so you can come back to it."}
-              </p>
-              {sharingEnabled ? (
-                <LeadBlock reportId={report?.id ?? null} highSavings={result.highSavings} />
-              ) : (
-                <p className="text-sm text-muted">{shareStatus}</p>
-              )}
-            </Card>
+            {sharingEnabled && (
+              <>
+                <Card className="flex flex-col gap-4 p-5 sm:p-6">
+                  <h3 className="text-sm font-semibold text-ink">Share this report</h3>
+                  <ShareBar
+                    url={report?.url ?? null}
+                    monthlySavingsMicros={result.totals.monthlySavingsMicros}
+                    status={shareStatus}
+                  />
+                </Card>
+                <Card id="save-report" className="scroll-mt-24 p-5 sm:p-6">
+                  <h3 className="text-sm font-semibold text-ink">
+                    {result.highSavings
+                      ? "Save the report, or talk to Meterline"
+                      : "Email me this report"}
+                  </h3>
+                  <p className="mb-4 mt-1 text-sm text-muted">
+                    {result.highSavings
+                      ? "Get the link in your inbox. Tick the box below and Meterline will reach out about committed capacity."
+                      : "Get a link to this report in your inbox, so you can come back to it."}
+                  </p>
+                  <LeadBlock reportId={report?.id ?? null} highSavings={result.highSavings} />
+                </Card>
+              </>
+            )}
           </section>
         )}
       </div>

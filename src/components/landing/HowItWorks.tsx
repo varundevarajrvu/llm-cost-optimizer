@@ -2,10 +2,9 @@
 
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
-import { COPY } from "@/content/landing";
 
 /** Steps light up as the section scrolls past; a thin line fills alongside. */
-export function HowItWorks() {
+export function HowItWorks({ steps }: { steps: { title: string; body: string }[] }) {
   const ref = useRef<HTMLOListElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.8", "end 0.4"] });
@@ -19,11 +18,11 @@ export function HowItWorks() {
         />
       </div>
       <ol ref={ref} className="flex flex-col gap-10">
-        {COPY.howItWorks.map((step, i) => (
+        {steps.map((step, i) => (
           <Step
             key={step.title}
             index={i}
-            total={COPY.howItWorks.length}
+            total={steps.length}
             progress={scrollYProgress}
             reduced={!!reduced}
             {...step}
