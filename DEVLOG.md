@@ -97,6 +97,13 @@ The render sources for the three films aren't available, only the MP4s, so the f
 - **Unchanged:** sizes, frame counts, keyframe spacing (every 6 frames on the story films, for scroll scrubbing), crops and timings. The paper stays #FAFAF7, so the film panels still show no seams.
 - **Also:** the Open Graph card uses the site palette (ivory, spruce ink, emerald) in place of the old teal.
 
+### Engine and report additions
+
+- **Editable routing share.** Routing assumed a fixed easy share per task type (40% for chat, 15% for agentic). A user who knows their traffic can now set their own share per line, from 0 (don't route) to 90%. A test caught that `1 − 0.7` is `0.30000000000000004`; cost totals were unaffected because money is rounded to whole micro-dollars, but the shown split is now rounded to four decimals.
+- **Price freshness.** Reports keep the prices they were calculated with, so a report now says when the calculator has newer prices, or when its prices are over 30 days old. "Today" only becomes known after hydration (via `useSyncExternalStore`), so the server and first client render can't disagree; the comparison with the calculator's own price date needs no clock and shows straight away.
+- **Pre-submit checks run today:** no secret patterns anywhere in git history, only `.env.example` tracked, every commit authored with the RVU email, and the public report page contains no email or company.
+- **Not done, on purpose:** savings ranges instead of point estimates. A range needs a defensible source of uncertainty per input (token counts, cache hit rates), and inventing a ±20% band would be the kind of made-up number this tool exists to avoid.
+
 ### Open items
 
 - Tier placements are v0 judgment calls from provider model pages. Back them with benchmark links in MODEL_TIERS.md.

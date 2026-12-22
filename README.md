@@ -4,7 +4,13 @@ Tokenfloor tells an engineer or founder exactly how much their LLM API bill coul
 
 **Live:** https://llm-cost-optimizer-tau.vercel.app
 
-> Screenshots and a 2–3 minute demo video will be added here.
+**Demo video:** _to be added (2–3 minutes)._
+
+| Landing: the example report plays the product film                                                                                | The result: current vs optimised spend                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ![Tokenfloor landing page with the example report card](docs/screenshots/landing.jpg)                                             | ![Results summary: $1,058 a month today, $29.22 optimised, $12,342 a year saved](docs/screenshots/results-summary.jpg) |
+| **Where the savings come from, lever by lever**                                                                                   | **A shared report: public link, no email or company**                                                                  |
+| ![Waterfall chart: cheaper model, caching and batch savings, with Meterline shown separately](docs/screenshots/savings-chart.jpg) | ![Public report page with the workload table and a "Run your own numbers" button](docs/screenshots/shared-report.jpg)  |
 
 ## Quick start
 
@@ -12,7 +18,7 @@ Tokenfloor tells an engineer or founder exactly how much their LLM API bill coul
 npm install
 cp .env.example .env.local   # optional: everything below works without it
 npm run dev                  # http://localhost:3000
-npm test                     # 48 tests, no API keys needed
+npm test                     # 64 tests, no API keys needed
 npm run lint && npm run typecheck
 npm run gen:docs             # regenerate PRICING_SOURCES.md and MODEL_TIERS.md from the data
 npm run check-docs           # required docs present (add -- --strict before submitting)
@@ -57,4 +63,4 @@ Push to `main`: Vercel builds and deploys automatically (the GitHub repo is conn
 
 ## Accessibility
 
-Labels on every input, keyboard-navigable line editor and tabs (arrow keys), visible focus rings, `aria-live` results, a table alternative for the chart, semantic headings, and `prefers-reduced-motion` respected everywhere. Lighthouse (production build, mobile, 2026-12-21): **Accessibility 100**, Best Practices 100, SEO 100, Performance 85. Performance is held back by Total Blocking Time (590 ms) from hydrating the calculator; see DEVLOG.
+Labels on every input, keyboard-navigable line editor and tabs (arrow keys), visible focus rings, `aria-live` results, a table alternative for the chart, semantic headings, and `prefers-reduced-motion` respected everywhere. Lighthouse (live site, mobile, 2026-12-21, after the redesign): **Accessibility 100**, SEO 100, Best Practices 96 (a CSP warning from Zod, fixed the same day), Performance 72. Performance is held back by Total Blocking Time from hydrating the calculator; see DEVLOG.
