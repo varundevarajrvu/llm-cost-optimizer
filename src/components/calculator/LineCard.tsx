@@ -9,6 +9,8 @@ import { Button, Field, NumberInput, PercentInput, Select, TextInput } from "../
 import { formatPrice as price } from "@/lib/format";
 import { QUALITY_OPTIONS, TASK_LABEL, TASK_OPTIONS } from "./labels";
 
+const LABEL_MAX = 60;
+
 interface LineCardProps {
   line: DraftLine;
   index: number;
@@ -43,13 +45,26 @@ export function LineCard({
       <legend className="sr-only">Workload line {index + 1}</legend>
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="flex-1">
-          <Field label={`Line ${index + 1} name`} htmlFor={id("label")} error={errors.label}>
+          <Field
+            label={`Line ${index + 1} name`}
+            htmlFor={id("label")}
+            error={errors.label}
+            // Say so before the 60-character cap silently stops a paste.
+            helper={
+              line.label.length >= LABEL_MAX - 10
+                ? `${line.label.length}/${LABEL_MAX} characters`
+                : undefined
+            }
+          >
             <TextInput
               id={id("label")}
               value={line.label}
-              maxLength={60}
+              maxLength={LABEL_MAX}
               placeholder="e.g. Support bot"
               invalid={!!errors.label}
+              aria-describedby={
+                line.label.length >= LABEL_MAX - 10 ? `${id("label")}-help` : undefined
+              }
               onChange={(e) => onChange({ label: e.target.value })}
             />
           </Field>

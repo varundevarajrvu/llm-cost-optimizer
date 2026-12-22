@@ -76,7 +76,9 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
           <p className="mt-2 max-w-[65ch] text-ink/80">
             We found {formatUsd(totals.monthlySavingsMicros)} a month in savings, under our $
             {HONEST_THRESHOLD_USD} bar for “worth changing anything”. We won’t pretend otherwise.
-            Prices drop often, though: we can tell you when they do for your stack.
+            {efficientSlot
+              ? " Prices drop often, though: we can tell you when they do for your stack."
+              : " Prices drop often, so it’s worth checking again in a few months."}
           </p>
           {efficientSlot && <div className="mt-4">{efficientSlot}</div>}
         </Card>

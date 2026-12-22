@@ -202,16 +202,19 @@ function StoryFilm() {
             <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
               How the savings add up
             </p>
-            {/* Chapters crossfade in place, so the text never blanks between steps. */}
+            {/* One chapter at a time: the old one leaves quickly, then the new one comes in, so
+                two headings are never on screen together (a crossfade overlapped mid-scroll). */}
             <div className="relative mt-4 min-h-[16rem]">
-              <AnimatePresence initial={false}>
+              <AnimatePresence initial={false} mode="wait">
                 <motion.div
                   key={active}
-                  className="absolute inset-x-0 top-0"
                   initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                  exit={{ opacity: 0, y: -8, transition: { duration: 0.1 } }}
                 >
                   <p className="text-sm font-semibold text-accent">{chapter.eyebrow}</p>
                   <p className="mt-2 font-serif text-[40px] leading-[1.1] text-ink">

@@ -38,6 +38,26 @@ interface CalculatorProps {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+/** Results aren't stored, only the fact they were showing and their share link. */
+const RESULT_KEY = "lco:v1:result";
+interface SavedResult {
+  report: { id: string; url: string } | null;
+  /** The lines the share link was made for, so an edited form never reuses an old link. */
+  lines: string | null;
+}
+function readSavedResult(raw: string | null): SavedResult | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<SavedResult>;
+    const r = parsed.report;
+    const report =
+      r && typeof r.id === "string" && typeof r.url === "string" ? { id: r.id, url: r.url } : null;
+    return { report, lines: typeof parsed.lines === "string" ? parsed.lines : null };
+  } catch {
+    return null;
+  }
+}
+
 export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   const [mode, setMode] = useState<Mode>(aiEnabled ? "plain" : "manual");
   const [lines, setLines] = useState<DraftLine[]>(() => PRESETS[0].lines.map((l) => ({ ...l })));
@@ -56,17 +76,46 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   const formInView = useInView(formRef, { amount: 0.05 });
 
   // Restore saved form after hydration (reading storage during render would mismatch the server HTML).
+  // If the user had calculated, bring the results (and share link) back too: they're recomputed
+  // from the saved lines, so a reload never shows numbers the inputs don't produce.
   useEffect(() => {
     let saved: DraftLine[] | null = null;
+    let last: SavedResult | null = null;
     try {
       saved = deserializeDrafts(window.localStorage.getItem(STORAGE_KEY));
+      last = readSavedResult(window.localStorage.getItem(RESULT_KEY));
     } catch {
       saved = null;
     }
     loaded.current = true;
+    if (!saved) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from storage
-    if (saved) setLines(saved);
+    setLines(saved);
+    if (!last) return;
+    const valid = saved.map((l) => validateDraft(l));
+    if (!valid.every((v) => v.ok)) return;
+    const restored = valid.map((v) => (v.ok ? v.line : null)).filter((l) => l !== null);
+    setResult(analyzeWorkload(restored));
+    setCalculatedLines(restored);
+    if (last.report && last.lines === JSON.stringify(restored)) setReport(last.report);
+    else if (sharingEnabled) setShareStatus("Calculate again to get a share link.");
+    else setShareStatus("Share links and email aren’t available on this deployment yet.");
+    // Runs once on mount; sharingEnabled is fixed per deployment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Remember that results are showing (and their share link) so a reload keeps them.
+  useEffect(() => {
+    if (!loaded.current) return;
+    try {
+      if (result) {
+        const saved: SavedResult = { report, lines: JSON.stringify(calculatedLines) };
+        window.localStorage.setItem(RESULT_KEY, JSON.stringify(saved));
+      } else window.localStorage.removeItem(RESULT_KEY);
+    } catch {
+      // Storage blocked: results just won't survive a reload.
+    }
+  }, [result, report, calculatedLines]);
 
   useEffect(() => {
     if (!loaded.current) return;

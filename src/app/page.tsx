@@ -1,4 +1,5 @@
 import { Calculator } from "@/components/calculator/Calculator";
+import { HashScroll } from "@/components/HashScroll";
 import { Header } from "@/components/landing/Header";
 import { HeroPreview } from "@/components/landing/HeroPreview";
 import { HowItWorks } from "@/components/landing/HowItWorks";
@@ -46,6 +47,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
       <Header />
+      <HashScroll />
       <main id="top">
         {/* Hero: the dark opening band. */}
         <section className="on-dark">
