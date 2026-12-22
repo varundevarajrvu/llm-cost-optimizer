@@ -27,6 +27,20 @@ describe("report email", () => {
     expect(await sendReportEmail(opts)).toEqual({ sent: false, reason: "restricted" });
   });
 
+  it("also treats Resend's 'verify a domain' message as restricted, whatever the status", async () => {
+    const body = JSON.stringify({
+      name: "validation_error",
+      message:
+        "You can only send testing emails to your own email address. To send to other recipients, please verify a domain.",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(body, { status: 422 })),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await sendReportEmail(opts)).toEqual({ sent: false, reason: "restricted" });
+  });
+
   it("reports other failures as failed, and skips cleanly when not configured", async () => {
     vi.stubGlobal(
       "fetch",

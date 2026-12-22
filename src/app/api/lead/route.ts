@@ -20,7 +20,12 @@ const LeadSchema = z.object({
 export async function POST(request: Request) {
   const parsed = LeadSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return Response.json({ ok: false, message: "Please enter a valid email." }, { status: 400 });
+    // Only blame the email when the email is what failed.
+    const emailBad = parsed.error.issues.some((i) => i.path[0] === "email");
+    const message = emailBad
+      ? "Please enter a valid email."
+      : "Please check the form and try again.";
+    return Response.json({ ok: false, message }, { status: 400 });
   }
   const lead = parsed.data;
   // Bots fill the hidden field. Pretend it worked; store nothing.

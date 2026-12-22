@@ -41,9 +41,20 @@ export async function sendReportEmail(opts: {
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) {
-      console.error(JSON.stringify({ event: "email_failed", status: res.status }));
-      // 403: Resend's test sender (no verified domain) only delivers to the account owner.
-      return { sent: false, reason: res.status === 403 ? "restricted" : "failed" };
+      // Resend's error body says why (name + message); it never contains the key.
+      const err = (await res.json().catch(() => ({}))) as { name?: string; message?: string };
+      console.error(
+        JSON.stringify({
+          event: "email_failed",
+          status: res.status,
+          name: err.name,
+          message: err.message,
+        }),
+      );
+      // Resend's test sender (no verified domain) only delivers to the account owner.
+      const restricted =
+        res.status === 403 || /testing emails|verify a domain/i.test(err.message ?? "");
+      return { sent: false, reason: restricted ? "restricted" : "failed" };
     }
     return { sent: true };
   } catch (err) {
