@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { MODELS } from "@/data/pricing";
 import { formatUsd } from "@/engine/money";
+import { formatDate } from "@/lib/format";
 import type { PublicReport } from "@/server/reports";
 import { TASK_LABEL } from "../calculator/labels";
 import { Card } from "../ui";
@@ -50,8 +51,8 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
       <div>
         <h1 className="font-serif text-[64px] leading-none text-ink">LLM cost report</h1>
         <p className="mt-1 text-sm text-muted">
-          Created {created} · prices as of {report.pricingVersion} (this report keeps them even if
-          prices change)
+          Created {created} · prices checked {formatDate(report.pricingVersion)} (this report keeps
+          them even if prices change)
         </p>
       </div>
 

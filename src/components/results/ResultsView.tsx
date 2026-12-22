@@ -15,10 +15,12 @@ import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
 import { getTierPlacement } from "@/data/tiers";
 import { formatUsd } from "@/engine/money";
 import type { LeverOutcome, LineResult, WorkloadResult } from "@/engine/types";
+import { formatDate } from "@/lib/format";
 import { TASK_LABEL } from "../calculator/labels";
 import { Card, cx } from "../ui";
 import { LeverChart, LEVER_COLORS } from "./LeverChart";
 import { MoneyNumber } from "./MoneyNumber";
+import { PriceAgeNote } from "./PriceAgeNote";
 
 const nameOf = (id: string) => MODELS.find((m) => m.modelId === id)?.displayName ?? id;
 
@@ -34,6 +36,7 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
   const { totals } = result;
   return (
     <div className="flex flex-col gap-8" aria-live="polite">
+      <PriceAgeNote pricingVersion={result.pricingVersion} />
       {/* The payoff moment gets the dark band. Money on dark is lime. */}
       <div className="on-dark grid gap-6 rounded-[10px] p-6 sm:grid-cols-3 sm:p-8">
         <div>
@@ -123,7 +126,7 @@ function NextSteps({ result }: { result: WorkloadResult }) {
   const [copied, setCopied] = useState(false);
   const { totals } = result;
   const summary = [
-    `LLM cost report (prices as of ${result.pricingVersion})`,
+    `LLM cost report (prices checked ${formatDate(result.pricingVersion)})`,
     `Current: ${formatUsd(totals.currentMicros)}/mo · Optimised: ${formatUsd(totals.optimisedMicros)}/mo · Saves ${formatUsd(totals.annualSavingsMicros)}/yr`,
     ...result.lines.map(
       (l) =>
@@ -383,8 +386,9 @@ function HowWeCalculated({ result }: { result: WorkloadResult }) {
       </summary>
       <ul className="mt-4 flex max-w-[75ch] list-disc flex-col gap-2 pl-5 text-sm text-muted">
         <li>
-          Prices are each provider’s published list prices, checked {result.pricingVersion}. This
-          report keeps those prices even if they change later.
+          Prices are each provider’s published list prices, checked{" "}
+          {formatDate(result.pricingVersion)}. This report keeps those prices even if they change
+          later.
         </li>
         <li>
           Levers apply in order: model choice (switch, routing, or keep), then prompt caching on the
