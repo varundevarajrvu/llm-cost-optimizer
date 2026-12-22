@@ -81,8 +81,21 @@ A second outside audit (`TOKENFLOOR_DESIGN_AUDIT_v2.md`, not in the repo) measur
 - **Results.** Summary on spruce; Copy summary / Print / Edit inputs; the Meterline offer moved below the breakdown as an outlined card; one "model choice" step in the waterfall and the per-line list (switch and routing are alternatives in the engine), unused levers say "not used", small drops get an 8px bar.
 - **Found while verifying:** Zod v4 probes `Function("")` and the CSP blocked it on every page load (a Best Practices hit). `z.config({ jitless: true })` removes the probe; verified 0 CSP violations with the Reporting API.
 - **Declined: dark mode.** A second full colour scheme; the dark-led palette already gives the contrast and rhythm the audit asked for.
-- **Not yet: re-rendered films.** They keep their teal and paper background; each now sits on a matching paper panel so the ivory page shows no seams. The audit's author offered to re-render them in the new palette.
+- **Not yet: re-rendered films.** They keep their teal and paper background; each now sits on a matching paper panel so the ivory page shows no seams. The audit's author offered to re-render them in the new palette. (Done the next day by regrading; see 22 Dec.)
 - **Measured after:** Lighthouse mobile on the production build: Accessibility 100, SEO 100, Best Practices 96 before the Zod fix (the CSP issue), Performance 72 (TBT 1.9 s on this laptop). No horizontal overflow at 412px.
+
+## 2026-12-22
+
+### Films regraded into the new palette
+
+The render sources for the three films aren't available, only the MP4s, so the films were colour-graded rather than re-rendered. `scripts/media/` rebuilds everything in `public/media` from the source films (`sh scripts/media/build_media.sh <dir>`).
+
+- **How.** Each old colour was sampled from the films as a set of face colours (lit top, two shaded sides). In Lab, every face moves to its new colour and keeps its shading offset. Pixels between a face and the paper or the ink (anti-aliased edges, fades, outlines) move along that same line, so no old-colour fringe remains. Paper, ink, grey text and shadows don't change (largest shift on a neutral grey: 3 levels). The result is an exact 256³ table (Hald CLUT), applied per frame in numpy, because ffmpeg's `haldclut` re-parses the table on every frame.
+- **Mapping.** Teal → emerald (cheaper model, including the coin stack as it turns), amber → saffron (caching), slate → sky (routing), stone → lavender (batch).
+- **Stone was the hard one.** It's a warm grey: by colour alone it's indistinguishable from anti-aliased grey text and the pinkish shadow rings under the coins (an a/b difference of about 1.5). A colour-only grade turned text edges and shadows lavender. So stone has its own table, applied only inside the boxes and time windows where stone objects appear (found by scanning every film at 4 fps), and only to pixels that table actually changes.
+- **Hero poster** is now the finished chart (7 s), not the fade-out at the loop point.
+- **Unchanged:** sizes, frame counts, keyframe spacing (every 6 frames on the story films, for scroll scrubbing), crops and timings. The paper stays #FAFAF7, so the film panels still show no seams.
+- **Also:** the Open Graph card uses the site palette (ivory, spruce ink, emerald) in place of the old teal.
 
 ### Open items
 

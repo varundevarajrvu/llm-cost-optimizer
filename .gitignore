@@ -47,3 +47,6 @@ next-env.d.ts
 
 # vitest reporter output
 /.vitest
+
+# colour tables and graded masters from scripts/media
+.media-work/

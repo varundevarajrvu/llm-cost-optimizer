@@ -17,7 +17,7 @@ interface OgCardProps {
   detail: string;
 }
 
-/** Off-white card, wordmark, one huge serif number, an accent underline. Reads at thumbnail size. */
+/** Ivory card (site palette), wordmark, one huge serif number, an accent underline. Reads at thumbnail size. */
 export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
   const [serif, sans] = await fonts;
   return new ImageResponse(
@@ -28,8 +28,8 @@ export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#FAFAF9",
-        color: "#1C1917",
+        background: "#F6F1E7",
+        color: "#10211D",
         padding: "64px 72px",
         fontFamily: "Inter",
       }}
@@ -37,28 +37,28 @@ export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28 }}>
         <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span style={{ display: "flex", flexDirection: "column", gap: 5, width: 26 }}>
-            <span style={{ height: 5, background: "#1C1917" }} />
-            <span style={{ height: 5, background: "#0F766E" }} />
+            <span style={{ height: 5, background: "#10211D" }} />
+            <span style={{ height: 5, background: "#0E7A56" }} />
           </span>
           <span style={{ fontFamily: "Instrument Serif", fontSize: 40 }}>{BRAND.name}</span>
         </span>
-        <span style={{ color: "#6B6560" }}>LLM cost report</span>
+        <span style={{ color: "#5E6B66" }}>LLM cost report</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <span style={{ fontSize: 34, color: "#6B6560" }}>{kicker}</span>
+        <span style={{ fontSize: 34, color: "#5E6B66" }}>{kicker}</span>
         <span
           style={{
             fontFamily: "Instrument Serif",
             fontSize: 150,
             lineHeight: 1.05,
-            color: "#0F766E",
+            color: "#0E7A56",
           }}
         >
           {headline}
         </span>
-        <div style={{ width: 220, height: 8, background: "#0F766E", marginTop: 12 }} />
+        <div style={{ width: 220, height: 8, background: "#0E7A56", marginTop: 12 }} />
       </div>
-      <span style={{ fontSize: 30, color: "#1C1917" }}>{detail}</span>
+      <span style={{ fontSize: 30, color: "#10211D" }}>{detail}</span>
     </div>,
     {
       ...OG_SIZE,
