@@ -70,6 +70,33 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
 
       <NextSteps result={result} />
 
+      {/* Teams saving $1,000+/mo are who Meterline can help most, so the offer sits right under
+          the headline numbers. It's still kept apart from the free savings, never added to them. */}
+      {result.highSavings && (
+        <div className="rounded-[10px] border-2 border-accent bg-accent-soft p-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent">
+              Saving over $1,000 a month · Meterline
+            </p>
+            {/* Lead with the work Meterline saves, not the discount: after the free changes the
+                20% can be small (on the hero example it's $5.84/mo), and a big "$5.84" would undersell. */}
+            <p className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl">
+              Get these savings without the migration work
+            </p>
+            <p className="mt-2 max-w-[60ch] text-ink/80">
+              Meterline’s routing gateway sends each request to the cheapest model that meets your
+              bar, so you don’t rewire anything yourself. Committed capacity then takes a flat{" "}
+              {COMMITTED_DISCOUNT * 100}% off list: another{" "}
+              <span className="num font-semibold text-ink">
+                {formatUsd(totals.committedSavingsMicros)}/mo
+              </span>{" "}
+              here, not included in the free savings above.
+            </p>
+          </div>
+          <div className="mt-5 shrink-0 sm:mt-0">{meterlineSlot}</div>
+        </div>
+      )}
+
       {result.alreadyEfficient ? (
         <Card className="p-6">
           <p className="text-xl font-semibold text-ink">Your setup is already efficient.</p>
@@ -98,25 +125,6 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
           ))}
         </div>
       </section>
-
-      {/* The offer comes after the explanation, and stays quiet. */}
-      {result.highSavings && (
-        <div className="rounded-[10px] border border-spruce bg-surface p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-              Optional · shown separately
-            </p>
-            <p className="mt-1 text-xl font-semibold text-ink">
-              Another {formatUsd(totals.committedSavingsMicros)}/mo with committed capacity
-            </p>
-            <p className="mt-1 max-w-[60ch] text-ink/80">
-              Meterline sells committed-use capacity at a flat {COMMITTED_DISCOUNT * 100}% below
-              list price. It isn’t included in the savings above.
-            </p>
-          </div>
-          <div className="mt-4 shrink-0 sm:mt-0">{meterlineSlot}</div>
-        </div>
-      )}
 
       <HowWeCalculated result={result} />
     </div>

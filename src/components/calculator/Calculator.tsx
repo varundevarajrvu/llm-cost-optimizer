@@ -425,7 +425,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
                 meterlineSlot={
                   <a
                     href={sharingEnabled ? "#save-report" : "#faq"}
-                    className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-5 font-semibold text-white hover:bg-accent-hover"
+                    className="inline-flex min-h-12 items-center rounded-[10px] bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-hover"
                   >
                     Book a 15-min call
                   </a>

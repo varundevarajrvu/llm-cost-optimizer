@@ -90,7 +90,7 @@ export function faq({ aiEnabled, sharingEnabled }: Features): FaqItem[] {
     },
     {
       q: "Who is Meterline and what’s the catch?",
-      a: "Meterline sells committed-use LLM capacity at a flat 20% off list. The free savings are yours with any provider; Meterline’s discount is always shown separately.",
+      a: "Meterline runs a routing gateway that sends each request to the cheapest model meeting your bar, and sells committed-use capacity at a flat 20% off list. The free savings are yours with any provider; Meterline’s discount is always shown separately.",
     },
   ];
 }

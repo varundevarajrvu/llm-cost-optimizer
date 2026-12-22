@@ -132,6 +132,12 @@ Supabase, the Groq key and Resend (test sender) are now configured in Vercel pro
 - **Price alert:** signup saved.
 - Test rows (three leads, one alert, three reports) were deleted afterwards.
 
+### Share link and Meterline offer (late evening)
+
+- **Open report page** sits next to Copy link and opens the public `/r/[id]` page in a new tab, so the form stays put. (The reviewer suggested redirecting there after calculating; that would take people away from their inputs.)
+- **Meterline offer moved up and made prominent** for results saving $1,000+/mo: an emerald card right under the summary, instead of a quiet one after the breakdown. Writing it exposed a real problem: once the free changes cut the hero example to $29/mo, Meterline's 20% is only $5.84/mo, and a big "$5.84" headline undersold it. The card now leads with what the routing gateway saves (doing the model changes for you) and keeps the discount as a supporting line, still outside the free savings. The FAQ's "Who is Meterline" answer mentions the gateway too.
+- Share buttons now share one size.
+
 ### Open items
 
 - Minimum cacheable length is unpublished for Mistral, DeepSeek, Groq, Together and Gemini Flash-Lite (TODO_VERIFY).

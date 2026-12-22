@@ -44,4 +44,4 @@ We only suggest models rated at or above your quality bar for that task, with a 
 Then we say so. Under $50 a month in savings, you get an "already efficient" result instead of invented savings.
 
 **Who is Meterline and what's the catch?**
-Meterline sells committed-use LLM capacity at a flat 20% off list. The free savings are yours with any provider; Meterline's discount is always shown separately.
+Meterline runs a routing gateway that sends each request to the cheapest model meeting your bar, and sells committed-use capacity at a flat 20% off list. The free savings are yours with any provider; Meterline's discount is always shown separately.
