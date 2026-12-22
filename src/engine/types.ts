@@ -90,8 +90,13 @@ export interface ModelPricing extends PriceSet {
 
 export interface TierPlacement {
   tier: QualityTier;
+  /** The benchmark page the placement rests on (Artificial Analysis model page). */
   sourceUrl: string;
-  /** true when the placement is our reading of the source rather than a direct benchmark rank. */
+  /** The provider's own description of the model. */
+  docsUrl: string;
+  /** Artificial Analysis Intelligence Index, when the model has a current score. */
+  intelligenceIndex?: number;
+  /** true when there's no benchmark score, so the level is our reading of the provider docs. */
   judgment: boolean;
   why: string;
 }

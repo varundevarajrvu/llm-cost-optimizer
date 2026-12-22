@@ -38,7 +38,7 @@ With sharing off: "No. Your form is saved only in your own browser, and the calc
 Prices are copied from each provider's own pricing page, dated and linked. Savings are as good as your inputs and the stated assumptions, so treat them as a sourced estimate and confirm on your invoice. _(Links to /sources.)_
 
 **Why should I trust a "switch models" recommendation?**
-We only suggest models rated at or above your quality bar for that task, with a big enough context window and the features the task needs. The ratings are our documented judgment calls, each linked to the provider page it's based on. _(Links to /sources#tiers.)_
+We only suggest models rated at or above your quality bar for that task, with a big enough context window and the features the task needs. Each model's level comes from its Artificial Analysis Intelligence Index, linked for every model; the few without a current score are marked as judgment calls. _(Links to /sources#tiers.)_
 
 **What if I'm already efficient?**
 Then we say so. Under $50 a month in savings, you get an "already efficient" result instead of invented savings.

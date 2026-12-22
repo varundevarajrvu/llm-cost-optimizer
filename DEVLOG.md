@@ -104,9 +104,18 @@ The render sources for the three films aren't available, only the MP4s, so the f
 - **Pre-submit checks run today:** no secret patterns anywhere in git history, only `.env.example` tracked, every commit authored with the RVU email, and the public report page contains no email or company.
 - **Not done, on purpose:** savings ranges instead of point estimates. A range needs a defensible source of uncertainty per input (token counts, cache hit rates), and inventing a ±20% band would be the kind of made-up number this tool exists to avoid.
 
+### Outside review of the live site (afternoon)
+
+A reviewer went through the live site against the brief. Most of the must-fix list (no plain-English box, no email capture, no share link) is the deployment, not the code: those features exist and switch on when Supabase, the LLM key and Resend are configured, which only Varun can do. What was real and fixed:
+
+- **Model tiers now rest on a benchmark.** Every model links to its Artificial Analysis page, each checked to exist (fake slugs return 404). For the 14 models with a current Intelligence Index, the score sets the level by fixed bands (55+ frontier, 45–54 mid, 35–44 strong value, under 35 small), and a test fails if a scored model sits outside its band. Two placements moved: Mistral Large 4 down to small (it scores 24, level with GPT-6 Luna), DeepSeek V4.1 Flash up to strong value (38, level with Mistral 5 Flash). The 9 models with no current score stay marked as judgment. Scores were read from each model's own page; the leaderboard's embedded data was not used because pulling it out by position attached scores to the wrong models.
+- **Anchors and reload.** Reloading `/#calculate` landed 461px past the calculator. Anchors are now re-aimed after the layout settles, browser scroll restoration is off, and the correction allows for the page's 80px `scroll-padding-top`. That padding also explains the "landed short" report on a click: the browser stops 144px above the section on purpose.
+- **Results survive a reload**, recomputed from the saved lines; the share link comes back only if the lines haven't changed.
+- **Story chapters no longer overlap** mid-scroll, videos always show a poster, line names show a character count, and the lean result no longer promises price alerts when the signup isn't available.
+- **Declined: a milder hero example.** $1,058 → $29 is what the engine computes for that workload (GPT-4o on a support bot, Opus on simple tagging: exactly the over-provisioning the product is about), and the three films have it baked in. The calculator also offers an "already lean" preset that shows the honest small-savings result.
+
 ### Open items
 
-- Tier placements are v0 judgment calls from provider model pages. Back them with benchmark links in MODEL_TIERS.md.
 - Minimum cacheable length is unpublished for Mistral, DeepSeek, Groq, Together and Gemini Flash-Lite (TODO_VERIFY).
 - Configure Supabase (run `supabase/migrations/0001_init.sql`), an LLM key, and Resend with a verified domain; then test the full flow on the live URL.
 - Lighthouse on the local production build: Accessibility 100, Best Practices 100, SEO 100, Performance 85. FCP/LCP 0.9 s, CLS 0.004, but TBT 590 ms and ~82 KiB of unused JS. Likely causes: Zod and the whole engine and catalog hydrate with the calculator, plus Motion. Next step: lazy-load the results half of the calculator and check whether `zod/mini` is enough on the client.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MODELS, PRICING_VERSION, PROVIDER_NAMES } from "@/data/pricing";
-import { getTierPlacement } from "@/data/tiers";
+import { BENCHMARK_CHECKED, getTierPlacement } from "@/data/tiers";
 import { PROVIDERS, TASK_TYPES } from "@/engine/types";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Sections";
@@ -129,10 +129,12 @@ export default function SourcesPage() {
           <p className="mt-3 max-w-[65ch] text-muted">
             Rated per task: 1 = frontier, 2 = solid, 3 = adequate, 4 = not suitable. &ldquo;Must
             stay frontier&rdquo; accepts tier 1, &ldquo;good enough&rdquo; tier 1–2, &ldquo;cheapest
-            that works&rdquo; tier 1–3. These are{" "}
-            <strong className="text-ink">judgment calls</strong> based on each provider’s own
-            description of the model (linked), not benchmark ranks yet. Treat a switch as a
-            shortlist to test on your own prompts.
+            that works&rdquo; tier 1–3. A model’s overall level comes from its{" "}
+            <strong className="text-ink">Artificial Analysis Intelligence Index</strong> (checked{" "}
+            {formatDate(BENCHMARK_CHECKED)}): 55+ frontier, 45–54 mid, 35–44 strong value, under 35
+            small. How a level splits across tasks is our stated rule, and models with no current
+            score are marked as judgment calls. Treat a switch as a shortlist to test on your own
+            prompts.
           </p>
           <div className="mt-6 overflow-x-auto">
             <table className="num w-full min-w-[820px] text-sm">
@@ -166,13 +168,26 @@ export default function SourcesPage() {
                         </td>
                       ))}
                       <td className="py-2 pl-4 font-sans text-xs text-muted">
-                        {basis.why}{" "}
+                        <span className="font-medium text-ink">
+                          {basis.intelligenceIndex !== undefined
+                            ? `Index ${basis.intelligenceIndex}`
+                            : "Judgment: no current score"}
+                        </span>{" "}
+                        · {basis.why}{" "}
                         <a
                           href={basis.sourceUrl}
                           className="text-accent underline"
                           rel="noopener noreferrer"
                         >
-                          Source
+                          Benchmark
+                        </a>{" "}
+                        ·{" "}
+                        <a
+                          href={basis.docsUrl}
+                          className="text-accent underline"
+                          rel="noopener noreferrer"
+                        >
+                          Provider docs
                         </a>
                       </td>
                     </tr>

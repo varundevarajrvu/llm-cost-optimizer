@@ -4,7 +4,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { MODELS, PROVIDER_NAMES } from "../src/data/pricing";
-import { getTierPlacement } from "../src/data/tiers";
+import { BENCHMARK_CHECKED, getTierPlacement } from "../src/data/tiers";
 import { TASK_TYPES } from "../src/engine/types";
 
 const SHORT: Record<string, string> = {
@@ -23,31 +23,41 @@ const out: string[] = [
   "",
   "Quality tier per model **per task type**: 1 = frontier, 2 = solid, 3 = adequate, 4 = not suitable. A quality requirement maps to the worst tier it accepts: `must_stay_frontier` → 1, `good_enough` → ≤2, `cheapest_that_works` → ≤3.",
   "",
-  "**Status: v0, judgment-based.** Every placement below starts from the provider's own description of the model (linked) and its position in that provider's lineup. None is yet backed by a benchmark rank, so all are marked *judgment*. Placements are being replaced with public benchmark / leaderboard links; until then, treat switch recommendations as a shortlist to evaluate, not a guarantee.",
+  `**Basis: Artificial Analysis Intelligence Index, checked ${BENCHMARK_CHECKED}.** Each model's overall level comes from the score on its own Artificial Analysis page, using fixed bands: **55+ frontier, 45–54 mid, 35–44 strong value, under 35 small**. A test (tests/engine/catalog-data.test.ts) fails if any scored model sits outside its band. The split across task types inside a level is a stated rule (below), not a per-task benchmark. Models whose page shows no current score keep a level read from the provider's docs and are marked *judgment*. Treat a switch as a shortlist to test on your own prompts, not a guarantee.`,
   "",
-  `| Model | Provider | ${TASK_TYPES.map((t) => SHORT[t]).join(" | ")} | Source | Basis |`,
-  `| --- | --- | ${TASK_TYPES.map(() => "---").join(" | ")} | --- | --- |`,
+  `| Model | Provider | ${TASK_TYPES.map((t) => SHORT[t]).join(" | ")} | Index | Benchmark | Provider docs | Notes |`,
+  `| --- | --- | ${TASK_TYPES.map(() => "---").join(" | ")} | --- | --- | --- | --- |`,
 ];
 
 for (const m of MODELS) {
   const tiers = TASK_TYPES.map((t) => String(getTierPlacement(m.modelId, t).tier));
   const p = getTierPlacement(m.modelId, "chat");
   out.push(
-    `| ${m.displayName} | ${PROVIDER_NAMES[m.provider]} | ${tiers.join(" | ")} | ${p.sourceUrl} | ${p.judgment ? "judgment: " : ""}${p.why} |`,
+    `| ${m.displayName} | ${PROVIDER_NAMES[m.provider]} | ${tiers.join(" | ")} | ${p.intelligenceIndex ?? "–"} | ${p.sourceUrl} | ${p.docsUrl} | ${p.judgment ? "judgment (no current score): " : ""}${p.why} |`,
   );
 }
 
 out.push(
   "",
-  "## How the profiles were chosen",
+  "## How a level splits across task types",
   "",
-  "- **Closed frontier** (GPT-6.3 Astra, Claude Fable 5.2, Claude Opus 5.5, Gemini Carbon): tier 1 everywhere. Each provider positions these as its most capable model.",
-  "- **Closed mid-tier** (GPT-6.2 Sol, Claude Sonnet 5.5, Gemini Hydrogen): tier 1 on bounded tasks (classification, summarisation, RAG), tier 2 on open-ended ones (chat, code, agentic).",
-  "- **Open-weight flagships** (Mistral Large 4, Mistral 5 Flash, DeepSeek V4 Pro, Kimi K3.1 Pro, GLM-5.3): tier 1 for classification, tier 2 elsewhere.",
-  "- **Small models**: tier 2 for classification and summarisation, tier 3 for the rest.",
-  "- **Very small open models** (GPT-OSS 20B, Qwen3.5 9B): tier 4 (not suitable) for code and agentic work.",
+  "- **Frontier** (index 55+: Claude Fable 5.2 62, GPT-6.3 Astra 61, Claude Opus 5.5 55, Gemini 4 Carbon 55): tier 1 everywhere.",
+  "- **Mid** (45–54: GPT-6.2 Sol 54, Claude Sonnet 5.5 52, Gemini 4 Hydrogen 50): tier 1 on bounded tasks (classification, summarisation, RAG), tier 2 on open-ended ones (chat, code, agentic).",
+  "- **Strong value** (35–44: Kimi K3.1 Pro 43, DeepSeek V4.1 Flash 38, Mistral 5 Flash 37): tier 1 for classification, tier 2 elsewhere.",
+  "- **Small** (under 35: Claude Haiku 5.5 34, Mistral 5 Nano 33, GPT-6 Luna 24, Mistral Large 4 24): tier 2 for classification and summarisation, tier 3 for the rest.",
+  "- **Very small open models** (GPT-OSS 20B, Qwen3.5 9B; no current score): tier 4 (not suitable) for code and agentic work.",
   "",
-  "Judgment calls worth flagging: GPT-OSS 120B is placed with small models because it is a 2025-era release; Mistral 5 Flash is placed with open flagships because Mistral describes it as built for agentic and coding workloads despite its low price.",
+  "Why the split: the Intelligence Index leans on hard reasoning, agentic and coding evaluations, so a model below frontier gives up most on open-ended work and least on short, structured outputs. That's why every level below frontier keeps a better tier for classification than for agentic work.",
+  "",
+  "## Changes from v0 (judgment only) to v1 (benchmark bands)",
+  "",
+  "- **Mistral Large 4: open flagship → small.** It scores 24, level with GPT-6 Luna and below Mistral 5 Flash (37); its name reflects its place in an older lineup, not its current standing.",
+  "- **DeepSeek V4.1 Flash: small → strong value.** It scores 38, level with Mistral 5 Flash.",
+  "- Every other scored model was already in its band.",
+  "",
+  "## Still judgment (no current score on its page)",
+  "",
+  "GPT-4o, GPT-4o mini and Claude Sonnet 4.6 are legacy models we price as what you use today and never recommend. Gemini 3.5 Flash-Lite, DeepSeek V4 Pro, GPT-OSS 120B and 20B, GLM-5.3 and Qwen3.5 9B keep levels read from their provider docs, linked in the table.",
   "",
 );
 

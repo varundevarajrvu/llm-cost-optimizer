@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
-import { getTierPlacement, TIERED_MODEL_IDS } from "@/data/tiers";
+import { bandForIndex, getTierPlacement, levelOf, TIERED_MODEL_IDS } from "@/data/tiers";
 import { analyzeWorkload } from "@/engine/analyze";
 import { WorkloadLineSchema } from "@/engine/schema";
 import { PROVIDERS, TASK_TYPES } from "@/engine/types";
@@ -83,6 +83,25 @@ describe("real pricing catalog", () => {
           expect(MODELS.find((m) => m.modelId === s.modelId)!.status).toBe("current");
         }
       }
+    }
+  });
+});
+
+describe("quality tiers", () => {
+  it("put every benchmark-scored model in the level its score's band says", () => {
+    for (const id of TIERED_MODEL_IDS) {
+      const p = getTierPlacement(id, "chat");
+      if (p.intelligenceIndex === undefined) continue;
+      expect(levelOf(id), id).toBe(bandForIndex(p.intelligenceIndex));
+    }
+  });
+
+  it("link every placement to a benchmark page and the provider's docs, and flag unscored ones", () => {
+    for (const id of TIERED_MODEL_IDS) {
+      const p = getTierPlacement(id, "chat");
+      expect(p.sourceUrl, id).toMatch(/^https:\/\/artificialanalysis\.ai\/models\//);
+      expect(p.docsUrl, id).toMatch(/^https:\/\//);
+      expect(p.judgment, id).toBe(p.intelligenceIndex === undefined);
     }
   });
 });
