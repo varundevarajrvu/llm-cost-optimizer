@@ -114,6 +114,12 @@ A reviewer went through the live site against the brief. Most of the must-fix li
 - **Story chapters no longer overlap** mid-scroll, videos always show a poster, line names show a character count, and the lean result no longer promises price alerts when the signup isn't available.
 - **Declined: a milder hero example.** $1,058 → $29 is what the engine computes for that workload (GPT-4o on a support bot, Opus on simple tagging: exactly the over-provisioning the product is about), and the three films have it baked in. The calculator also offers an "already lean" preset that shows the honest small-savings result.
 
+### Email without a domain
+
+- **Decision (Varun): no domain for now.** Resend's test sender only delivers to the account owner, so reviewers' report emails won't arrive. Buying a domain was the alternative (a few hundred rupees and DNS verification); deferred.
+- Resend answers 403 for those sends. That's now reported as `restricted` rather than a generic failure, and the form says the demo can't email outside addresses yet and to copy the link instead, instead of "we couldn't send the email just now", which implied it might work later. The lead is still saved either way. Tested with a mocked `fetch`.
+- The email itself moved to the site palette (it still used the old teal).
+
 ### Open items
 
 - Minimum cacheable length is unpublished for Mistral, DeepSeek, Groq, Together and Gemini Flash-Lite (TODO_VERIFY).

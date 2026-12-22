@@ -63,5 +63,6 @@ export async function POST(request: Request) {
         annualSavings: formatUsd(report.result.totals.annualSavingsMicros, { cents: false }),
       });
 
-  return Response.json({ ok: true, emailSent: sent.sent, duplicate });
+  const emailRestricted = !sent.sent && sent.reason === "restricted";
+  return Response.json({ ok: true, emailSent: sent.sent, emailRestricted, duplicate });
 }

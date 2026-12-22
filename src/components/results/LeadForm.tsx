@@ -53,7 +53,9 @@ export function LeadForm({
             ? "Sent. Check your inbox (and spam, just in case)."
             : res.duplicate
               ? "You’ve already saved this report with that email."
-              : "Saved. We couldn’t send the email just now, but your link above works.",
+              : res.emailRestricted
+                ? "Saved. This demo can’t email outside addresses yet, so copy your link above to keep the report."
+                : "Saved. We couldn’t send the email just now, but your link above works.",
       );
     } else {
       setState("error");

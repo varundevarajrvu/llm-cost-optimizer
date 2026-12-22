@@ -28,16 +28,20 @@ Without any env vars the calculator works fully: AI intake is off and reports/le
 
 ### Environment variables
 
-| Variable                                    | Needed for                          | Notes                                                          |
-| ------------------------------------------- | ----------------------------------- | -------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                      | share links, emails, OG images      | e.g. `https://llm-cost-optimizer-tau.vercel.app`               |
-| `AI_INTAKE_ENABLED`                         | plain-English input                 | `true` to enable; also needs `LLM_API_KEY`                     |
-| `LLM_API_KEY`                               | plain-English input                 | any OpenAI-compatible provider                                 |
-| `LLM_BASE_URL`, `LLM_MODEL`                 | plain-English input                 | default Groq + `openai/gpt-oss-20b`                            |
-| `LLM_DAILY_SPEND_CAP_USD`                   | spend cap                           | default `2`                                                    |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | reports, leads, alerts, rate limits | server-side only; run `supabase/migrations/0001_init.sql` once |
-| `RESEND_API_KEY`, `EMAIL_FROM`              | emailing the report link            | needs a verified sending domain                                |
-| `RATE_LIMIT_SALT`                           | hashing IPs                         | any random string                                              |
+| Variable                                    | Needed for                          | Notes                                                                                          |
+| ------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                      | share links, emails, OG images      | e.g. `https://llm-cost-optimizer-tau.vercel.app`                                               |
+| `AI_INTAKE_ENABLED`                         | plain-English input                 | `true` to enable; also needs `LLM_API_KEY`                                                     |
+| `LLM_API_KEY`                               | plain-English input                 | any OpenAI-compatible provider                                                                 |
+| `LLM_BASE_URL`, `LLM_MODEL`                 | plain-English input                 | default Groq + `openai/gpt-oss-20b`                                                            |
+| `LLM_DAILY_SPEND_CAP_USD`                   | spend cap                           | default `2`                                                                                    |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | reports, leads, alerts, rate limits | server-side only; run `supabase/migrations/0001_init.sql` once                                 |
+| `RESEND_API_KEY`, `EMAIL_FROM`              | emailing the report link            | this deployment uses Resend's test sender, which only delivers to the account owner; see below |
+| `RATE_LIMIT_SALT`                           | hashing IPs                         | any random string                                                                              |
+
+### Email delivery (a known limit of this deployment)
+
+Report emails go through Resend's test sender (`onboarding@resend.dev`), because this prototype has no verified sending domain. Resend only delivers that sender's mail to the account owner, so an email entered by anyone else is **saved, but not emailed**. The form says so plainly and points to the report's share link, which is on screen next to it. Switching to real delivery needs no code change: verify a domain in Resend and set `EMAIL_FROM` to an address on it.
 
 ### Deploy
 

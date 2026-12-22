@@ -36,7 +36,11 @@ export const api = {
     spendBand?: string;
     wantsCall: boolean;
     website: string;
-  }) => post<{ ok: true; emailSent: boolean; duplicate?: boolean }>("/api/lead", body),
+  }) =>
+    post<{ ok: true; emailSent: boolean; emailRestricted?: boolean; duplicate?: boolean }>(
+      "/api/lead",
+      body,
+    ),
   alert: (body: { email: string; modelIds: string[]; website: string }) =>
     post<{ ok: true; duplicate?: boolean }>("/api/alerts", body),
 };
