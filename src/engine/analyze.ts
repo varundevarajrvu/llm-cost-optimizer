@@ -3,7 +3,7 @@ import {
   HIGH_SAVINGS_USD,
   HONEST_THRESHOLD_USD,
   REALTIME_TASKS,
-  ROUTING_EASY_SHARE,
+  routingShare,
   TOP_OPTIONS,
 } from "@/data/assumptions";
 import { type Catalog, DEFAULT_CATALOG, findModel } from "./catalog";
@@ -141,7 +141,7 @@ function modelLever(
     const note =
       key === "switch"
         ? `Move this line to ${target.displayName}.`
-        : `Send an estimated ${pctText(ROUTING_EASY_SHARE[line.taskType])} of easy requests to ${target.displayName}.`;
+        : `Send ${line.easySharePct === undefined ? "an estimated " : ""}${pctText(routingShare(line))} of easy requests to ${target.displayName}.`;
     return { key, status: "applied", savingsMicros: delta, note };
   }
   if (key === "route" && line.quality === "must_stay_frontier") {
@@ -284,7 +284,8 @@ function reasonFor(
   }
   if (chosen.strategy.kind === "route") {
     const target = findModel(catalog, chosen.strategy.slices[1].modelId);
-    return `Keep ${cur.displayName} for hard requests and route an estimated ${pctText(chosen.strategy.slices[1].share)} of easy ${task.toLowerCase()} requests to ${target.displayName}; no full switch meets your bar for less.`;
+    const share = `${line.easySharePct === undefined ? "an estimated " : "your "}${pctText(chosen.strategy.slices[1].share)}`;
+    return `Keep ${cur.displayName} for hard requests and route ${share} of easy ${task.toLowerCase()} requests to ${target.displayName}; no full switch meets your bar for less.`;
   }
   if (less > 0) {
     return `${cur.displayName} is already the cheapest model that meets your bar for ${task.toLowerCase()}; the savings come from how you call it.`;

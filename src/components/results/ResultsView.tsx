@@ -402,7 +402,8 @@ function HowWeCalculated({ result }: { result: WorkloadResult }) {
           {ROUTING_EASY_SHARE.chat * 100}%, classification{" "}
           {ROUTING_EASY_SHARE.classification_extraction * 100}%, summarisation{" "}
           {ROUTING_EASY_SHARE.summarisation * 100}%, code {ROUTING_EASY_SHARE.code_generation * 100}
-          %, agentic {ROUTING_EASY_SHARE.agentic_multistep * 100}%.
+          %, agentic {ROUTING_EASY_SHARE.agentic_multistep * 100}%, unless you set your own share
+          under More settings.
         </li>
         <li>
           Caching: the first request in each cache lifetime pays the write price (default{" "}

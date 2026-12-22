@@ -1,4 +1,4 @@
-import { MIN_MODEL_CHANGE_SAVING, ROUTING_EASY_SHARE } from "@/data/assumptions";
+import { MIN_MODEL_CHANGE_SAVING, routingShare } from "@/data/assumptions";
 import { type Catalog, findModel } from "./catalog";
 import { currentCostMicros, keepStrategy, NO_LEVERS, strategyCostMicros } from "./cost";
 import type {
@@ -128,7 +128,10 @@ export function chooseStrategy(catalog: Catalog, line: WorkloadLine): PricedStra
 export function bestRoute(catalog: Catalog, line: WorkloadLine): PricedStrategy | undefined {
   if (line.quality === "must_stay_frontier") return undefined;
   if (catalog.tierOf(line.modelId, line.taskType) > MAX_TIER[line.quality]) return undefined;
-  const share = ROUTING_EASY_SHARE[line.taskType];
+  const share = routingShare(line);
+  if (share <= 0) return undefined;
+  // 1 − 0.7 is 0.30000000000000004 in floating point; keep the shown share clean.
+  const hardShare = Math.round((1 - share) * 10_000) / 10_000;
   const currentPrice = findModel(catalog, line.modelId).inputPer1M;
   const routes = eligibleModels(catalog, line, ROUTING_TARGET_MAX_TIER)
     .filter((m) => m.inputPer1M < currentPrice)
@@ -136,7 +139,7 @@ export function bestRoute(catalog: Catalog, line: WorkloadLine): PricedStrategy 
       priceStrategy(catalog, line, {
         kind: "route",
         slices: [
-          { modelId: line.modelId, share: 1 - share },
+          { modelId: line.modelId, share: hardShare },
           { modelId: m.modelId, share },
         ],
       }),

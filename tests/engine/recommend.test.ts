@@ -77,6 +77,22 @@ describe("routing", () => {
     const result = analyzeLine({ ...chat, quality: "must_stay_frontier" }, catalog);
     expect(result.strategy.kind).toBe("keep");
   });
+
+  it("uses the user's own easy share instead of our estimate when given", () => {
+    const result = analyzeLine({ ...chat, easySharePct: 70 }, catalog);
+    expect(result.strategy.slices).toEqual([
+      { modelId: "big", share: 0.3 },
+      { modelId: "small", share: 0.7 },
+    ]);
+    expect(result.reason).toContain("your 70%");
+    // 300 × 25,000 µ$ on Big + 700 × (1,000 × 0.5 + 500 × 1.5) µ$ on Small
+    expect(result.stages.afterModel).toBe(8_375_000);
+  });
+
+  it("treats an easy share of 0 as 'don't route this line'", () => {
+    const result = analyzeLine({ ...chat, easySharePct: 0 }, catalog);
+    expect(result.strategy.kind).not.toBe("route");
+  });
 });
 
 describe("lever attribution", () => {

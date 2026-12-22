@@ -48,6 +48,7 @@ export function toPublicReport(report: StoredReport): PublicReport {
       quality: l.quality,
       prefixPct: l.prefixPct,
       batchPct: l.batchPct,
+      easySharePct: l.easySharePct,
     })),
     result: report.result,
   };

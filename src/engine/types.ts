@@ -110,6 +110,11 @@ export interface WorkloadLine {
   prefixPct: number;
   /** Share of requests that can wait up to 24h, 0–100. */
   batchPct: number;
+  /**
+   * Share of requests easy enough for a small model, 0–90. Omitted = our estimate for the task
+   * type (ROUTING_EASY_SHARE); users who know their traffic can set their own.
+   */
+  easySharePct?: number;
 }
 
 export type StrategyKind = "keep" | "switch" | "route";

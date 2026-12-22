@@ -88,6 +88,24 @@ describe("real pricing catalog", () => {
 });
 
 describe("workload schema", () => {
+  it("accepts an optional easy share up to 90% and rejects more", () => {
+    const base = {
+      id: "l1",
+      label: "Bot",
+      modelId: "gpt-6.2-sol",
+      requestsPerMonth: 1000,
+      avgInputTokens: 500,
+      avgOutputTokens: 100,
+      taskType: "chat",
+      quality: "good_enough",
+      prefixPct: 0,
+      batchPct: 0,
+    };
+    expect(WorkloadLineSchema.safeParse(base).success).toBe(true);
+    expect(WorkloadLineSchema.safeParse({ ...base, easySharePct: 90 }).success).toBe(true);
+    expect(WorkloadLineSchema.safeParse({ ...base, easySharePct: 95 }).success).toBe(false);
+  });
+
   const valid = {
     id: "a",
     label: "Support bot",

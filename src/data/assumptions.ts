@@ -29,6 +29,13 @@ export const ROUTING_EASY_SHARE: Record<TaskType, number> = {
   agentic_multistep: 0.15,
 };
 
+/** The line's own easy share when the user gave one, otherwise our estimate for its task. */
+export function routingShare(line: { taskType: TaskType; easySharePct?: number }): number {
+  return line.easySharePct === undefined
+    ? ROUTING_EASY_SHARE[line.taskType]
+    : line.easySharePct / 100;
+}
+
 /**
  * Cache hits are capped below 100%: prefixes change with deploys, traffic is bursty, and
  * best-effort caches evict under load. 90% is the most we ever assume.

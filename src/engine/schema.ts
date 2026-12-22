@@ -26,6 +26,8 @@ export const WorkloadLineSchema = z.object({
   // The user's own message always differs, so a prefix can't be the whole input.
   prefixPct: z.number().min(0).max(95),
   batchPct: pct,
+  // Some requests are always hard, and 0 simply means "don't route this line".
+  easySharePct: z.number().min(0).max(90).optional(),
 });
 
 export const WorkloadSchema = z.object({

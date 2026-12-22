@@ -78,6 +78,7 @@ const StoredSchema = z.object({
       quality: WorkloadLineSchema.shape.quality,
       prefixPct: z.number(),
       batchPct: z.number(),
+      easySharePct: z.number().optional(),
     }),
   ),
 });

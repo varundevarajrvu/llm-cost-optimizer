@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Copy, Trash2 } from "lucide-react";
+import { ROUTING_EASY_SHARE } from "@/data/assumptions";
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
 import { PROVIDERS, type WorkloadLine } from "@/engine/types";
 import type { DraftLine, FieldErrors } from "@/lib/workload-draft";
@@ -35,6 +36,7 @@ export function LineCard({
   const describedBy = (field: keyof WorkloadLine) =>
     errors[field] ? `${id(field)}-error` : `${id(field)}-help`;
   const quality = QUALITY_OPTIONS.find((q) => q.value === line.quality);
+  const estimatePct = Math.round(ROUTING_EASY_SHARE[line.taskType] * 100);
 
   return (
     <fieldset className={index > 0 ? "border-t border-line pt-8" : undefined}>
@@ -248,6 +250,39 @@ export function LineCard({
               onChange={(v) => onChange({ batchPct: v })}
             />
           </Field>
+
+          {/* Routing never applies to must_stay_frontier, so the field would do nothing there. */}
+          {line.quality !== "must_stay_frontier" && (
+            <Field
+              label="Easy enough for a small model"
+              htmlFor={id("easySharePct")}
+              inferred={inferred("easySharePct")}
+              helper={
+                line.easySharePct === undefined
+                  ? `Our estimate for ${TASK_LABEL[line.taskType].toLowerCase()}: ${estimatePct}%. Set your own if you know your traffic.`
+                  : `Your figure. Our estimate for ${TASK_LABEL[line.taskType].toLowerCase()} is ${estimatePct}%.`
+              }
+            >
+              <PercentInput
+                id={id("easySharePct")}
+                label="Easy enough for a small model"
+                max={90}
+                capNote="some requests are always hard"
+                value={line.easySharePct ?? estimatePct}
+                describedBy={describedBy("easySharePct")}
+                onChange={(v) => onChange({ easySharePct: v })}
+              />
+              {line.easySharePct !== undefined && (
+                <button
+                  type="button"
+                  onClick={() => onChange({ easySharePct: undefined })}
+                  className="w-fit text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                >
+                  Use our estimate
+                </button>
+              )}
+            </Field>
+          )}
         </div>
       </details>
     </fieldset>
