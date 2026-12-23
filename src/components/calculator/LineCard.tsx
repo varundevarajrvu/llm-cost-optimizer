@@ -2,6 +2,7 @@
 
 import { ChevronDown, Copy, Trash2 } from "lucide-react";
 import { ROUTING_EASY_SHARE } from "@/data/assumptions";
+import { monthlyRequests, volumeCorrection, volumeExplanation } from "@/intake/volume";
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
 import { PROVIDERS, type WorkloadLine } from "@/engine/types";
 import type { DraftLine, FieldErrors } from "@/lib/workload-draft";
@@ -138,6 +139,30 @@ export function LineCard({
             describedBy={describedBy("requestsPerMonth")}
             onChange={(v) => onChange({ requestsPerMonth: v })}
           />
+          {/* Converting "per night" to per month is a real assumption, so say it and offer the
+              other reading in one click. Hidden once the user types their own number. */}
+          {line.volumeAsStated &&
+            line.requestsPerMonth ===
+              monthlyRequests(line.volumeAsStated.value, line.volumeAsStated.unit) && (
+              <p className="text-sm text-ink/80">
+                {volumeExplanation(line.volumeAsStated.value, line.volumeAsStated.unit)}{" "}
+                <button
+                  type="button"
+                  className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                  onClick={() =>
+                    onChange({
+                      requestsPerMonth: volumeCorrection(
+                        line.volumeAsStated!.value,
+                        line.volumeAsStated!.unit,
+                      ).requestsPerMonth,
+                      volumeAsStated: undefined,
+                    })
+                  }
+                >
+                  {volumeCorrection(line.volumeAsStated.value, line.volumeAsStated.unit).label}
+                </button>
+              </p>
+            )}
         </Field>
 
         <Field

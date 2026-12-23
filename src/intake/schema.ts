@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MODEL_IDS } from "@/data/pricing";
 import { QUALITY_REQUIREMENTS, TASK_TYPES } from "@/engine/types";
+import { VOLUME_UNITS } from "./volume";
 
 /**
  * Output contract for the intake model. Every field carries `inferred` (was it guessed
@@ -24,7 +25,9 @@ export const IntakeEnvelopeSchema = z.object({
 export const IntakeFieldSchemas = {
   label: field(z.string().trim().min(1).max(60)),
   model: field(z.enum([...MODEL_IDS, UNKNOWN_MODEL])),
-  requestsPerMonth: field(z.number().int().min(1).max(10_000_000_000)),
+  // The count exactly as stated and its period; code converts to per month (volume.ts).
+  volumeAsStated: field(z.number().min(1).max(10_000_000_000)),
+  volumeUnitAsStated: field(z.enum(VOLUME_UNITS)),
   avgInputTokens: field(z.number().int().min(1).max(2_000_000)),
   avgOutputTokens: field(z.number().int().min(1).max(1_000_000)),
   taskType: field(z.enum(TASK_TYPES)),
@@ -61,7 +64,8 @@ export const INTAKE_JSON_SCHEMA = {
         properties: {
           label: jsonField({ type: "string" }),
           model: jsonField({ type: "string", enum: [...MODEL_IDS, UNKNOWN_MODEL] }),
-          requestsPerMonth: jsonField({ type: "integer" }),
+          volumeAsStated: jsonField({ type: "number" }),
+          volumeUnitAsStated: jsonField({ type: "string", enum: [...VOLUME_UNITS] }),
           avgInputTokens: jsonField({ type: "integer" }),
           avgOutputTokens: jsonField({ type: "integer" }),
           taskType: jsonField({ type: "string", enum: [...TASK_TYPES] }),

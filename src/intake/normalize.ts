@@ -8,15 +8,17 @@ import {
   MAX_INTAKE_LINES,
   UNKNOWN_MODEL,
 } from "./schema";
+import { monthlyRequests, volumeExplanation, volumeNeedsCheck } from "./volume";
 
 export type NormalizeResult =
   | { ok: true; lines: DraftLine[]; repairedFields: number }
   | { ok: false; reason: "invalid_json" | "invalid_shape" | "no_workload" };
 
-const FIELD_TO_LINE: Record<IntakeFieldName, keyof WorkloadLine> = {
+type LineFieldName = Exclude<IntakeFieldName, "volumeAsStated" | "volumeUnitAsStated">;
+
+const FIELD_TO_LINE: Record<LineFieldName, keyof WorkloadLine> = {
   label: "label",
   model: "modelId",
-  requestsPerMonth: "requestsPerMonth",
   avgInputTokens: "avgInputTokens",
   avgOutputTokens: "avgOutputTokens",
   taskType: "taskType",
@@ -52,7 +54,7 @@ export function normalizeIntake(raw: string): NormalizeResult {
     const line: DraftLine = { ...defaultLine(), id: newLineId(), inferred: {} };
     const inferred: NonNullable<DraftLine["inferred"]> = {};
 
-    for (const name of Object.keys(IntakeFieldSchemas) as IntakeFieldName[]) {
+    for (const name of Object.keys(FIELD_TO_LINE) as LineFieldName[]) {
       const target = FIELD_TO_LINE[name];
       const parsed = IntakeFieldSchemas[name].safeParse(rawLine[name]);
       if (!parsed.success) {
@@ -76,6 +78,24 @@ export function normalizeIntake(raw: string): NormalizeResult {
         inferred[target] = reason || "Guessed from your description.";
       }
       (line as Record<string, unknown>)[target] = clean;
+    }
+
+    // Volume: the model says what was stated; the monthly figure is computed here.
+    const volume = IntakeFieldSchemas.volumeAsStated.safeParse(rawLine.volumeAsStated);
+    const unit = IntakeFieldSchemas.volumeUnitAsStated.safeParse(rawLine.volumeUnitAsStated);
+    if (!volume.success) {
+      repairedFields += 1;
+      inferred.requestsPerMonth = REPAIRED;
+    } else {
+      const u = unit.success ? unit.data.value : "unknown";
+      if (!unit.success) repairedFields += 1;
+      line.requestsPerMonth = Math.min(10_000_000_000, monthlyRequests(volume.data.value, u));
+      if (volumeNeedsCheck(u)) {
+        line.volumeAsStated = { value: volume.data.value, unit: u };
+        inferred.requestsPerMonth = volumeExplanation(volume.data.value, u);
+      } else if (volume.data.inferred) {
+        inferred.requestsPerMonth = volume.data.reason || "Guessed from your description.";
+      }
     }
     line.inferred = inferred;
     return line;

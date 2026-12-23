@@ -13,7 +13,8 @@ const GOOD_OUTPUT = {
     {
       label: f("Support bot"),
       model: f("gpt-4o", true, "'GPT-4-class' mapped to GPT-4o."),
-      requestsPerMonth: f(40000),
+      volumeAsStated: f(40000),
+      volumeUnitAsStated: f("per_month"),
       avgInputTokens: f(3500, true, "Long system prompt: assumed ~2,000 tokens plus the chat."),
       avgOutputTokens: f(300, true, "Typical chat reply length."),
       taskType: f("chat"),
@@ -24,7 +25,8 @@ const GOOD_OUTPUT = {
     {
       label: f("Ticket tagging"),
       model: f("unknown", true, "No model named for this job."),
-      requestsPerMonth: f(6000000, true, "200k tickets nightly x 30 nights."),
+      volumeAsStated: f(200000),
+      volumeUnitAsStated: f("per_night"),
       avgInputTokens: f(500, true, "Typical ticket length."),
       avgOutputTokens: f(20, true, "A tag is a few tokens."),
       taskType: f("classification_extraction"),
@@ -63,6 +65,13 @@ describe("intake: valid model output", () => {
     expect(bot.inferred?.requestsPerMonth).toBeUndefined(); // stated, not inferred
     expect(tagging.batchPct).toBe(100);
     expect(tagging.taskType).toBe("classification_extraction");
+    // "200k a night": the model reports what was said; code does the ×30 and says so.
+    expect(tagging.requestsPerMonth).toBe(6_000_000);
+    expect(tagging.volumeAsStated).toEqual({ value: 200_000, unit: "per_night" });
+    expect(tagging.inferred?.requestsPerMonth).toBe(
+      "We read “200,000 per night” as 6,000,000 a month.",
+    );
+    expect(bot.volumeAsStated).toBeUndefined(); // per month: nothing to check
     // Unknown model is left blank for the user to choose, with an explanation.
     expect(tagging.modelId).toBe("");
     expect(tagging.inferred?.modelId).toBeTruthy();
@@ -91,7 +100,7 @@ describe("intake: invalid model output falls back to the manual form", () => {
 describe("intake: out-of-range and unknown values", () => {
   it("repairs bad fields instead of trusting them, and marks them for review", () => {
     const bad = structuredClone(GOOD_OUTPUT);
-    bad.lines[0].requestsPerMonth = f(1e15);
+    bad.lines[0].volumeAsStated = f(1e15);
     bad.lines[0].avgInputTokens = f(-50);
     bad.lines[0].prefixPct = f(250);
     (bad.lines[0] as Record<string, unknown>).model = f("gpt-7-imaginary");

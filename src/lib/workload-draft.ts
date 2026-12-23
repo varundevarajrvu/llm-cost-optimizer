@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { WorkloadLineSchema } from "@/engine/schema";
 import type { WorkloadLine } from "@/engine/types";
+import type { VolumeUnit } from "@/intake/volume";
 
 /**
  * A line as the form holds it: numbers may be NaN while the user is typing, and the model
@@ -10,6 +11,8 @@ import type { WorkloadLine } from "@/engine/types";
 export type DraftLine = Omit<WorkloadLine, "modelId"> & {
   modelId: string;
   inferred?: Partial<Record<keyof WorkloadLine, string>>;
+  /** The volume as the user described it, when it had to be converted to per month. */
+  volumeAsStated?: { value: number; unit: VolumeUnit };
 };
 
 export const STORAGE_KEY = "lco:v1:workload";
@@ -51,7 +54,7 @@ const MESSAGES: Partial<Record<keyof WorkloadLine, string>> = {
 export function validateDraft(
   draft: DraftLine,
 ): { ok: true; line: WorkloadLine } | { ok: false; errors: FieldErrors } {
-  const { inferred: _inferred, ...rest } = draft;
+  const { inferred: _inferred, volumeAsStated: _volume, ...rest } = draft;
   const parsed = WorkloadLineSchema.safeParse(rest);
   if (parsed.success) return { ok: true, line: parsed.data };
   const errors: FieldErrors = {};
@@ -101,7 +104,7 @@ const StoredSchema = z.object({
 export function serializeDrafts(lines: DraftLine[]): string {
   return JSON.stringify({
     version: 1,
-    lines: lines.map(({ inferred: _inferred, ...l }) => ({
+    lines: lines.map(({ inferred: _inferred, volumeAsStated: _volume, ...l }) => ({
       ...l,
       requestsPerMonth: Number.isFinite(l.requestsPerMonth) ? l.requestsPerMonth : null,
       avgInputTokens: Number.isFinite(l.avgInputTokens) ? l.avgInputTokens : null,
