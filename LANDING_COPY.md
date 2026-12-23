@@ -32,7 +32,7 @@ Then, with the label shown on the page: **"Mocked for this prototype: not real c
 ## FAQ
 
 **Is my data stored?**
-With sharing off: "No. Your form is saved only in your own browser, and the calculation runs there too." With sharing on: "Your form stays in your browser until you ask for a share link or email; then we store the workload and result, and keep your email separate from the public report." When AI intake is on, it adds: "A plain-English description is sent to one AI model to fill in the form, and isn't stored."
+With sharing off: "No. Your form is saved only in your own browser, and the calculation runs there too." With sharing on: "Your form stays in your browser until you ask for a share link or email; then we store the workload and result, and keep your email separate from the public report. Line names are hidden on public links unless you choose to show them." When AI intake is on, it adds: "A plain-English description is sent to one AI model to fill in the form, and isn't stored."
 
 **How accurate is this?**
 Prices are copied from each provider's own pricing page, dated and linked. Savings are as good as your inputs and the stated assumptions, so treat them as a sourced estimate and confirm on your invoice. _(Links to /sources.)_

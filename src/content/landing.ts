@@ -65,7 +65,7 @@ export interface FaqItem {
 
 export function faq({ aiEnabled, sharingEnabled }: Features): FaqItem[] {
   const stored = sharingEnabled
-    ? "Your form stays in your browser until you ask for a share link or email; then we store the workload and result, and keep your email separate from the public report."
+    ? "Your form stays in your browser until you ask for a share link or email; then we store the workload and result, and keep your email separate from the public report. Line names are hidden on public links unless you choose to show them."
     : "No. Your form is saved only in your own browser, and the calculation runs there too.";
   return [
     {

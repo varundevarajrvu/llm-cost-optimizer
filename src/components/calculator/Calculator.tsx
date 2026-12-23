@@ -27,6 +27,7 @@ import { PRESETS } from "@/content/presets";
 import { LeadForm } from "../results/LeadForm";
 import { PriceAlertForm } from "../results/PriceAlertForm";
 import { ShareBar } from "../results/ShareBar";
+import { ReportLinker, reportKey } from "@/lib/report-link";
 import { Button, Card, cx } from "../ui";
 import { IntakePanel } from "./IntakePanel";
 
@@ -50,8 +51,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const RESULT_KEY = "lco:v1:result";
 interface SavedResult {
   report: { id: string; url: string } | null;
-  /** The lines the share link was made for, so an edited form never reuses an old link. */
-  lines: string | null;
+  /** What the link was made for (lines + name setting), so an edited form never reuses it. */
+  key: string | null;
 }
 function readSavedResult(raw: string | null): SavedResult | null {
   if (!raw) return null;
@@ -60,7 +61,7 @@ function readSavedResult(raw: string | null): SavedResult | null {
     const r = parsed.report;
     const report =
       r && typeof r.id === "string" && typeof r.url === "string" ? { id: r.id, url: r.url } : null;
-    return { report, lines: typeof parsed.lines === "string" ? parsed.lines : null };
+    return { report, key: typeof parsed.key === "string" ? parsed.key : null };
   } catch {
     return null;
   }
@@ -74,7 +75,10 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   const [plainSeed, setPlainSeed] = useState({ key: 0, text: "" });
   const [result, setResult] = useState<WorkloadResult | null>(null);
   const [calculatedLines, setCalculatedLines] = useState<WorkloadLine[] | null>(null);
-  const [report, setReport] = useState<{ id: string; url: string } | null>(null);
+  // A public report exists only once someone asks for a link or an email (see report-link.ts).
+  const [report, setReport] = useState<{ id: string; url: string; key: string } | null>(null);
+  const [hideNames, setHideNames] = useState(true);
+  const [linker] = useState(() => new ReportLinker(api.report));
   const [shareStatus, setShareStatus] = useState<string>();
   const [undo, setUndo] = useState<{ line: DraftLine; index: number } | null>(null);
   const loaded = useRef(false);
@@ -114,19 +118,22 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     const restored = valid.map((v) => (v.ok ? v.line : null)).filter((l) => l !== null);
     setResult(analyzeWorkload(restored));
     setCalculatedLines(restored);
-    if (last.report && last.lines === JSON.stringify(restored)) setReport(last.report);
-    else if (sharingEnabled) setShareStatus("Calculate again to get a share link.");
-    else setShareStatus("Share links and email aren’t available on this deployment yet.");
-    // Runs once on mount; sharingEnabled is fixed per deployment.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const key = reportKey(restored, true);
+    if (last.report && last.key === key) {
+      linker.seed(key, last.report);
+      setReport({ ...last.report, key });
+    }
+  }, [linker]);
 
   // Remember that results are showing (and their share link) so a reload keeps them.
   useEffect(() => {
     if (!loaded.current) return;
     try {
       if (result) {
-        const saved: SavedResult = { report, lines: JSON.stringify(calculatedLines) };
+        const saved: SavedResult = {
+          report: report ? { id: report.id, url: report.url } : null,
+          key: report?.key ?? null,
+        };
         window.localStorage.setItem(RESULT_KEY, JSON.stringify(saved));
       } else window.localStorage.removeItem(RESULT_KEY);
     } catch {
@@ -251,20 +258,30 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     const valid = checked.map((c) => (c.v.ok ? c.v.line : null)).filter((l) => l !== null);
     setResult(analyzeWorkload(valid));
     setCalculatedLines(valid);
-    setReport(null);
+    setShareStatus(undefined);
     requestAnimationFrame(() =>
       resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
+    // Nothing is stored here. A public report is created only when someone asks for a link or
+    // an email (ensureReport), as the FAQ promises.
+  }
 
-    if (!sharingEnabled) {
-      setShareStatus("Share links and email aren’t available on this deployment yet.");
-      return;
+  /** The public link for the calculated lines, created on first use and reused after that. */
+  async function ensureReport(): Promise<{ id: string; url: string } | null> {
+    if (!calculatedLines) return null;
+    const res = await linker.ensure(calculatedLines, hideNames);
+    if (!res.ok) {
+      setShareStatus(res.message);
+      return null;
     }
     setShareStatus(undefined);
-    const res = await api.report(valid);
-    if (res.ok) setReport({ id: res.id, url: res.url });
-    else setShareStatus(res.message);
+    setReport({ ...res.ref, key: reportKey(calculatedLines, hideNames) });
+    return res.ref;
   }
+
+  // Only show a link made for exactly what's on screen now (lines and the name setting).
+  const shareKey = calculatedLines ? reportKey(calculatedLines, hideNames) : null;
+  const currentReport = report && report.key === shareKey ? report : null;
 
   function loadPreset(id: string) {
     const preset = PRESETS.find((p) => p.id === id);
@@ -506,8 +523,18 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
               <>
                 <Card className="flex flex-col gap-4 p-5 sm:p-6">
                   <h3 className="text-sm font-semibold text-ink">Share this report</h3>
+                  <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      checked={hideNames}
+                      onChange={(e) => setHideNames(e.target.checked)}
+                      className="size-4 accent-[var(--accent)]"
+                    />
+                    Hide line names on the public page
+                  </label>
                   <ShareBar
-                    url={report?.url ?? null}
+                    url={currentReport?.url ?? null}
+                    getUrl={async () => (await ensureReport())?.url ?? null}
                     monthlySavingsMicros={result.totals.monthlySavingsMicros}
                     status={shareStatus}
                   />
@@ -523,7 +550,10 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
                       ? "Get the link in your inbox. Tick the box below and Meterline will reach out about committed capacity."
                       : "Get a link to this report in your inbox, so you can come back to it."}
                   </p>
-                  <LeadBlock reportId={report?.id ?? null} highSavings={result.highSavings} />
+                  <LeadBlock
+                    getReportId={async () => (await ensureReport())?.id ?? null}
+                    highSavings={result.highSavings}
+                  />
                 </Card>
               </>
             )}
@@ -535,8 +565,15 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   );
 }
 
-function LeadBlock({ reportId, highSavings }: { reportId: string | null; highSavings: boolean }) {
-  const [wantsCall, setWantsCall] = useState(highSavings);
+function LeadBlock({
+  getReportId,
+  highSavings,
+}: {
+  getReportId: () => Promise<string | null>;
+  highSavings: boolean;
+}) {
+  // Never pre-ticked: asking for a sales call has to be the visitor's own choice.
+  const [wantsCall, setWantsCall] = useState(false);
   return (
     <div className="flex flex-col gap-4">
       {highSavings && (
@@ -551,7 +588,7 @@ function LeadBlock({ reportId, highSavings }: { reportId: string | null; highSav
         </label>
       )}
       <LeadForm
-        reportId={reportId}
+        getReportId={getReportId}
         wantsCall={wantsCall}
         submitLabel={wantsCall ? "Send report and book a call" : "Email me this report"}
       />

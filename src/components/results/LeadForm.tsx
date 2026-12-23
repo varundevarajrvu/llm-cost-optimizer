@@ -7,14 +7,15 @@ import { leadOutcome, SPEND_BANDS } from "@/lib/leads";
 import { Button, Field, Select, TextInput } from "../ui";
 
 interface LeadFormProps {
-  reportId: string | null;
+  /** Creates (or reuses) the public report the email links to; called on submit. */
+  getReportId: () => Promise<string | null>;
   wantsCall?: boolean;
   submitLabel?: string;
 }
 
 /** Email capture, shown only after results. Email is required; everything else is optional. */
 export function LeadForm({
-  reportId,
+  getReportId,
   wantsCall = false,
   submitLabel = "Email me this report",
 }: LeadFormProps) {
@@ -31,13 +32,19 @@ export function LeadForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!reportId) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setState("error");
       setMessage("Please enter a valid email.");
       return;
     }
     setState("sending");
+    // The report is stored now, when the visitor asks for it, not when they calculated.
+    const reportId = await getReportId();
+    if (!reportId) {
+      setState("error");
+      setMessage("We couldn’t create the report link. Please try again.");
+      return;
+    }
     const res = await api.lead({
       reportId,
       email: email.trim(),
@@ -161,7 +168,7 @@ export function LeadForm({
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!reportId || state === "sending"}>
+        <Button type="submit" disabled={state === "sending"}>
           {state === "sending" ? "Sending…" : submitLabel}
         </Button>
         <p className="text-xs text-muted">
