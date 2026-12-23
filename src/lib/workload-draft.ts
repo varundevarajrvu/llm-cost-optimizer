@@ -41,7 +41,7 @@ export type FieldErrors = Partial<Record<keyof WorkloadLine, string>>;
 
 const MESSAGES: Partial<Record<keyof WorkloadLine, string>> = {
   label: "Give this line a short name.",
-  modelId: "Pick the model you use today.",
+  modelId: "Pick the model this workload uses today.",
   requestsPerMonth: "Enter requests per month (1 to 10 billion).",
   avgInputTokens: "Enter average input tokens (1 to 2,000,000).",
   avgOutputTokens: "Enter average output tokens (1 to 1,000,000).",
@@ -60,6 +60,20 @@ export function validateDraft(
     errors[key] ??= MESSAGES[key] ?? "Check this value.";
   }
   return { ok: false, errors };
+}
+
+/**
+ * One sentence for the live region above Calculate, or null when nothing blocks it.
+ * Missing models get named, because that's what plain-English intake most often leaves blank.
+ */
+export function blockingSummary(errorsByLine: FieldErrors[]): string | null {
+  const bad = errorsByLine.filter((e) => Object.keys(e).length > 0);
+  if (bad.length === 0) return null;
+  const lines = (n: number) => (n === 1 ? "1 line" : `${n} lines`);
+  if (bad.every((e) => Object.keys(e).length === 1 && e.modelId)) {
+    return `${lines(bad.length)} ${bad.length === 1 ? "needs" : "need"} a model before we can calculate.`;
+  }
+  return `${lines(bad.length)} ${bad.length === 1 ? "needs" : "need"} fixing before we can calculate.`;
 }
 
 // ── Persistence ─────────────────────────────────────────────────────────────────────────────

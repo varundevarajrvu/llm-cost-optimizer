@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { defaultLine, deserializeDrafts, serializeDrafts } from "@/lib/workload-draft";
+import {
+  blockingSummary,
+  defaultLine,
+  deserializeDrafts,
+  serializeDrafts,
+  validateDraft,
+} from "@/lib/workload-draft";
 
 describe("saved drafts", () => {
   it("keep a user's own routing share across a reload, and leave it unset otherwise", () => {
@@ -15,5 +21,31 @@ describe("saved drafts", () => {
       serializeDrafts([defaultLine({ id: "a", requestsPerMonth: NaN })]),
     );
     expect(Number.isNaN(restored?.[0].requestsPerMonth)).toBe(true);
+  });
+});
+
+describe("calculate is blocked until every line is complete", () => {
+  it("treats a line with no model as invalid, with a message on the model field", () => {
+    const v = validateDraft(defaultLine({ id: "a", modelId: "" }));
+    expect(v.ok).toBe(false);
+    if (!v.ok) expect(v.errors.modelId).toBe("Pick the model this workload uses today.");
+  });
+
+  it("treats missing or zero numbers as invalid and a complete line as valid", () => {
+    expect(validateDraft(defaultLine({ id: "a", requestsPerMonth: NaN })).ok).toBe(false);
+    expect(validateDraft(defaultLine({ id: "a", avgInputTokens: 0 })).ok).toBe(false);
+    expect(validateDraft(defaultLine({ id: "a" })).ok).toBe(true);
+  });
+
+  it("summarises what's blocking for the live region, and clears once fixed", () => {
+    const noModel = { modelId: "Pick the model this workload uses today." };
+    expect(blockingSummary([noModel, {}])).toBe("1 line needs a model before we can calculate.");
+    expect(blockingSummary([noModel, noModel])).toBe(
+      "2 lines need a model before we can calculate.",
+    );
+    expect(blockingSummary([{ ...noModel, requestsPerMonth: "Enter requests" }])).toBe(
+      "1 line needs fixing before we can calculate.",
+    );
+    expect(blockingSummary([{}, {}])).toBeNull();
   });
 });

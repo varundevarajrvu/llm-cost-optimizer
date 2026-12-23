@@ -10,6 +10,7 @@ import { formatUsd } from "@/engine/money";
 import type { WorkloadLine, WorkloadResult } from "@/engine/types";
 import { api } from "@/lib/api-client";
 import {
+  blockingSummary,
   defaultLine,
   deserializeDrafts,
   type DraftLine,
@@ -150,6 +151,11 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     );
   }, [lines, calculatedLines]);
 
+  const blocking = useMemo(
+    () => blockingSummary(lines.map((l) => errors[l.id] ?? {})),
+    [lines, errors],
+  );
+
   const liveEstimate = useMemo(
     () =>
       lines.reduce((sum, l) => {
@@ -215,7 +221,10 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     const firstBad = checked.find((c) => !c.v.ok);
     if (firstBad && !firstBad.v.ok) {
       const field = Object.keys(firstBad.v.errors)[0];
-      document.getElementById(`${firstBad.id}-${field}`)?.focus();
+      const el = document.getElementById(`${firstBad.id}-${field}`);
+      // Centre it first so the sticky header can't cover it, then focus without a second jump.
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
       return;
     }
 
@@ -340,6 +349,14 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
                       ))}
                     </AnimatePresence>
                   </LayoutGroup>
+                  {/* Says why Calculate didn't run; clears itself as the fields are fixed. */}
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className={cx("text-[15px] font-medium text-danger", !blocking && "sr-only")}
+                  >
+                    {blocking}
+                  </p>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <Button
                       type="button"

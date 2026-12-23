@@ -35,8 +35,9 @@ export function LineCard({
 }: LineCardProps) {
   const id = (field: keyof WorkloadLine) => `${line.id}-${field}`;
   const inferred = (field: keyof WorkloadLine) => line.inferred?.[field];
-  const describedBy = (field: keyof WorkloadLine) =>
-    errors[field] ? `${id(field)}-error` : `${id(field)}-help`;
+  // Point at the error when there is one, else at helper text only if it's rendered.
+  const describedBy = (field: keyof WorkloadLine, hasHelp = showHelp) =>
+    errors[field] ? `${id(field)}-error` : hasHelp ? `${id(field)}-help` : undefined;
   const quality = QUALITY_OPTIONS.find((q) => q.value === line.quality);
   const estimatePct = Math.round(ROUTING_EASY_SHARE[line.taskType] * 100);
 
@@ -62,9 +63,7 @@ export function LineCard({
               maxLength={LABEL_MAX}
               placeholder="e.g. Support bot"
               invalid={!!errors.label}
-              aria-describedby={
-                line.label.length >= LABEL_MAX - 10 ? `${id("label")}-help` : undefined
-              }
+              aria-describedby={describedBy("label", line.label.length >= LABEL_MAX - 10)}
               onChange={(e) => onChange({ label: e.target.value })}
             />
           </Field>
@@ -284,7 +283,7 @@ export function LineCard({
                 max={90}
                 capNote="some requests are always hard"
                 value={line.easySharePct ?? estimatePct}
-                describedBy={describedBy("easySharePct")}
+                describedBy={describedBy("easySharePct", true)}
                 onChange={(v) => onChange({ easySharePct: v })}
               />
               {line.easySharePct !== undefined && (
