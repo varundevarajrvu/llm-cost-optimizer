@@ -24,5 +24,5 @@ jobs:
         run: npm run typecheck
       - name: Unit tests (no API keys, LLM is mocked)
         run: npm test
-      - name: Required docs present, pricing and tier docs cover every model
+      - name: Required docs present, pricing docs cover every model, no price older than 30 days
         run: npm run check-docs

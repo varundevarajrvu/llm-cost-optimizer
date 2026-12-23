@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MODELS, PRICING_VERSION, PROVIDER_NAMES } from "@/data/pricing";
+import { PRICE_CHANGES } from "@/data/price-changes";
 import { BENCHMARK_CHECKED, getTierPlacement } from "@/data/tiers";
 import { PROVIDERS, TASK_TYPES } from "@/engine/types";
 import { Header } from "@/components/landing/Header";
@@ -145,6 +146,62 @@ export default function SourcesPage() {
               </table>
             </div>
           ))}
+        </section>
+
+        <section aria-labelledby="changes-heading" id="changes" className="mt-16 scroll-mt-8">
+          <h2 id="changes-heading" className="font-serif text-[40px] text-ink">
+            Price changes
+          </h2>
+          <p className="mt-3 max-w-[65ch] text-muted">
+            Every change to the catalog, newest first, with the page it came from. A build fails if
+            any price above was last checked more than 30 days ago.
+          </p>
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-[720px] text-sm">
+              <caption className="sr-only">Price changes, newest first</caption>
+              <thead>
+                <tr className="border-b border-line text-left text-xs text-muted">
+                  <th scope="col" className="py-2 font-medium">
+                    Date
+                  </th>
+                  <th scope="col" className="py-2 font-medium">
+                    Model
+                  </th>
+                  <th scope="col" className="py-2 font-medium">
+                    Change
+                  </th>
+                  <th scope="col" className="py-2 pl-4 font-medium">
+                    Source
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...PRICE_CHANGES]
+                  .sort((a, b) => b.date.localeCompare(a.date))
+                  .map((c) => (
+                    <tr
+                      key={`${c.date}-${c.modelId}-${c.field}`}
+                      className="border-b border-line/70 align-top"
+                    >
+                      <td className="num py-2 pr-3 whitespace-nowrap">{formatDate(c.date)}</td>
+                      <td className="py-2 pr-3 font-mono text-xs">{c.modelId}</td>
+                      <td className="py-2">
+                        <span className="font-medium text-ink">{c.field}</span>: {c.from} → {c.to}
+                      </td>
+                      <td className="py-2 pl-4 text-xs">
+                        <a
+                          href={c.sourceUrl}
+                          className="text-accent underline"
+                          rel="noopener noreferrer"
+                        >
+                          Source
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section aria-labelledby="tiers-heading" id="tiers" className="mt-16 scroll-mt-8">

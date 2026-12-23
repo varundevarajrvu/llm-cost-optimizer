@@ -4,6 +4,7 @@
  * (run that before submitting): npm run check-docs -- --strict
  */
 import { existsSync, readFileSync } from "node:fs";
+import { MAX_PRICE_AGE_DAYS, staleRows } from "../src/data/freshness";
 import { MODELS } from "../src/data/pricing";
 
 interface DocRule {
@@ -88,6 +89,13 @@ if (existsSync("BUILD_LOG.md")) {
     if (count < days.length) errors.push(`BUILD_LOG.md: '**${field}:**' missing in some entries`);
   }
   if (strict && days.length < 6) errors.push(`BUILD_LOG.md has ${days.length} of 6 day entries`);
+}
+
+// Prices go stale: fail once any catalog row was checked more than MAX_PRICE_AGE_DAYS ago.
+for (const r of staleRows(MODELS, new Date())) {
+  errors.push(
+    `price for ${r.modelId} was checked ${r.checkedAt} (${r.days} days ago, limit ${MAX_PRICE_AGE_DAYS}). Re-check it on the provider's page, update src/data/pricing.ts and add a row to src/data/price-changes.ts.`,
+  );
 }
 
 for (const w of warnings) console.warn(`warn: ${w}`);
