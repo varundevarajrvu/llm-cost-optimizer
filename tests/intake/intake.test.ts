@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { type IntakeLlm, LlmHttpError, LlmTimeoutError } from "@/intake/client";
 import { normalizeIntake } from "@/intake/normalize";
-import { buildUserMessage } from "@/intake/prompt";
+import { buildUserMessage, INTAKE_SYSTEM_PROMPT } from "@/intake/prompt";
 import { runIntake } from "@/intake/run";
 import { INTAKE_JSON_SCHEMA, IntakeFieldSchemas, MAX_INTAKE_CHARS } from "@/intake/schema";
 
@@ -169,5 +169,14 @@ describe("intake: schema", () => {
   it("sends the model the same fields the validator checks", () => {
     const sent = INTAKE_JSON_SCHEMA.properties.lines.items.required;
     expect([...sent].sort()).toEqual(Object.keys(IntakeFieldSchemas).sort());
+  });
+});
+
+describe("intake prompt consistency", () => {
+  it("states one estimate for a long system prompt, in the rule and the worked example", () => {
+    // v2 said "2,000 of 2,500 input tokens" in its example but ~3,500 in its rule.
+    expect(INTAKE_SYSTEM_PROMPT).toContain("chat becomes ~3,500 in");
+    expect(INTAKE_SYSTEM_PROMPT).toContain("assumed ~3,500 input tokens");
+    expect(INTAKE_SYSTEM_PROMPT).not.toMatch(/of 2,500 input tokens/);
   });
 });

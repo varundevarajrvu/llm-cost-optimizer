@@ -2,9 +2,9 @@
 
 The app uses an LLM in exactly one place: turning a plain-English workload description into form fields. All cost maths and recommendations are deterministic TypeScript (`src/engine/`). The model never sees prices and never computes savings.
 
-## Intake prompt — v2 (current)
+## Intake prompt — v3 (current)
 
-- Source: `src/intake/prompt.ts` (`INTAKE_PROMPT_VERSION = "v2"`)
+- Source: `src/intake/prompt.ts` (`INTAKE_PROMPT_VERSION = "v3"`)
 - Model: any OpenAI-compatible endpoint with JSON-schema structured output. Default `openai/gpt-oss-20b` on Groq ($0.17 / $0.36 per 1M tokens), set via `LLM_BASE_URL` / `LLM_MODEL`.
 - Settings: `temperature: 0`, `max_tokens: 2000`, 12-second timeout, strict `json_schema` response format.
 
@@ -77,9 +77,10 @@ Sent as a strict JSON schema (`INTAKE_JSON_SCHEMA` in `src/intake/schema.ts`):
 
 Every input that breaks a version gets recorded here, with the fix, before the prompt version is bumped.
 
-| Version | Date       | Input that broke it                                                                          | Fix                                                                        |
-| ------- | ---------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| v1      | 2026-12-22 | "…and a nightly job that tags 200k tickets" (two separate runs of the same kind of sentence) | v2: the model reports the count and its period; code converts to per month |
+| Version | Date       | Input that broke it                                                                                                                                                                                                                | Fix                                                                                                                                                                 |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v1      | 2026-12-22 | "…and a nightly job that tags 200k tickets" (two separate runs of the same kind of sentence)                                                                                                                                       | v2: the model reports the count and its period; code converts to per month                                                                                          |
+| v2      | 2026-12-23 | No failing input: found in review. The worked example said a long system prompt meant "2,000 of 2,500 input tokens", while the rule said it adds ~2,000 to chat's ~1,500 (≈ 3,500). A model copying the example would under-count. | v3: the example now matches the rule (~3,500 in for chat); a test keeps them in step. The live v2 model already returned 3,500, so the number itself didn't change. |
 
 ### v1 → v2: the model was doing arithmetic it couldn't do consistently
 

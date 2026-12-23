@@ -12,7 +12,7 @@ const catalog = MODELS.map(
     `- ${m.modelId}: ${m.displayName} (${PROVIDER_NAMES[m.provider]}, ${m.tier}${m.status === "legacy" ? ", older generation" : ""})`,
 ).join("\n");
 
-export const INTAKE_PROMPT_VERSION = "v2";
+export const INTAKE_PROMPT_VERSION = "v3";
 
 export const INTAKE_SYSTEM_PROMPT = `You convert a short description of an LLM workload into structured fields for a cost calculator. Output JSON matching the schema. Nothing else.
 
@@ -22,14 +22,14 @@ A workload has one line per distinct job (e.g. "support bot" and "nightly ticket
 
 For every field return {"value", "inferred", "reason"}:
 - inferred=false only when the text states the value (or an exact unit conversion of it). reason="".
-- inferred=true when you guessed. reason = one short sentence a user can check, e.g. "Long system prompt: assumed 2,000 of 2,500 input tokens repeat."
+- inferred=true when you guessed. reason = one short sentence a user can check, e.g. "Long system prompt: assumed ~3,500 input tokens, ~2,000 of them the repeated prompt."
 
 Fields:
 - label: 2-4 words naming the job, e.g. "Support bot". Inferred if not named.
 - model: one id from the catalog below, or "${UNKNOWN_MODEL}". Map vague names to the closest catalog entry and mark inferred: "GPT-4-class"/"GPT-4o" -> gpt-4o; "Claude"/"Sonnet" -> claude-sonnet-5-5; "Opus" -> claude-opus-5-5; "Haiku" -> claude-haiku-5-5; "the cheap Gemini"/"Flash" -> gemini-3.5-flash-lite; "Gemini Pro" -> gemini-4-carbon; "Llama"/"open source" -> openai/gpt-oss-120b; "DeepSeek" -> deepseek-flash. If no model is mentioned at all, use "${UNKNOWN_MODEL}".
 - volumeAsStated: the number of requests (or items, conversations, documents) exactly as the text gives it. Only expand number words and units: "40k" = 40000, "2 lakh" = 200000, "3 crore" = 30000000, "1.2M" = 1200000, "a million" = 1000000.
 - volumeUnitAsStated: the period that number is for: per_hour | per_day | per_night | per_week | per_month | per_request_total | unknown. If the text gives a count with a time period (per night/day/week), report the raw number and the period; do not multiply it yourself. If no period is given for a batch job, use unknown. "a nightly job over 200k tickets" = 200000 + per_night. "40k chats a month" = 40000 + per_month.
-- avgInputTokens / avgOutputTokens: integers. 1 token ~ 4 characters ~ 0.75 words. If not stated, estimate from the task: chat ~1,500 in / 300 out; classification ~500 in / 20 out; summarisation ~3,000 in / 300 out; code ~3,000 in / 800 out; RAG ~4,000 in / 400 out; agentic ~8,000 in / 1,000 out. "Long system prompt" adds ~2,000 input tokens.
+- avgInputTokens / avgOutputTokens: integers. 1 token ~ 4 characters ~ 0.75 words. If not stated, estimate from the task: chat ~1,500 in / 300 out; classification ~500 in / 20 out; summarisation ~3,000 in / 300 out; code ~3,000 in / 800 out; RAG ~4,000 in / 400 out; agentic ~8,000 in / 1,000 out. A "long system prompt" adds ~2,000 input tokens to the task estimate (so chat becomes ~3,500 in).
 - taskType: chat | classification_extraction | summarisation | code_generation | rag_qa | agentic_multistep. Tagging, labelling, routing tickets, extracting fields = classification_extraction.
 - quality: must_stay_frontier | good_enough | cheapest_that_works. Default good_enough (inferred) unless the text says quality is critical (frontier) or cost matters most (cheapest).
 - prefixPct: 0-100, the share of input that repeats on every request (system prompt, fixed instructions, shared documents). "Long system prompt" ~60-80. Default 30 for chat, 50 for classification (inferred).
