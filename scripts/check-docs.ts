@@ -4,6 +4,7 @@
  * (run that before submitting): npm run check-docs -- --strict
  */
 import { existsSync, readFileSync } from "node:fs";
+import { MODELS } from "../src/data/pricing";
 
 interface DocRule {
   file: string;
@@ -54,6 +55,28 @@ for (const doc of DOCS) {
 }
 
 if (!existsSync(".github/workflows/ci.yml")) errors.push(".github/workflows/ci.yml is missing");
+
+// The generated docs must cover every model the engine prices; a stale doc fails CI.
+// PRICING_SOURCES.md lists models by id ("- gpt-4o (legacy: …): input $2.5 …"), MODEL_TIERS.md
+// by name in a table row. (Fix with: npm run gen:docs)
+type Model = (typeof MODELS)[number];
+const COVERAGE: [string, (line: string, m: Model) => boolean][] = [
+  [
+    "PRICING_SOURCES.md",
+    (line, m) =>
+      line.startsWith(`- ${m.modelId}: input `) ||
+      (line.startsWith(`- ${m.modelId} (`) && line.includes("): input ")),
+  ],
+  ["MODEL_TIERS.md", (line, m) => line.startsWith(`| ${m.displayName} `)],
+];
+for (const [doc, isEntry] of COVERAGE) {
+  if (!existsSync(doc)) continue;
+  const lines = readFileSync(doc, "utf8").split("\n");
+  const missing = MODELS.filter((m) => !lines.some((l) => isEntry(l, m))).map((m) => m.modelId);
+  if (missing.length > 0) {
+    errors.push(`${doc} is missing ${missing.join(", ")} (run npm run gen:docs)`);
+  }
+}
 
 // BUILD_LOG entries must use the exact heading and field format.
 if (existsSync("BUILD_LOG.md")) {
