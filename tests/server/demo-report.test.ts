@@ -39,3 +39,23 @@ describe("public report pages", () => {
     expect(piiKeys(toPublicReport(stored))).toEqual([]);
   });
 });
+
+describe("reports saved before the three answers existed", () => {
+  it("still open, with the answers recomputed from their lines", () => {
+    const stored = buildReport(HERO_WORKLOAD);
+    const { buckets: _b, ...oldTotals } = stored.result.totals;
+    const old = {
+      ...stored,
+      result: {
+        ...stored.result,
+        totals: oldTotals,
+        lines: stored.result.lines.map(({ buckets: _x, recommendation: _y, ...l }) => l),
+      },
+    } as unknown as typeof stored;
+    const pub = toPublicReport(old);
+    expect(pub.result.totals.buckets.safe.monthlyMicros).toBe(
+      stored.result.totals.buckets.safe.monthlyMicros,
+    );
+    expect(pub.result.lines[0].buckets.safe).toBeDefined();
+  });
+});

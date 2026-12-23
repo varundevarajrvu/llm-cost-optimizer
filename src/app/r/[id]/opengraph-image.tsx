@@ -27,7 +27,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
       ? {
           kicker: "This LLM bill could drop by",
           headline: `${formatUsd(totals.monthlySavingsMicros, { cents: false })}/mo`,
-          detail: `${lines} · ${formatUsd(totals.currentMicros, { cents: false })}/mo today`,
+          detail: `${lines} · ${formatUsd(totals.currentMicros, { cents: false })}/mo today · ${formatUsd(totals.buckets.safe.monthlyMicros, { cents: false })}/mo with no model change`,
         }
       : {
           kicker: "This LLM setup is",

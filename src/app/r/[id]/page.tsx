@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/r/[id]">): Promis
     totals.monthlySavingsMicros > 0
       ? `This LLM bill could drop by ${formatUsd(totals.monthlySavingsMicros, { cents: false })}/mo`
       : "An LLM bill that's already efficient";
-  const description = `${report.lines.map((l) => l.label).join(" + ")}: ${formatUsd(totals.currentMicros, { cents: false })}/mo today, ${formatUsd(totals.optimisedMicros, { cents: false })}/mo optimised. Run your own numbers on ${BRAND.name}.`;
+  const description = `${report.lines.map((l) => l.label).join(" + ")}: ${formatUsd(totals.currentMicros, { cents: false })}/mo today, ${formatUsd(totals.buckets.safe.monthlyMicros, { cents: false })}/mo with no model change, ${formatUsd(totals.optimisedMicros, { cents: false })}/mo optimised. Run your own numbers on ${BRAND.name}.`;
   return {
     title: `${title} · ${BRAND.name}`,
     description,

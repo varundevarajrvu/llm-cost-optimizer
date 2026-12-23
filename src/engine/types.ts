@@ -171,6 +171,25 @@ export interface ModelOption {
   preview: boolean;
 }
 
+export type BucketKey = "safe" | "lowRisk" | "needsTesting";
+
+/** One answer for a line: its strategy, cost, saving, and that saving split by lever. */
+export interface Bucket {
+  key: BucketKey;
+  strategy: Strategy;
+  monthlyMicros: number;
+  savingsMicros: number;
+  /** In lever order; adds up to savingsMicros exactly. */
+  byLever: { model: number; caching: number; batch: number };
+}
+
+/** Same model / same provider / anything goes. null = no option in that bucket beats the safer one. */
+export interface LineBuckets {
+  safe: Bucket;
+  lowRisk: Bucket | null;
+  needsTesting: Bucket | null;
+}
+
 export interface LineResult {
   lineId: string;
   label: string;
@@ -190,6 +209,9 @@ export interface LineResult {
   /** Meterline committed-capacity discount on the optimised spend. Reported separately. */
   committedSavingsMicros: number;
   options: ModelOption[];
+  buckets: LineBuckets;
+  /** Which bucket this line's recommendation is in. */
+  recommendation: BucketKey;
   reason: string;
   warnings: string[];
 }
@@ -206,6 +228,12 @@ export interface WorkloadResult {
     committedSavingsMicros: number;
     withMeterlineMicros: number;
     byLever: Record<LeverKey, number>;
+    /**
+     * Each bucket across the workload. A line without an option in a bucket counts at its next
+     * safer answer, so "low risk" never assumes a switch that wasn't offered. `lines` = how many
+     * lines have their own option in the bucket.
+     */
+    buckets: Record<BucketKey, { monthlyMicros: number; savingsMicros: number; lines: number }>;
   };
   /** Savings too small to be worth acting on: say so instead of inventing savings. */
   alreadyEfficient: boolean;

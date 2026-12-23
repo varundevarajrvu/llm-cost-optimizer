@@ -17,6 +17,7 @@ import {
 } from "./cost";
 import { usdToMicros } from "./money";
 import { chooseStrategy, MAX_TIER, rankOptions, type PricedStrategy } from "./recommend";
+import { lineBuckets, recommendationBucket } from "./buckets";
 import type {
   LeverKey,
   LeverOutcome,
@@ -87,6 +88,8 @@ export function analyzeLine(line: WorkloadLine, catalog: Catalog = DEFAULT_CATAL
     levers,
     committedSavingsMicros: Math.round(afterBatch * COMMITTED_DISCOUNT),
     options,
+    buckets: lineBuckets(catalog, line, chosen, current),
+    recommendation: recommendationBucket(catalog, line, chosen),
     reason: reasonFor(line, chosen, current, catalog),
     warnings: warningsFor(line, chosen, catalog),
   };
@@ -110,6 +113,23 @@ export function analyzeWorkload(
   }
 
   const monthlySavingsMicros = currentMicros - optimisedMicros;
+
+  // Bucket totals: each line counts at its own option, or at the next safer one if it has none.
+  const bucketTotal = (pick: (r: LineResult) => { monthlyMicros: number } | null) => {
+    let monthly = 0;
+    let lines = 0;
+    for (const r of results) {
+      const own = pick(r);
+      if (own) lines += 1;
+      monthly += (own ?? r.buckets.lowRisk ?? r.buckets.safe).monthlyMicros;
+    }
+    return { monthlyMicros: monthly, savingsMicros: currentMicros - monthly, lines };
+  };
+  const buckets = {
+    safe: bucketTotal((r) => r.buckets.safe),
+    lowRisk: bucketTotal((r) => r.buckets.lowRisk),
+    needsTesting: bucketTotal((r) => r.buckets.needsTesting),
+  };
   return {
     pricingVersion: catalog.pricingVersion,
     lines: results,
@@ -121,6 +141,7 @@ export function analyzeWorkload(
       committedSavingsMicros,
       withMeterlineMicros: optimisedMicros - committedSavingsMicros,
       byLever,
+      buckets,
     },
     alreadyEfficient: monthlySavingsMicros < usdToMicros(HONEST_THRESHOLD_USD),
     highSavings: monthlySavingsMicros > usdToMicros(HIGH_SAVINGS_USD),

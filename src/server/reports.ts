@@ -50,6 +50,25 @@ export function toPublicReport(report: StoredReport): PublicReport {
       batchPct: l.batchPct,
       easySharePct: l.easySharePct,
     })),
-    result: report.result,
+    result: withBuckets(report),
+  };
+}
+
+/**
+ * Reports saved before the safe / low-risk / needs-testing answers existed don't carry them.
+ * Recompute those from the stored lines so old links still open; everything else is as stored.
+ */
+function withBuckets(report: StoredReport): StoredReport["result"] {
+  const r = report.result;
+  if (r.totals.buckets && r.lines.every((l) => l.buckets)) return r;
+  const fresh = analyzeWorkload(report.lines);
+  return {
+    ...r,
+    totals: { ...r.totals, buckets: fresh.totals.buckets },
+    lines: r.lines.map((l, i) => ({
+      ...l,
+      buckets: fresh.lines[i].buckets,
+      recommendation: fresh.lines[i].recommendation,
+    })),
   };
 }

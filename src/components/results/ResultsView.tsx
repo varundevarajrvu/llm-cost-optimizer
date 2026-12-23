@@ -14,7 +14,7 @@ import {
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
 import { getTierPlacement } from "@/data/tiers";
 import { formatUsd } from "@/engine/money";
-import type { LeverOutcome, LineResult, WorkloadResult } from "@/engine/types";
+import type { BucketKey, LeverOutcome, LineResult, WorkloadResult } from "@/engine/types";
 import { formatDate } from "@/lib/format";
 import { TASK_LABEL } from "../calculator/labels";
 import { Card, cx } from "../ui";
@@ -23,6 +23,18 @@ import { MoneyNumber } from "./MoneyNumber";
 import { PriceAgeNote } from "./PriceAgeNote";
 
 const nameOf = (id: string) => MODELS.find((m) => m.modelId === id)?.displayName ?? id;
+
+/** The three answers, safest first. */
+const BUCKETS: { key: BucketKey; title: string; detail: string }[] = [
+  { key: "safe", title: "Safe", detail: "Same models, plus caching and batch" },
+  { key: "lowRisk", title: "Low risk", detail: "A cheaper model from the same provider" },
+  { key: "needsTesting", title: "Needs testing", detail: "Best overall: new provider or routing" },
+];
+const BUCKET_TAG: Record<BucketKey, string> = {
+  safe: "Safe: no model change",
+  lowRisk: "Low risk: same provider",
+  needsTesting: "Needs testing: new provider or routing",
+};
 
 interface ResultsViewProps {
   result: WorkloadResult;
@@ -44,34 +56,43 @@ export function ResultsView({
   return (
     <div className="flex flex-col gap-8" aria-live="polite">
       <PriceAgeNote pricingVersion={result.pricingVersion} />
-      {/* The payoff moment gets the dark band. Money on dark is lime. */}
-      <div className="on-dark grid gap-6 rounded-[10px] p-6 sm:grid-cols-3 sm:p-8">
-        <div>
-          <p className="text-sm text-on-dark-muted">Current monthly</p>
-          <MoneyNumber
-            micros={totals.currentMicros}
-            suffix="/mo"
-            className="mt-1 font-serif text-5xl text-[#f6f1e7]"
-          />
-        </div>
-        <div>
-          <p className="text-sm text-on-dark-muted">Optimised monthly</p>
-          <MoneyNumber
-            micros={totals.optimisedMicros}
-            suffix="/mo"
-            className="mt-1 font-serif text-5xl text-[#f6f1e7]"
-          />
-        </div>
-        <div className="sm:border-l sm:border-spruce-line sm:pl-6">
-          <p className="text-sm text-on-dark-muted">Annual savings</p>
-          <MoneyNumber
-            micros={totals.annualSavingsMicros}
-            suffix="/yr"
-            className="mt-1 font-serif text-5xl text-lime"
-          />
-          <p className="num mt-1 text-sm text-on-dark-muted">
-            {formatUsd(totals.monthlySavingsMicros, { cents: true })} a month × 12
-          </p>
+      {/* The payoff moment gets the dark band. Money on dark is lime. Three answers, safest
+          first: the saving that needs no model change is never hidden behind a switch. */}
+      <div className="on-dark rounded-[10px] p-6 sm:p-8">
+        <p className="text-sm text-on-dark-muted">
+          Today:{" "}
+          <span className="num font-semibold text-[#f6f1e7]">
+            {formatUsd(totals.currentMicros)}/mo
+          </span>
+        </p>
+        <div className="mt-5 grid gap-6 sm:grid-cols-3">
+          {BUCKETS.map((b, i) => {
+            const t = totals.buckets[b.key];
+            const none = t.lines === 0 || t.savingsMicros <= 0;
+            return (
+              <div key={b.key} className={cx(i > 0 && "sm:border-l sm:border-spruce-line sm:pl-6")}>
+                <p className="text-sm font-semibold text-[#f6f1e7]">{b.title}</p>
+                <p className="text-xs text-on-dark-muted">{b.detail}</p>
+                {none ? (
+                  <p className="mt-2 font-serif text-3xl text-on-dark-muted">No cheaper option</p>
+                ) : (
+                  <>
+                    <MoneyNumber
+                      micros={t.savingsMicros * 12}
+                      suffix="/yr"
+                      className={cx(
+                        "mt-2 font-serif",
+                        i === 0 ? "text-5xl text-lime" : "text-4xl text-[#f6f1e7]",
+                      )}
+                    />
+                    <p className="num mt-1 text-sm text-on-dark-muted">
+                      saved · {formatUsd(t.monthlyMicros, { cents: true })}/mo after
+                    </p>
+                  </>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -150,7 +171,10 @@ function NextSteps({
   const { totals } = result;
   const summary = [
     `LLM cost report (prices checked ${formatDate(result.pricingVersion)})`,
-    `Current: ${formatUsd(totals.currentMicros)}/mo · Optimised: ${formatUsd(totals.optimisedMicros)}/mo · Saves ${formatUsd(totals.annualSavingsMicros)}/yr`,
+    `Today: ${formatUsd(totals.currentMicros)}/mo`,
+    `Safe (same models, caching + batch): ${formatUsd(totals.buckets.safe.monthlyMicros)}/mo`,
+    `Low risk (same provider): ${formatUsd(totals.buckets.lowRisk.monthlyMicros)}/mo`,
+    `Needs testing (best overall): ${formatUsd(totals.buckets.needsTesting.monthlyMicros)}/mo · saves ${formatUsd(totals.annualSavingsMicros)}/yr`,
     ...result.lines.map(
       (l) =>
         `- ${l.label}: ${formatUsd(l.stages.current)}/mo → ${formatUsd(l.stages.afterBatch)}/mo (${l.reason})`,
@@ -211,6 +235,9 @@ function LineRow({ line }: { line: LineResult }) {
         <div>
           <p className="font-medium text-ink">{line.label}</p>
           <p className="text-xs text-muted">{nameOf(line.currentModelId)}</p>
+          <p className="mt-1 inline-block rounded-full border border-line px-2 text-xs text-ink">
+            {BUCKET_TAG[line.recommendation]}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span className="num text-muted">{formatUsd(line.stages.current)}/mo</span>
@@ -230,6 +257,12 @@ function LineRow({ line }: { line: LineResult }) {
         </div>
         <p className="text-sm text-muted sm:col-span-3">
           {line.reason}
+          {line.recommendation !== "safe" && line.buckets.safe.savingsMicros > 0 && (
+            <span className="num mt-1 block">
+              With no model change: {formatUsd(line.buckets.safe.monthlyMicros)}/mo (caching and
+              batch on {nameOf(line.currentModelId)}).
+            </span>
+          )}
           {line.stages.list > line.stages.current && (
             <span className="num mt-1 block text-xs">
               Today’s {formatUsd(line.stages.current)}/mo is list price{" "}
