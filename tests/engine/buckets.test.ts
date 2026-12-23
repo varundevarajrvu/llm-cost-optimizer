@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { HERO_WORKLOAD } from "@/content/examples";
 import { analyzeLine, analyzeWorkload } from "@/engine/analyze";
 import type { Bucket, WorkloadLine } from "@/engine/types";
-import { BIG, fixtureCatalog, line } from "../fixtures/catalog";
+import { makeCatalog } from "@/engine/catalog";
+import { BIG, fixtureCatalog, line, MID, SMALL } from "../fixtures/catalog";
 
 const FABLE_AGENT: WorkloadLine = {
   id: "f",
@@ -71,5 +72,25 @@ describe("three answers per line: safe, low risk, needs testing", () => {
     expect(totals.buckets.lowRisk.savingsMicros).toBeLessThanOrEqual(
       totals.buckets.needsTesting.savingsMicros,
     );
+  });
+});
+
+describe("a model with no benchmark score is never 'low risk'", () => {
+  it("puts a same-provider switch to an unscored model under 'needs testing'", () => {
+    // Fixture models share a provider. Score only the current model: the cheaper ones are unscored.
+    const base = fixtureCatalog([BIG, MID, SMALL]);
+    const cat = makeCatalog(base.models, base.tierOf, "test", (id) =>
+      id === "big" ? 60 : undefined,
+    );
+    const r = analyzeLine(line({ quality: "good_enough" }), cat);
+    expect(r.strategy.kind).not.toBe("keep");
+    expect(r.recommendation).toBe("needsTesting");
+    expect(r.buckets.lowRisk).toBeNull();
+  });
+
+  it("labels the Fable agent's unscored pick (GLM-5.3) as needs testing", () => {
+    const r = analyzeLine(FABLE_AGENT);
+    expect(r.strategy.slices[0].modelId).toBe("zai-org/GLM-5.3");
+    expect(r.recommendation).toBe("needsTesting");
   });
 });
