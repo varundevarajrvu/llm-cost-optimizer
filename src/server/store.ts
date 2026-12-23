@@ -27,6 +27,8 @@ export interface Store {
   /** Returns duplicate=true if this email already saved this report. */
   saveLead(lead: LeadRecord): Promise<{ duplicate: boolean }>;
   saveAlert(email: string, modelIds: string[]): Promise<{ duplicate: boolean }>;
+  /** One-click unsubscribe. Quietly does nothing if the address isn't signed up. */
+  deleteAlert(email: string): Promise<void>;
   /** Count this hit in a fixed window and return the count so far (including this one). */
   hit(key: string, windowSeconds: number): Promise<number>;
   getLlmSpend(day: string): Promise<number>;
@@ -68,6 +70,9 @@ export class MemoryStore implements Store {
     const duplicate = this.alerts.has(email);
     this.alerts.set(email, modelIds);
     return { duplicate };
+  }
+  async deleteAlert(email: string) {
+    this.alerts.delete(email);
   }
   async hit(key: string, windowSeconds: number) {
     const window = Math.floor(this.now() / 1000 / windowSeconds);
@@ -145,6 +150,11 @@ export class SupabaseStore implements Store {
     }
     if (error) throw new Error(`saveAlert: ${error.message}`);
     return { duplicate: false };
+  }
+
+  async deleteAlert(email: string) {
+    const { error } = await this.db.from("price_alert_signups").delete().eq("email", email);
+    if (error) throw new Error(`deleteAlert: ${error.message}`);
   }
 
   async hit(key: string, windowSeconds: number) {

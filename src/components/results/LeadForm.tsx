@@ -1,8 +1,9 @@
 "use client";
 
+import { Check, Link2 } from "lucide-react";
 import { useId, useState } from "react";
 import { api } from "@/lib/api-client";
-import { SPEND_BANDS } from "@/lib/leads";
+import { leadOutcome, SPEND_BANDS } from "@/lib/leads";
 import { Button, Field, Select, TextInput } from "../ui";
 
 interface LeadFormProps {
@@ -25,6 +26,8 @@ export function LeadForm({
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [outcome, setOutcome] = useState<{ link?: string; note?: string }>({});
+  const [copied, setCopied] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -45,29 +48,51 @@ export function LeadForm({
       website,
     });
     if (res.ok) {
+      const o = leadOutcome({ ...res, email: email.trim(), wantsCall });
       setState("done");
-      setMessage(
-        wantsCall
-          ? "Thanks. Someone from Meterline will email you to find a time."
-          : res.emailSent
-            ? "Sent. Check your inbox (and spam, just in case)."
-            : res.duplicate
-              ? "You’ve already saved this report with that email."
-              : res.emailRestricted
-                ? "Saved. This demo can’t email outside addresses yet, so copy your link above to keep the report."
-                : "Saved. We couldn’t send the email just now, but your link above works.",
-      );
+      setMessage(o.text);
+      setOutcome({ link: o.showLink ? res.reportUrl : undefined, note: o.note });
     } else {
       setState("error");
       setMessage(res.message);
     }
   }
 
+  async function copyLink() {
+    if (!outcome.link) return;
+    try {
+      await navigator.clipboard.writeText(outcome.link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Copy this link", outcome.link);
+    }
+  }
+
   if (state === "done") {
     return (
-      <p role="status" className="text-sm text-ink">
-        {message}
-      </p>
+      <div role="status" aria-live="polite" className="flex flex-col gap-3 text-[15px] text-ink">
+        <p>{message}</p>
+        {outcome.link && (
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={outcome.link} className="num break-all font-medium text-accent underline">
+              {outcome.link}
+            </a>
+            <Button type="button" variant="secondary" onClick={copyLink}>
+              {copied ? (
+                <>
+                  <Check size={16} aria-hidden /> Copied!
+                </>
+              ) : (
+                <>
+                  <Link2 size={16} aria-hidden /> Copy link
+                </>
+              )}
+            </Button>
+          </div>
+        )}
+        {outcome.note && <p>{outcome.note}</p>}
+      </div>
     );
   }
 

@@ -16,7 +16,8 @@
     "check-docs": "tsx scripts/check-docs.ts",
     "gen:tiers-doc": "tsx scripts/gen-tiers-doc.ts && prettier --write MODEL_TIERS.md",
     "gen:docs": "npm run gen:pricing-doc && npm run gen:tiers-doc",
-    "gen:tests-doc": "vitest run --reporter=json --outputFile=.vitest/report.json && tsx scripts/gen-tests-doc.ts && prettier --write TESTS.md"
+    "gen:tests-doc": "vitest run --reporter=json --outputFile=.vitest/report.json && tsx scripts/gen-tests-doc.ts && prettier --write TESTS.md",
+    "test:email": "tsx scripts/test-email.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

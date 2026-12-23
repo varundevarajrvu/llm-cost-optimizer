@@ -18,7 +18,13 @@ export function PriceAlertForm({ modelIds }: { modelIds: string[] }) {
     const res = await api.alert({ email: email.trim(), modelIds, website });
     if (res.ok) {
       setState("done");
-      setMessage("Done. We’ll email you when a price on your stack drops.");
+      setMessage(
+        res.duplicate
+          ? "You’re already signed up. We’ll email you when a price on your stack drops."
+          : res.emailed
+            ? "Done. We’ve sent a confirmation, and we’ll email you when a price on your stack drops."
+            : "Done. We’ll email you when a price on your stack drops.",
+      );
     } else {
       setState("error");
       setMessage(res.message);

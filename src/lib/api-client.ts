@@ -37,10 +37,13 @@ export const api = {
     wantsCall: boolean;
     website: string;
   }) =>
-    post<{ ok: true; emailSent: boolean; emailRestricted?: boolean; duplicate?: boolean }>(
-      "/api/lead",
-      body,
-    ),
+    post<{
+      ok: true;
+      emailed: boolean;
+      emailRestricted?: boolean;
+      duplicate?: boolean;
+      reportUrl: string;
+    }>("/api/lead", body),
   alert: (body: { email: string; modelIds: string[]; website: string }) =>
-    post<{ ok: true; duplicate?: boolean }>("/api/alerts", body),
+    post<{ ok: true; duplicate?: boolean; emailed?: boolean }>("/api/alerts", body),
 };

@@ -1,10 +1,9 @@
 import { z } from "zod";
-import { formatUsd } from "@/engine/money";
 import { siteUrl } from "@/lib/brand";
 import { SPEND_BANDS } from "@/lib/leads";
 import { sendReportEmail } from "@/server/email";
 import { clientIp, LIMITS, withinLimits } from "@/server/guards";
-import { REPORT_ID_PATTERN } from "@/server/reports";
+import { REPORT_ID_PATTERN, toPublicReport } from "@/server/reports";
 import { getRateLimitStore, getStore } from "@/server/store";
 
 const LeadSchema = z.object({
@@ -59,15 +58,12 @@ export async function POST(request: Request) {
     monthlySavingsMicros: report.result.totals.monthlySavingsMicros,
   });
 
+  const reportUrl = `${siteUrl()}/r/${report.id}`;
   const sent = duplicate
     ? { sent: false as const, reason: "duplicate" as const }
-    : await sendReportEmail({
-        to: email,
-        reportUrl: `${siteUrl()}/r/${report.id}`,
-        monthlySavings: formatUsd(report.result.totals.monthlySavingsMicros, { cents: false }),
-        annualSavings: formatUsd(report.result.totals.annualSavingsMicros, { cents: false }),
-      });
+    : await sendReportEmail({ to: email, reportUrl, report: toPublicReport(report) });
 
+  // The lead is saved either way; `emailed` only says whether the report email went out.
   const emailRestricted = !sent.sent && sent.reason === "restricted";
-  return Response.json({ ok: true, emailSent: sent.sent, emailRestricted, duplicate });
+  return Response.json({ ok: true, emailed: sent.sent, emailRestricted, duplicate, reportUrl });
 }
