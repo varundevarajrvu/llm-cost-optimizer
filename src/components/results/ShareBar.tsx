@@ -60,7 +60,7 @@ export function ShareBar({
               transition={{ duration: 0.15 }}
               className="inline-flex items-center gap-2 text-accent"
             >
-              <Check size={16} aria-hidden /> Copied
+              <Check size={16} aria-hidden /> Copied!
             </motion.span>
           ) : (
             <motion.span

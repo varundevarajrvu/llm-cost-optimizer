@@ -170,7 +170,7 @@ function NextSteps({
   return (
     <div className="no-print flex flex-wrap gap-2">
       <button type="button" onClick={copy} className={btn} aria-live="polite">
-        {copied ? "Copied" : "Copy summary"}
+        {copied ? "Copied!" : "Copy summary"}
       </button>
       <button type="button" onClick={() => window.print()} className={btn}>
         Print or save as PDF
@@ -399,7 +399,7 @@ function OptionsTable({ line }: { line: LineResult }) {
 function HowWeCalculated({ result }: { result: WorkloadResult }) {
   return (
     <details className="group rounded-[10px] border border-line bg-surface p-5">
-      <summary className="cursor-pointer list-none text-sm font-semibold text-ink">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold text-ink [&>span]:w-full">
         <span className="flex items-center justify-between">
           How we calculated this
           <ChevronDown

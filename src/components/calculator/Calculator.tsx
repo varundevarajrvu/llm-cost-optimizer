@@ -66,6 +66,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   const [lines, setLines] = useState<DraftLine[]>(() => PRESETS[0].lines.map((l) => ({ ...l })));
   const [errors, setErrors] = useState<Record<string, FieldErrors>>({});
   const [notice, setNotice] = useState<Notice>(null);
+  const [plainSeed, setPlainSeed] = useState({ key: 0, text: "" });
   const [result, setResult] = useState<WorkloadResult | null>(null);
   const [calculatedLines, setCalculatedLines] = useState<WorkloadLine[] | null>(null);
   const [report, setReport] = useState<{ id: string; url: string } | null>(null);
@@ -96,9 +97,11 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     }
     loaded.current = true;
     if (!saved) return;
-    // Saved lines are the user's own work: never clear them on a failed parse.
+    // Saved lines are the user's own work: never clear them on a failed parse, and show them
+    // rather than an empty plain-English box.
     edited.current = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from storage
+    setMode("manual");
     setLines(saved);
     if (!last) return;
     const valid = saved.map((l) => validateDraft(l));
@@ -261,6 +264,11 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   function loadPreset(id: string) {
     const preset = PRESETS.find((p) => p.id === id);
     if (!preset) return;
+    // On the plain-English tab a preset fills the description; on the form it fills the lines.
+    if (mode === "plain") {
+      setPlainSeed((s) => ({ key: s.key + 1, text: preset.description }));
+      return;
+    }
     setLines(preset.lines.map((l) => ({ ...l, id: newLineId() })));
     edited.current = false;
     setErrors({});
@@ -293,11 +301,28 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     focusNotice.current = true;
   }
 
+  // The same one-click starting points on both tabs.
+  const presetRow = (
+    <div className="flex flex-wrap items-center gap-2 text-[15px]">
+      <span className="text-muted">Start from:</span>
+      {PRESETS.map((p) => (
+        <button
+          key={p.id}
+          type="button"
+          onClick={() => loadPreset(p.id)}
+          className="min-h-11 rounded-full border border-line bg-surface px-4 text-[15px] text-ink hover:border-accent"
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+  );
+
   const modelIds = [...new Set(lines.map((l) => l.modelId).filter(Boolean))];
 
   return (
     <div className="flex flex-col gap-10">
-      <Card ref={formRef} className="p-5 sm:p-8">
+      <Card ref={formRef} className="scroll-mt-24 p-5 sm:p-8">
         {aiEnabled && <ModeTabs mode={mode} onChange={setMode} />}
 
         <div className={aiEnabled ? "mt-6" : undefined}>
@@ -313,26 +338,19 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
               aria-labelledby={aiEnabled ? `tab-${mode}` : undefined}
             >
               {mode === "plain" ? (
-                <IntakePanel
-                  enabled={aiEnabled}
-                  onExtracted={handleExtracted}
-                  onFailed={handleFailed}
-                />
+                <div className="flex flex-col gap-6">
+                  {aiEnabled && presetRow}
+                  <IntakePanel
+                    key={plainSeed.key}
+                    defaultText={plainSeed.text}
+                    enabled={aiEnabled}
+                    onExtracted={handleExtracted}
+                    onFailed={handleFailed}
+                  />
+                </div>
               ) : (
                 <div className="flex flex-col gap-8">
-                  <div className="flex flex-wrap items-center gap-2 text-[15px]">
-                    <span className="text-muted">Start from:</span>
-                    {PRESETS.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => loadPreset(p.id)}
-                        className="min-h-11 rounded-full border border-line bg-surface px-4 text-[15px] text-ink hover:border-accent"
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
+                  {presetRow}
                   {notice && (
                     <p
                       role="status"
@@ -570,7 +588,7 @@ function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void 
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(t.id)}
             className={cx(
-              "relative -mb-px pb-3 text-sm font-medium transition-colors",
+              "relative -mb-px flex min-h-11 items-end pb-3 text-sm font-medium transition-colors",
               active ? "text-ink" : "text-muted hover:text-ink",
             )}
           >

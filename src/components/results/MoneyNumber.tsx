@@ -13,8 +13,10 @@ interface MoneyNumberProps {
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Counts up once when first seen, and from the old to the new value when inputs change.
- * The server HTML and screen readers always get the final value.
+ * Counts up once when first seen (600ms at most, so a screenshot rarely catches it mid-way), and
+ * from the old to the new value when inputs change. Skipped under reduced motion. Screen readers
+ * get the final value from a hidden copy; that copy can't be selected, so pasting the number
+ * doesn't paste it twice.
  */
 export function MoneyNumber({ micros, suffix, className }: MoneyNumberProps) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -27,7 +29,7 @@ export function MoneyNumber({ micros, suffix, className }: MoneyNumberProps) {
     if (!inView || reduced) return;
     const first = last.current === null;
     const controls = animate(last.current ?? 0, micros, {
-      duration: first ? 0.9 : 0.4,
+      duration: first ? 0.6 : 0.35,
       ease: EASE,
       onUpdate: setShown,
     });
@@ -37,10 +39,17 @@ export function MoneyNumber({ micros, suffix, className }: MoneyNumberProps) {
 
   // Before it's seen (and with reduced motion) show the real number, never a placeholder.
   const display = !inView || reduced ? micros : shown;
+  const cents = Math.abs(micros) < 100_000_000;
   return (
     <span ref={ref} className={`num inline-block ${className ?? ""}`}>
-      {formatUsd(display, { cents: Math.abs(micros) < 100_000_000 })}
-      {suffix && <span className="ml-0.5 text-[0.45em] font-normal text-muted">{suffix}</span>}
+      <span className="sr-only select-none">
+        {formatUsd(micros, { cents })}
+        {suffix}
+      </span>
+      <span aria-hidden>
+        {formatUsd(display, { cents })}
+        {suffix && <span className="ml-0.5 text-[0.45em] font-normal text-muted">{suffix}</span>}
+      </span>
     </span>
   );
 }

@@ -70,14 +70,14 @@ export default function Home() {
                   </a>
                   <Link
                     href="/r/demo"
-                    className="text-base font-medium text-[#f6f1e7] underline underline-offset-4"
+                    className="inline-flex min-h-11 items-center text-base font-medium text-[#f6f1e7] underline underline-offset-4"
                   >
                     See an example report
                   </Link>
                   {aiEnabled && (
                     <a
                       href="#calculate"
-                      className="text-base font-medium text-[#f6f1e7] underline underline-offset-4"
+                      className="inline-flex min-h-11 items-center text-base font-medium text-[#f6f1e7] underline underline-offset-4"
                     >
                       {COPY.hero.secondaryCta}
                     </a>

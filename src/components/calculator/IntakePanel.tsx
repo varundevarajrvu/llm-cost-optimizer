@@ -12,13 +12,20 @@ const EXAMPLE =
 
 interface IntakePanelProps {
   enabled: boolean;
+  /** Prefilled description (from a preset). The parent remounts the panel to apply a new one. */
+  defaultText?: string;
   onExtracted: (lines: DraftLine[], repairedFields: number) => void;
   onFailed: (message: string) => void;
 }
 
-export function IntakePanel({ enabled, onExtracted, onFailed }: IntakePanelProps) {
+export function IntakePanel({
+  enabled,
+  defaultText = "",
+  onExtracted,
+  onFailed,
+}: IntakePanelProps) {
   const id = useId();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(defaultText);
   const [website, setWebsite] = useState("");
   const [loading, setLoading] = useState(false);
 

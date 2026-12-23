@@ -246,7 +246,7 @@ export function PercentInput({
               const digits = e.target.value.replace(/[^\d]/g, "");
               set(digits === "" ? 0 : Number(digits));
             }}
-            className="num w-full min-w-0 bg-transparent text-right text-base text-ink outline-none"
+            className="num h-full w-full min-w-0 bg-transparent text-right text-base text-ink outline-none"
           />
           <span aria-hidden className="text-base text-ink">
             %

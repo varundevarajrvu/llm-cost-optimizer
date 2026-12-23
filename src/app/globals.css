@@ -154,6 +154,9 @@ dd {
 }
 
 @media print {
+  .waterfall rect {
+    transform: none !important;
+  }
   header,
   footer,
   .no-print {

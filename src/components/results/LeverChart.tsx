@@ -109,7 +109,7 @@ export function LeverChart({ result }: { result: WorkloadResult }) {
         <button
           type="button"
           onClick={() => setAsTable((v) => !v)}
-          className="text-xs font-medium text-accent underline-offset-2 hover:underline"
+          className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-accent underline-offset-2 hover:underline"
           aria-pressed={asTable}
         >
           {asTable ? "View as chart" : "View as table"}
@@ -153,82 +153,87 @@ export function LeverChart({ result }: { result: WorkloadResult }) {
           </tbody>
         </table>
       ) : (
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          role="img"
-          aria-label={`Waterfall chart of monthly LLM cost: ${summary}.`}
-          className="h-auto w-full"
-        >
-          <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="var(--border)" />
-          {steps.map((s, i) => {
-            const x = slot * i + (slot - barW) / 2;
-            const top = y(Math.max(s.start, s.end));
-            // Small drops still get a visible 8px bar; the label carries the exact value.
-            const height = Math.max(
-              s.kind === "drop" && s.start !== s.end ? 8 : 2,
-              Math.abs(y(s.end) - y(s.start)),
-            );
-            const value =
-              s.kind === "drop"
-                ? s.start === s.end
-                  ? "not used"
-                  : `−${formatUsd(s.start - s.end)}`
-                : formatUsd(s.start);
-            const next = steps[i + 1];
-            // Dashed connector from where this step ends to where the next one starts.
-            const level = s.kind === "drop" ? s.end : s.start;
-            const connector =
-              next && s.kind !== "meterline" && next.kind !== "meterline" ? (
-                <line
-                  x1={x + barW}
-                  x2={slot * (i + 1) + (slot - barW) / 2}
-                  y1={y(level)}
-                  y2={y(level)}
-                  stroke="var(--muted)"
-                  strokeDasharray="3 3"
-                  strokeWidth={1}
-                  opacity={0.6}
-                />
-              ) : null;
-            return (
-              <g key={s.key}>
-                {connector}
-                <motion.rect
-                  x={x}
-                  y={top}
-                  width={barW}
-                  height={height}
-                  rx={3}
-                  fill={s.kind === "meterline" || s.start === s.end ? "transparent" : s.color}
-                  stroke={s.kind === "meterline" || s.start === s.end ? s.color : "none"}
-                  strokeDasharray={s.kind === "meterline" ? "4 3" : undefined}
-                  strokeWidth={s.kind === "meterline" || s.start === s.end ? 1.5 : 0}
-                  style={{ originY: 1, transformBox: "fill-box" }}
-                  initial={{ scaleY: 0 }}
-                  whileInView={{ scaleY: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                />
-                <text
-                  x={x + barW / 2}
-                  y={top - 8}
-                  textAnchor="middle"
-                  className="num fill-[var(--text)] text-[13px] font-medium"
-                >
-                  {value}
-                </text>
-                <text
-                  x={x + barW / 2}
-                  y={H - 14}
-                  textAnchor="middle"
-                  className="fill-[var(--muted)] text-[12px]"
-                >
-                  {s.label}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+        // On a phone the chart keeps a readable width and scrolls inside its card.
+        <div className="-mx-1 overflow-x-auto px-1">
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            role="img"
+            aria-label={`Waterfall chart of monthly LLM cost: ${summary}.`}
+            className="waterfall h-auto w-full min-w-[520px]"
+          >
+            <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="var(--border)" />
+            {steps.map((s, i) => {
+              const x = slot * i + (slot - barW) / 2;
+              const top = y(Math.max(s.start, s.end));
+              // Small drops still get a visible 8px bar; the label carries the exact value.
+              const height = Math.max(
+                s.kind === "drop" && s.start !== s.end ? 8 : 2,
+                Math.abs(y(s.end) - y(s.start)),
+              );
+              const value =
+                s.kind === "drop"
+                  ? s.start === s.end
+                    ? "not used"
+                    : `−${formatUsd(s.start - s.end)}`
+                  : formatUsd(s.start);
+              const next = steps[i + 1];
+              // Dashed connector from where this step ends to where the next one starts.
+              const level = s.kind === "drop" ? s.end : s.start;
+              const connector =
+                next && s.kind !== "meterline" && next.kind !== "meterline" ? (
+                  <line
+                    x1={x + barW}
+                    x2={slot * (i + 1) + (slot - barW) / 2}
+                    y1={y(level)}
+                    y2={y(level)}
+                    stroke="var(--muted)"
+                    strokeDasharray="3 3"
+                    strokeWidth={1}
+                    opacity={0.6}
+                  />
+                ) : null;
+              return (
+                <g key={s.key}>
+                  {connector}
+                  <motion.rect
+                    x={x}
+                    y={top}
+                    width={barW}
+                    height={height}
+                    rx={3}
+                    fill={s.kind === "meterline" || s.start === s.end ? "transparent" : s.color}
+                    stroke={s.kind === "meterline" || s.start === s.end ? s.color : "none"}
+                    strokeDasharray={s.kind === "meterline" ? "4 3" : undefined}
+                    strokeWidth={s.kind === "meterline" || s.start === s.end ? 1.5 : 0}
+                    style={{ originY: 1, transformBox: "fill-box" }}
+                    // Bars grow in when seen (instantly under reduced motion, via MotionConfig).
+                    // Print forces them to full height: bars below the fold may never be "seen".
+                    initial={{ scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                  <text
+                    x={x + barW / 2}
+                    y={top - 8}
+                    textAnchor="middle"
+                    className="num fill-[var(--text)] text-[13px] font-medium"
+                  >
+                    {value}
+                  </text>
+                  <text
+                    x={x + barW / 2}
+                    y={H - 14}
+                    textAnchor="middle"
+                    className="fill-[var(--muted)] text-[12px]"
+                  >
+                    {s.label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
       )}
       <p className="mt-2 text-xs text-muted">
         Levers are applied in this order and each bar is the extra saving on top of the previous

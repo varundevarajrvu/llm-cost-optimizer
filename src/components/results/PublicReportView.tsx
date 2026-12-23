@@ -65,8 +65,29 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
         </p>
       </div>
 
-      <Card className="overflow-x-auto p-5 sm:p-6">
-        <table className="num w-full min-w-[560px] text-sm">
+      <Card className="p-5 sm:p-6">
+        {/* Phones: one card per line. Wider screens: the table. */}
+        <h2 className="mb-3 text-sm font-semibold text-ink sm:hidden">The workload</h2>
+        <ul className="flex flex-col divide-y divide-line sm:hidden">
+          {report.lines.map((l) => (
+            <li key={l.id} className="py-3 first:pt-0 last:pb-0">
+              <p className="font-medium text-ink">{l.label}</p>
+              <dl className="num mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-sm">
+                <dt className="text-muted">Model today</dt>
+                <dd className="font-sans">{nameOf(l.modelId)}</dd>
+                <dt className="text-muted">Task</dt>
+                <dd className="font-sans">{TASK_LABEL[l.taskType]}</dd>
+                <dt className="text-muted">Requests / mo</dt>
+                <dd>{int(l.requestsPerMonth)}</dd>
+                <dt className="text-muted">Tokens in / out</dt>
+                <dd>
+                  {int(l.avgInputTokens)} / {int(l.avgOutputTokens)}
+                </dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <table className="num hidden w-full text-sm sm:table">
           <caption className="mb-3 text-left text-sm font-semibold text-ink">The workload</caption>
           <thead>
             <tr className="border-b border-line text-left text-xs text-muted">
