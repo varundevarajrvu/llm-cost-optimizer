@@ -6,10 +6,12 @@ import { type NextRequest, NextResponse } from "next/server";
  * Kept to a format check: Proxy should stay fast and never fetch content.
  */
 const REPORT_ID = /^[23456789abcdefghjkmnpqrstuvwxyz]{12}$/;
+/** The one id that isn't 12 characters: the computed example report (src/server/demo-report.ts). */
+const DEMO_ID = "demo";
 
 export function proxy(request: NextRequest) {
   const id = request.nextUrl.pathname.split("/")[2] ?? "";
-  if (!REPORT_ID.test(id)) {
+  if (id !== DEMO_ID && !REPORT_ID.test(id)) {
     // Rewriting to a path with no route renders the not-found page with a 404 status.
     return NextResponse.rewrite(new URL("/report-not-found", request.url));
   }

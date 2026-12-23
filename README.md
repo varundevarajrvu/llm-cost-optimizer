@@ -2,7 +2,7 @@
 
 Tokenfloor tells an engineer or founder exactly how much their LLM API bill could drop. Describe your workload (in plain English or line by line) and get your current spend, the cheapest models that still meet your quality bar for each task, and the prompt-caching, batch and routing savings you're missing, all from published prices with the maths shown. Built for founding engineers and CTOs at seed to Series A startups whose LLM bill has started to matter, and as a lead-generation tool for "Meterline" (Credex Round 1).
 
-**Live:** https://llm-cost-optimizer-tau.vercel.app
+**Live:** https://llm-cost-optimizer-tau.vercel.app · **[See an example report](https://llm-cost-optimizer-tau.vercel.app/r/demo)**
 
 **Demo video:** _to be added (2–3 minutes)._
 

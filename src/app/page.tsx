@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Calculator } from "@/components/calculator/Calculator";
 import { HashScroll } from "@/components/HashScroll";
 import { Header } from "@/components/landing/Header";
@@ -67,6 +68,12 @@ export default function Home() {
                   >
                     {COPY.hero.primaryCta}
                   </a>
+                  <Link
+                    href="/r/demo"
+                    className="text-base font-medium text-[#f6f1e7] underline underline-offset-4"
+                  >
+                    See an example report
+                  </Link>
                   {aiEnabled && (
                     <a
                       href="#calculate"

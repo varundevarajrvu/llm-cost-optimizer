@@ -17,6 +17,7 @@ const int = (n: number) => n.toLocaleString("en-US");
 /** The public, shareable report: no email or company, plus the "run your own" growth loop. */
 export function PublicReportView({ report, url }: { report: PublicReport; url: string }) {
   const { totals } = report.result;
+  const isExample = report.id === "demo";
   const created = new Date(report.createdAt).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
@@ -30,7 +31,9 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
         <p className="text-lg">
           {totals.monthlySavingsMicros > 0 ? (
             <>
-              Someone’s LLM bill could drop by{" "}
+              {isExample
+                ? "This example LLM bill could drop by"
+                : "Someone’s LLM bill could drop by"}{" "}
               <span className="num font-semibold">
                 {formatUsd(totals.monthlySavingsMicros, { cents: false })}/mo
               </span>
@@ -49,10 +52,16 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
       </div>
 
       <div>
+        {isExample && (
+          <p className="mb-3 inline-flex rounded-full border border-accent/40 bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-accent">
+            Example report
+          </p>
+        )}
         <h1 className="font-serif text-[64px] leading-none text-ink">LLM cost report</h1>
         <p className="mt-1 text-sm text-muted">
-          Created {created} · prices checked {formatDate(report.pricingVersion)} (this report keeps
-          them even if prices change)
+          {isExample
+            ? `A sample workload (a support bot and nightly ticket tagging), calculated live with prices checked ${formatDate(report.pricingVersion)}.`
+            : `Created ${created} · prices checked ${formatDate(report.pricingVersion)} (this report keeps them even if prices change)`}
         </p>
       </div>
 
