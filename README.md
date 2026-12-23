@@ -67,4 +67,4 @@ Push to `main`: Vercel builds and deploys automatically (the GitHub repo is conn
 
 ## Accessibility
 
-Labels on every input, keyboard-navigable line editor and tabs (arrow keys), visible focus rings, `aria-live` results, a table alternative for the chart, semantic headings, and `prefers-reduced-motion` respected everywhere. Lighthouse (live site, mobile, 2026-12-21, after the redesign): **Accessibility 100**, SEO 100, Best Practices 96 (a CSP warning from Zod, fixed the same day), Performance 72. Performance is held back by Total Blocking Time from hydrating the calculator; see DEVLOG.
+Labels on every input, keyboard-navigable line editor and tabs (arrow keys), visible focus rings, `aria-live` results, a table alternative for the chart, semantic headings, and `prefers-reduced-motion` respected everywhere. Lighthouse mobile: **Accessibility 100**, SEO 100 (live site, 21 Dec). Performance **85** (local production build, median of 3, 23 Dec), up from 68 after the calculator stopped hydrating at page load: Total Blocking Time 814 → 248 ms. Details in DEVLOG.
