@@ -10,11 +10,13 @@ import { formatUsd } from "@/engine/money";
 import type { WorkloadLine, WorkloadResult } from "@/engine/types";
 import { api } from "@/lib/api-client";
 import {
+  afterFailedIntake,
   blockingSummary,
   defaultLine,
   deserializeDrafts,
   type DraftLine,
   type FieldErrors,
+  KEPT_PREVIOUS_NOTE,
   newLineId,
   serializeDrafts,
   STORAGE_KEY,
@@ -70,6 +72,10 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   const [shareStatus, setShareStatus] = useState<string>();
   const [undo, setUndo] = useState<{ line: DraftLine; index: number } | null>(null);
   const loaded = useRef(false);
+  // Whether the user has changed the lines since they last came from a preset or the AI.
+  const edited = useRef(false);
+  // Set when a failed parse should move focus to its message once it renders.
+  const focusNotice = useRef(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const focusLineId = useRef<string | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -90,6 +96,8 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     }
     loaded.current = true;
     if (!saved) return;
+    // Saved lines are the user's own work: never clear them on a failed parse.
+    edited.current = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from storage
     setLines(saved);
     if (!last) return;
@@ -166,6 +174,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   );
 
   const updateLine = useCallback((id: string, patch: Partial<DraftLine>) => {
+    edited.current = true;
     setLines((prev) =>
       prev.map((l) => {
         if (l.id !== id) return l;
@@ -191,6 +200,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
       prefixPct: 30,
     });
     focusLineId.current = line.id;
+    edited.current = true;
     setLines((prev) => [...prev, line]);
   }
 
@@ -198,10 +208,12 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     const src = lines[index];
     const copy = { ...src, id: newLineId(), label: `${src.label} (copy)`.slice(0, 60) };
     focusLineId.current = copy.id;
+    edited.current = true;
     setLines((prev) => [...prev.slice(0, index + 1), copy, ...prev.slice(index + 1)]);
   }
 
   function removeLine(index: number) {
+    edited.current = true;
     setUndo({ line: lines[index], index });
     setLines((prev) => prev.filter((_, i) => i !== index));
   }
@@ -250,12 +262,14 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
     const preset = PRESETS.find((p) => p.id === id);
     if (!preset) return;
     setLines(preset.lines.map((l) => ({ ...l, id: newLineId() })));
+    edited.current = false;
     setErrors({});
     setNotice(null);
   }
 
   function handleExtracted(extracted: DraftLine[], repaired: number) {
     setLines(extracted);
+    edited.current = false;
     setErrors({});
     setMode("manual");
     setNotice({
@@ -268,8 +282,15 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
   }
 
   function handleFailed(message: string) {
+    const next = afterFailedIntake(lines, edited.current);
+    setLines(next.lines);
+    setErrors({});
     setMode("manual");
-    setNotice({ tone: "warn", text: message });
+    setNotice({
+      tone: "warn",
+      text: next.keptPrevious ? `${message} ${KEPT_PREVIOUS_NOTE}` : message,
+    });
+    focusNotice.current = true;
   }
 
   const modelIds = [...new Set(lines.map((l) => l.modelId).filter(Boolean))];
@@ -315,6 +336,15 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
                   {notice && (
                     <p
                       role="status"
+                      aria-live="polite"
+                      tabIndex={-1}
+                      ref={(el) => {
+                        // A failed parse lands here: move focus to the explanation once shown.
+                        if (el && focusNotice.current) {
+                          focusNotice.current = false;
+                          el.focus();
+                        }
+                      }}
                       className={cx(
                         "rounded-[10px] border p-3 text-sm",
                         notice.tone === "warn"

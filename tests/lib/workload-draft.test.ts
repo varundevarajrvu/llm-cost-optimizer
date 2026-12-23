@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  afterFailedIntake,
   blockingSummary,
   defaultLine,
   deserializeDrafts,
@@ -47,5 +48,23 @@ describe("calculate is blocked until every line is complete", () => {
       "1 line needs fixing before we can calculate.",
     );
     expect(blockingSummary([{}, {}])).toBeNull();
+  });
+});
+
+describe("a failed plain-English parse never leaves lines that look like they came from it", () => {
+  const parsed = [defaultLine({ id: "a", label: "Support bot" }), defaultLine({ id: "b" })];
+
+  it("clears untouched lines to one blank line", () => {
+    const next = afterFailedIntake(parsed, false);
+    expect(next.keptPrevious).toBe(false);
+    expect(next.lines).toHaveLength(1);
+    expect(next.lines[0]).toMatchObject({ label: "", modelId: "" });
+    expect(Number.isNaN(next.lines[0].requestsPerMonth)).toBe(true);
+  });
+
+  it("keeps lines the user edited, and flags them so the notice can say so", () => {
+    const next = afterFailedIntake(parsed, true);
+    expect(next.keptPrevious).toBe(true);
+    expect(next.lines).toBe(parsed);
   });
 });

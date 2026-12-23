@@ -40,6 +40,36 @@ export function defaultLine(overrides: Partial<DraftLine> = {}): DraftLine {
   };
 }
 
+/** A blank line for the user to fill in: no model, no numbers. */
+export function emptyLine(): DraftLine {
+  return defaultLine({
+    id: newLineId(),
+    label: "",
+    modelId: "",
+    requestsPerMonth: NaN,
+    avgInputTokens: NaN,
+    avgOutputTokens: NaN,
+    prefixPct: 0,
+    batchPct: 0,
+  });
+}
+
+/**
+ * After a plain-English description fails (no workload, bad output, timeout), the lines on
+ * screen must not look like they came from it. Lines the user never touched are cleared to one
+ * blank line; lines they edited are kept, and the caller says so in the notice.
+ */
+export function afterFailedIntake(
+  lines: DraftLine[],
+  edited: boolean,
+): { lines: DraftLine[]; keptPrevious: boolean } {
+  if (edited) return { lines, keptPrevious: true };
+  return { lines: [emptyLine()], keptPrevious: false };
+}
+
+export const KEPT_PREVIOUS_NOTE =
+  "Showing your previous lines. Your new description didn’t contain a workload, so nothing below came from it.";
+
 export type FieldErrors = Partial<Record<keyof WorkloadLine, string>>;
 
 const MESSAGES: Partial<Record<keyof WorkloadLine, string>> = {
