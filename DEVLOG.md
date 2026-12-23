@@ -138,6 +138,20 @@ Supabase, the Groq key and Resend (test sender) are now configured in Vercel pro
 - **Meterline offer moved up and made prominent** for results saving $1,000+/mo: an emerald card right under the summary, instead of a quiet one after the breakdown. Writing it exposed a real problem: once the free changes cut the hero example to $29/mo, Meterline's 20% is only $5.84/mo, and a big "$5.84" headline undersold it. The card now leads with what the routing gateway saves (doing the model changes for you) and keeps the discount as a supporting line, still outside the free savings. The FAQ's "Who is Meterline" answer mentions the gateway too.
 - Share buttons now share one size.
 
+## 2026-12-23
+
+### QA pass 3 (outside review)
+
+- **Volumes moved out of the prompt (intake v2).** v1 asked the model to multiply "per night" counts and it didn't do it consistently: on 22 Dec "200k tickets every night" came back as 200,000/month, not flagged as inferred, while a reviewer's run of the same kind of sentence got 6,000,000. The model now reports the count and its period; `src/intake/volume.ts` converts, and the form says how it read the number with a one-click correction. Checked against the live model: per day, per night, per week, per month and "no period" all came back right. Groq's free tier allows only a few intake calls a minute (each is ~3,000 tokens, mostly the model catalog), so bursts get "rate limited" from Groq itself.
+- **Calculate explains what blocks it** in a live region, focuses the field without the sticky header covering it, and `aria-describedby` now only points at text that's on the page.
+- **A failed parse no longer leaves old lines that look like they came from it**: untouched lines reset to one blank line; edited lines stay, with a note.
+- **`/r/demo`** is computed from the example preset on each request (no database row), with its own OG image and an "Example report" badge; linked from the hero and README.
+- **Shared report pages** drop the self-link and the "Edit inputs" button (it pointed at `#calculate`, which doesn't exist there) and lead with "Check your own LLM bill".
+- **Email:** the report email now carries the headline numbers and each line's recommendation; the UI shows the link with a copy button whenever the email doesn't go out; price-drop signups get a confirmation with an HMAC-signed one-click unsubscribe (`/api/unsubscribe`, also as `List-Unsubscribe`); `npm run test:email -- you@x.com` sends one real email for a manual check.
+- **Mobile, measured with headless Edge at 360/375/414px:** no horizontal scroll on /, /r/demo or /sources; the workload table becomes stacked cards; the waterfall keeps a readable width and scrolls inside its card; every control is at least 44px tall (the % fields' 42px input sits in a 44px box). Printing forces chart bars to full height, because bars below the fold may never have been "seen".
+- **Found and reverted:** skipping the bar animation by checking reduced motion in render caused a hydration mismatch (the server can't know the preference). MotionConfig already makes those animations instant for reduced-motion users.
+- TESTS.md's per-test table is now generated from Vitest's own report (`npm run gen:tests-doc`).
+
 ### Open items
 
 - Minimum cacheable length is unpublished for Mistral, DeepSeek, Groq, Together and Gemini Flash-Lite (TODO_VERIFY).
