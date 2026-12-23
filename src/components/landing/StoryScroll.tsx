@@ -1,5 +1,7 @@
 "use client";
 
+import { heroExample } from "@/content/examples";
+import { formatUsd } from "@/engine/money";
 import {
   AnimatePresence,
   motion,
@@ -26,6 +28,18 @@ interface Chapter {
 }
 
 /** Start times (seconds) measured from the 16:9 video's own captions. */
+// Today's numbers for the example workload, from the engine (the same as the hero card).
+// The films were rendered with 21 Dec prices, so their on-screen figures are older; the caption
+// under the film says so.
+const HERO_TOTALS = heroExample().totals;
+const HERO = {
+  current: formatUsd(HERO_TOTALS.currentMicros),
+  optimised: formatUsd(HERO_TOTALS.optimisedMicros),
+  annual: formatUsd(HERO_TOTALS.annualSavingsMicros),
+};
+const RESULT_TITLE = `${HERO.current} → ${HERO.optimised} a month.`;
+const SAVED_TITLE = `${HERO.annual}.`;
+
 const CHAPTERS: Chapter[] = [
   {
     start: 0,
@@ -66,13 +80,13 @@ const CHAPTERS: Chapter[] = [
   {
     start: 26,
     eyebrow: "The result",
-    title: "$1,058 → $29 a month.",
+    title: RESULT_TITLE,
     body: "Each lever counts only the extra saving it adds, in this order, so nothing is counted twice.",
   },
   {
     start: 31,
     eyebrow: "Saved per year",
-    title: "$12,342.",
+    title: SAVED_TITLE,
     body: "Now run your own numbers.",
   },
 ];
@@ -283,8 +297,9 @@ function StoryFilm() {
           </div>
         </div>
         <p className="absolute inset-x-0 bottom-4 text-center text-xs text-muted">
-          Example workload. Lever sizes in the film are illustrative; the calculator shows your real
-          split.
+          Example workload. The film was made with 21 Dec prices ($1,058 → $29 a month); with
+          today’s prices it comes to {HERO.current} → {HERO.optimised}. Lever sizes in the film are
+          illustrative; the calculator shows your real split.
         </p>
       </div>
     </section>
@@ -297,7 +312,7 @@ function StoryStills() {
     <section aria-labelledby="story-heading" className="page section">
       <Eyebrow>How the savings add up</Eyebrow>
       <h2 id="story-heading" className="mb-8 mt-2 font-serif text-4xl text-ink">
-        From $1,058 to $29 a month.
+        From {HERO.current} to {HERO.optimised} a month.
       </h2>
       <ol className="grid gap-6 sm:grid-cols-2">
         {CHAPTERS.map((c, i) => (

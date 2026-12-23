@@ -43,7 +43,7 @@ The product is the marketing: every saved report has a public link whose preview
 | 3–4  | Reply to Reddit and HN threads where someone complains about their bill, with a prefilled report rather than a pitch        | 10 reports |
 | 4    | Launch on Product Hunt                                                                                                      | the rest   |
 
-The one rule throughout: never post a link without a specific number in the same post. "Your support bot could run for $20 a month instead of $338" travels; "check out my calculator" doesn't.
+The one rule throughout: never post a link without a specific number in the same post. "Your support bot could run for $38 a month instead of $338" travels; "check out my calculator" doesn't.
 
 ## The channel only Meterline has
 

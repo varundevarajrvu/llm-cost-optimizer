@@ -79,17 +79,42 @@ export default function SourcesPage() {
                     <tr key={m.modelId} className="border-b border-line/70 align-top">
                       <th scope="row" className="py-2 pr-2 text-left font-sans font-medium">
                         {m.displayName}
+                        {m.status !== "current" && (
+                          <span className="ml-1 rounded-full border border-line px-1.5 text-xs font-normal text-muted">
+                            {m.status === "preview" ? "preview" : "legacy"}
+                          </span>
+                        )}
                         <span className="block text-xs font-normal text-muted/80">{m.modelId}</span>
                       </th>
-                      <td className="py-2 text-right">{usd(m.inputPer1M)}</td>
-                      <td className="py-2 text-right">{usd(m.outputPer1M)}</td>
+                      <td className="py-2 text-right">
+                        {usd(m.inputPer1M)}
+                        {m.longContext && (
+                          <span className="block text-xs text-muted">
+                            {usd(m.longContext.inputPer1M)} over{" "}
+                            {ctx(m.longContext.aboveInputTokens)}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2 text-right">
+                        {usd(m.outputPer1M)}
+                        {m.longContext && (
+                          <span className="block text-xs text-muted">
+                            {usd(m.longContext.outputPer1M)} over{" "}
+                            {ctx(m.longContext.aboveInputTokens)}
+                          </span>
+                        )}
+                      </td>
                       <td className="py-2 text-right">
                         {m.caching === "none"
                           ? "none"
                           : `${usd(m.cacheReadPer1M)} / ${usd(m.cacheWritePer1M ?? m.inputPer1M)}`}
                       </td>
                       <td className="py-2 text-right">
-                        {m.batchDiscount === undefined ? "none" : `−${m.batchDiscount * 100}%`}
+                        {m.batchDiscount !== undefined
+                          ? `−${m.batchDiscount * 100}%`
+                          : m.offPeakDiscount !== undefined
+                            ? `−${m.offPeakDiscount * 100}% off-peak`
+                            : "none"}
                       </td>
                       <td className="py-2 text-right">{ctx(m.contextWindow)}</td>
                       <td className="py-2 pl-4 font-sans text-xs">

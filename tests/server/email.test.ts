@@ -40,7 +40,7 @@ afterEach(() => {
 describe("report email", () => {
   it("has the yearly saving in the subject, the headline numbers, one line per workload and the link", () => {
     const m = reportEmail(opts.report, opts.reportUrl);
-    expect(m.subject).toBe("Your Tokenfloor report: save $12,342/yr");
+    expect(m.subject).toBe("Your Tokenfloor report: save $12,125/yr");
     expect(m.text).toContain("Today: $1,058/mo");
     expect(m.text).toContain("- Support bot: $338/mo →");
     expect(m.text).toContain("- Nightly ticket tagging: $720/mo →");

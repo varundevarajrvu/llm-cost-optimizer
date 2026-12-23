@@ -1,3 +1,4 @@
+import { MODELS } from "@/data/pricing";
 import { analyzeLine, analyzeWorkload } from "@/engine/analyze";
 import type { LeverKey, WorkloadLine } from "@/engine/types";
 
@@ -59,6 +60,13 @@ function leverSaving(line: WorkloadLine, key: LeverKey) {
   return { r, saving: r.levers.find((l) => l.key === key)!.savingsMicros };
 }
 
+/** "100k chats/month already on X; 40% are easy enough for Y", read from the engine's choice. */
+function routeSetup(r: ReturnType<typeof analyzeLine>): string {
+  const [main, easy] = r.strategy.slices;
+  const name = (id: string) => MODELS.find((m) => m.modelId === id)?.displayName ?? id;
+  return `100k chats/month already on ${name(main.modelId)}; ${Math.round(easy.share * 100)}% are easy enough for ${name(easy.modelId)}`;
+}
+
 export function leverExamples(): LeverExample[] {
   const switchLine: WorkloadLine = {
     ...base,
@@ -95,7 +103,7 @@ export function leverExamples(): LeverExample[] {
     ...base,
     id: "ex-route",
     label: "Chat assistant",
-    modelId: "mistral-5-flash",
+    modelId: "deepseek-flash",
     avgInputTokens: 3_000,
     avgOutputTokens: 800,
   };
@@ -134,7 +142,7 @@ export function leverExamples(): LeverExample[] {
       key: "route",
       title: "Routing",
       body: "The alternative to a full switch: send the easy share to a small model and keep hard requests where they are.",
-      setup: "100k chats/month already on Mistral 5 Flash; 40% are easy enough for Mistral 5 Nano",
+      setup: routeSetup(ro.r),
       beforeMicros: ro.r.stages.current,
       afterMicros: ro.r.stages.current - ro.saving,
     },

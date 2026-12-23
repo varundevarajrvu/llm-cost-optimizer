@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
 import { bandForIndex, getTierPlacement, levelOf, TIERED_MODEL_IDS } from "@/data/tiers";
-import { analyzeWorkload } from "@/engine/analyze";
+import { analyzeLine, analyzeWorkload } from "@/engine/analyze";
+import { makeCatalog } from "@/engine/catalog";
+import { BIG, fixtureCatalog, line as fixtureLine, MID } from "../fixtures/catalog";
 import { WorkloadLineSchema } from "@/engine/schema";
 import { PROVIDERS, TASK_TYPES } from "@/engine/types";
 
@@ -24,9 +26,10 @@ describe("real pricing catalog", () => {
     }
   });
 
-  it("covers every provider with a flagship and a smallest current model", () => {
+  // Mistral 5 Flash and Nano are Public Preview, so "available" means current or preview.
+  it("covers every provider with a flagship and a smallest available model", () => {
     for (const p of PROVIDERS) {
-      const current = MODELS.filter((m) => m.provider === p && m.status === "current");
+      const current = MODELS.filter((m) => m.provider === p && m.status !== "legacy");
       expect(
         current.some((m) => m.tier === "flagship"),
         PROVIDER_NAMES[p],
@@ -87,6 +90,66 @@ describe("real pricing catalog", () => {
   });
 });
 
+describe("24 Dec catalog changes", () => {
+  const byId = (id: string) => MODELS.find((m) => m.modelId === id);
+
+  it("adds the new Anthropic models with sources, dates and a valid status", () => {
+    for (const id of [
+      "claude-opus-5-6",
+      "claude-sonnet-5-6",
+      "claude-mythos-5-2",
+      "claude-haiku-4-5",
+    ]) {
+      const m = byId(id);
+      expect(m, id).toBeDefined();
+      expect(m!.sourceUrl, id).toMatch(/^https:\/\//);
+      expect(m!.checkedAt, id).toBe("2026-12-24");
+    }
+    for (const m of MODELS) expect(["current", "legacy", "preview"]).toContain(m.status);
+  });
+
+  it("marks Mistral 5 Flash and Nano and Claude Mythos 5.2 as preview", () => {
+    for (const id of ["mistral-5-flash", "mistral-5-nano", "claude-mythos-5-2"]) {
+      expect(byId(id)?.status, id).toBe("preview");
+    }
+  });
+
+  it("runs a DeepSeek line's can-wait share off-peak at half price (no batch API)", () => {
+    const line = {
+      id: "d",
+      label: "Nightly",
+      modelId: "deepseek-flash",
+      requestsPerMonth: 100_000,
+      avgInputTokens: 1_000,
+      avgOutputTokens: 200,
+      taskType: "summarisation" as const,
+      quality: "good_enough" as const,
+      prefixPct: 0,
+      batchPct: 100,
+    };
+    const r = analyzeWorkload([line]).lines[0];
+    expect(r.buckets.safe.monthlyMicros * 2).toBe(r.stages.current);
+    expect(r.buckets.safe.byLever.batch).toBe(r.stages.current / 2);
+  });
+
+  it("breaks a cost tie (within 1%) by benchmark score, then by catalog order", () => {
+    // Two identically priced copies of the same model, scored differently.
+    const older = { ...MID, modelId: "mid-old" };
+    const newer = { ...MID, modelId: "mid-new" };
+    const tiers = fixtureCatalog([BIG, MID]).tierOf;
+    const tierOf: typeof tiers = (id, task) => tiers(id.startsWith("mid") ? "mid" : id, task);
+    const scored = makeCatalog([BIG, older, newer], tierOf, "test", (id) =>
+      id === "big" ? 60 : id === "mid-new" ? 58 : id === "mid-old" ? 55 : undefined,
+    );
+    const r = analyzeLine(fixtureLine({ quality: "good_enough" }), scored);
+    expect(r.strategy.slices.at(-1)!.modelId).toBe("mid-new");
+    // Equal scores: the one listed first (the catalog lists newer models first) wins.
+    const unscored = makeCatalog([BIG, newer, older], tierOf, "test");
+    const r2 = analyzeLine(fixtureLine({ quality: "good_enough" }), unscored);
+    expect(r2.strategy.slices.at(-1)!.modelId).toBe("mid-new");
+  });
+});
+
 describe("quality tiers", () => {
   it("put every benchmark-scored model in the level its score's band says", () => {
     for (const id of TIERED_MODEL_IDS) {
@@ -99,7 +162,10 @@ describe("quality tiers", () => {
   it("link every placement to a benchmark page and the provider's docs, and flag unscored ones", () => {
     for (const id of TIERED_MODEL_IDS) {
       const p = getTierPlacement(id, "chat");
-      expect(p.sourceUrl, id).toMatch(/^https:\/\/artificialanalysis\.ai\/models\//);
+      // Scored models link their Artificial Analysis page; a model with no page links its docs.
+      if (p.intelligenceIndex !== undefined) {
+        expect(p.sourceUrl, id).toMatch(/^https:\/\/artificialanalysis\.ai\/models\//);
+      }
       expect(p.docsUrl, id).toMatch(/^https:\/\//);
       expect(p.judgment, id).toBe(p.intelligenceIndex === undefined);
     }

@@ -249,17 +249,20 @@ function batchLever(
   const model = primaryModel(chosen, catalog);
   const base = { key: "batch" as const, savingsMicros: 0 };
   if (delta > 0) {
+    const offPeak = model.batchDiscount === undefined && model.offPeakDiscount !== undefined;
     return {
       key: "batch",
       status: "applied",
       savingsMicros: delta,
-      note: `Run the ${line.batchPct}% of requests that can wait through ${model.displayName}'s batch API.`,
+      note: offPeak
+        ? `Run the ${line.batchPct}% of requests that can wait in ${model.displayName}'s off-peak hours (${Math.round(model.offPeakDiscount! * 100)}% off; peak is 01:00–04:00 and 06:00–10:00 UTC on weekdays).`
+        : `Run the ${line.batchPct}% of requests that can wait through ${model.displayName}'s batch API.`,
     };
   }
   if (line.batchPct === 0) {
     return { ...base, status: "no_batchable_share", note: "No requests marked as able to wait." };
   }
-  if (model.batchDiscount === undefined) {
+  if (model.batchDiscount === undefined && model.offPeakDiscount === undefined) {
     return {
       ...base,
       status: "not_available",

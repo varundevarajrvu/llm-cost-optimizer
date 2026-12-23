@@ -7,11 +7,13 @@ import { BIG, fixtureCatalog, line, SMALL } from "../fixtures/catalog";
 describe("golden: the numbers the site advertises", () => {
   // The hero card, the films and the share image all quote these figures. If prices or the
   // engine change, this test fails and the marketing has to be updated with it.
-  it("the hero example is $1,058 → $29 a month and $12,342 a year", () => {
+  // 24 Dec: Mistral 5 Flash is Public Preview (never the default pick), so the support bot moves
+  // to DeepSeek V4.1 Flash. Was $1,058 → $29 a month and $12,342 a year (the films still show that).
+  it("the hero example is $1,058 → $47 a month and $12,125 a year", () => {
     const { totals } = analyzeWorkload(HERO_WORKLOAD);
     expect(Math.round(totals.currentMicros / 1e6)).toBe(1058);
-    expect(Math.round(totals.optimisedMicros / 1e6)).toBe(29);
-    expect(Math.round(totals.annualSavingsMicros / 1e6)).toBe(12342);
+    expect(Math.round(totals.optimisedMicros / 1e6)).toBe(47);
+    expect(Math.round(totals.annualSavingsMicros / 1e6)).toBe(12125);
   });
 
   it("the calculator's default preset is exactly the hero example", () => {

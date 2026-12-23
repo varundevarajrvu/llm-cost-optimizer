@@ -12,7 +12,7 @@ import type { QualityTier, TaskType, TierPlacement } from "@/engine/types";
  * provider's docs and are marked `judgment`.
  */
 
-export const BENCHMARK_CHECKED = "2026-12-22";
+export const BENCHMARK_CHECKED = "2026-12-24";
 const aa = (slug: string) => `https://artificialanalysis.ai/models/${slug}`;
 
 type Profile = Record<TaskType, QualityTier>;
@@ -71,8 +71,8 @@ interface ModelTierEntry {
   profile: Profile;
   /** Provider's description of the model. */
   sourceUrl: string;
-  /** Artificial Analysis model page (checked to exist on BENCHMARK_CHECKED). */
-  benchmarkUrl: string;
+  /** Artificial Analysis model page, when one exists (checked on BENCHMARK_CHECKED). */
+  benchmarkUrl?: string;
   /** Intelligence Index from that page; omitted when the page shows no current score. */
   index?: number;
   why: string;
@@ -118,6 +118,31 @@ const ENTRIES: Record<string, ModelTierEntry> = {
     benchmarkUrl: aa("claude-fable-5-2"),
     index: 62,
     why: "Anthropic's most capable generally available model.",
+  },
+  "claude-opus-5-6": {
+    profile: FRONTIER,
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/models/overview",
+    benchmarkUrl: aa("claude-opus-5-6"),
+    index: 65,
+    why: "Anthropic's newest Opus; scores 65, ahead of Opus 5.5 (55) at the same price.",
+  },
+  "claude-sonnet-5-6": {
+    profile: FRONTIER,
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/models/overview",
+    benchmarkUrl: aa("claude-sonnet-5-6"),
+    index: 59,
+    why: "Anthropic's newest Sonnet; scores 59, inside the frontier band (55+).",
+  },
+  "claude-mythos-5-2": {
+    profile: FRONTIER,
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/models/overview",
+    why: "No Artificial Analysis page. Same price and listing as Fable 5.2, so rated with it; limited availability.",
+  },
+  "claude-haiku-4-5": {
+    profile: SMALL,
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/models/overview",
+    benchmarkUrl: aa("claude-4-5-haiku"),
+    why: "Older small model; its Artificial Analysis page shows no current score.",
   },
   "claude-opus-5-5": {
     profile: FRONTIER,
@@ -244,7 +269,7 @@ export function getTierPlacement(modelId: string, task: TaskType): TierPlacement
   if (!entry) throw new Error(`No tier entry for model ${modelId}`);
   return {
     tier: entry.profile[task],
-    sourceUrl: entry.benchmarkUrl,
+    sourceUrl: entry.benchmarkUrl ?? entry.sourceUrl,
     docsUrl: entry.sourceUrl,
     intelligenceIndex: entry.index,
     judgment: entry.index === undefined,

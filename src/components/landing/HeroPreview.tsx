@@ -44,6 +44,11 @@ export function HeroPreview({
           {media}
         </div>
       )}
+      {media && (
+        <p className="px-6 pt-2 text-xs text-muted">
+          The film uses 21 Dec prices; the numbers here are today’s.
+        </p>
+      )}
       <div className="px-6 pb-5">
         <ul className="flex flex-col divide-y divide-line">
           {result.lines.map((l) => (

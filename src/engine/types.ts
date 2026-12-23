@@ -78,6 +78,11 @@ export interface ModelPricing extends PriceSet {
   batchDiscount?: number;
   /** Whether cache-read pricing still applies inside a batch. */
   batchStacksWithCache?: boolean;
+  /**
+   * Fraction off every rate outside the provider's peak hours (DeepSeek: 0.5). Applied, like
+   * batch, only to the share of requests that can wait, and only when there's no batch API.
+   */
+  offPeakDiscount?: number;
   /** Higher prices that apply to the whole request once the prompt exceeds a threshold. */
   longContext?: PriceSet & { aboveInputTokens: number };
   capabilities: Capability[];

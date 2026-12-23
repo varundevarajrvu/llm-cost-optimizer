@@ -11,9 +11,11 @@ import type { ModelPricing, ProviderId } from "@/engine/types";
  * - Bump PRICING_VERSION whenever any price changes, so saved reports keep the prices they
  *   were calculated with.
  */
-export const PRICING_VERSION = "2026-12-21";
+export const PRICING_VERSION = "2026-12-24";
 
 const CHECKED = "2026-12-21";
+/** Rows added or re-checked on 24 Dec (QA review). */
+const CHECKED_24 = "2026-12-24";
 
 const OPENAI_PRICING = "https://developers.openai.com/api/docs/pricing";
 const OPENAI_CACHE = "https://developers.openai.com/api/docs/guides/prompt-caching";
@@ -204,6 +206,55 @@ export const MODELS: ModelPricing[] = [
   },
   {
     provider: "anthropic",
+    modelId: "claude-mythos-5-2",
+    displayName: "Claude Mythos 5.2",
+    tier: "flagship",
+    status: "preview",
+    inputPer1M: 8,
+    outputPer1M: 40,
+    cacheReadPer1M: 0.2,
+    cacheWritePer1M: 10,
+    contextWindow: 1_000_000,
+    caching: "opt_in",
+    minCacheTokens: 512,
+    cacheTtlMinutes: 5,
+    batchDiscount: 0.5,
+    batchStacksWithCache: true,
+    capabilities: [...BOTH],
+    thinkingByDefault: false,
+    sourceUrl: ANTHROPIC_PRICING,
+    cacheSourceUrl: ANTHROPIC_CACHE,
+    batchSourceUrl: ANTHROPIC_PRICING,
+    checkedAt: CHECKED_24,
+    notes: [
+      "Limited availability on Anthropic’s pricing page: listed as an option, never the default pick.",
+    ],
+  },
+  {
+    provider: "anthropic",
+    modelId: "claude-opus-5-6",
+    displayName: "Claude Opus 5.6",
+    tier: "flagship",
+    status: "current",
+    inputPer1M: 4,
+    outputPer1M: 20,
+    cacheReadPer1M: 0.2,
+    cacheWritePer1M: 5,
+    contextWindow: 1_000_000,
+    caching: "opt_in",
+    minCacheTokens: 512,
+    cacheTtlMinutes: 5,
+    batchDiscount: 0.5,
+    batchStacksWithCache: true,
+    capabilities: [...BOTH],
+    thinkingByDefault: false,
+    sourceUrl: ANTHROPIC_PRICING,
+    cacheSourceUrl: ANTHROPIC_CACHE,
+    batchSourceUrl: ANTHROPIC_PRICING,
+    checkedAt: CHECKED_24,
+  },
+  {
+    provider: "anthropic",
     modelId: "claude-opus-5-5",
     displayName: "Claude Opus 5.5",
     tier: "flagship",
@@ -224,6 +275,29 @@ export const MODELS: ModelPricing[] = [
     cacheSourceUrl: ANTHROPIC_CACHE,
     batchSourceUrl: ANTHROPIC_PRICING,
     checkedAt: CHECKED,
+  },
+  {
+    provider: "anthropic",
+    modelId: "claude-sonnet-5-6",
+    displayName: "Claude Sonnet 5.6",
+    tier: "mid",
+    status: "current",
+    inputPer1M: 2,
+    outputPer1M: 10,
+    cacheReadPer1M: 0.1,
+    cacheWritePer1M: 2.5,
+    contextWindow: 1_000_000,
+    caching: "opt_in",
+    minCacheTokens: 512,
+    cacheTtlMinutes: 5,
+    batchDiscount: 0.5,
+    batchStacksWithCache: true,
+    capabilities: [...BOTH],
+    thinkingByDefault: false,
+    sourceUrl: ANTHROPIC_PRICING,
+    cacheSourceUrl: ANTHROPIC_CACHE,
+    batchSourceUrl: ANTHROPIC_PRICING,
+    checkedAt: CHECKED_24,
   },
   {
     provider: "anthropic",
@@ -277,6 +351,30 @@ export const MODELS: ModelPricing[] = [
     cacheSourceUrl: ANTHROPIC_CACHE,
     batchSourceUrl: ANTHROPIC_PRICING,
     checkedAt: CHECKED,
+  },
+  {
+    provider: "anthropic",
+    modelId: "claude-haiku-4-5",
+    displayName: "Claude Haiku 4.5",
+    tier: "small",
+    status: "current",
+    inputPer1M: 1,
+    outputPer1M: 5,
+    cacheReadPer1M: 0.1,
+    cacheWritePer1M: 1.25,
+    contextWindow: 200_000,
+    caching: "opt_in",
+    minCacheTokens: 4096,
+    cacheTtlMinutes: 5,
+    batchDiscount: 0.5,
+    batchStacksWithCache: true,
+    capabilities: [...BOTH],
+    thinkingByDefault: false,
+    sourceUrl: ANTHROPIC_PRICING,
+    cacheSourceUrl: ANTHROPIC_CACHE,
+    batchSourceUrl: ANTHROPIC_PRICING,
+    checkedAt: CHECKED_24,
+    notes: ["Older generation, still listed. Pricier than Haiku 5.5."],
   },
   {
     provider: "anthropic",
@@ -410,7 +508,7 @@ export const MODELS: ModelPricing[] = [
     modelId: "mistral-5-flash",
     displayName: "Mistral 5 Flash",
     tier: "mid",
-    status: "current",
+    status: "preview",
     inputPer1M: 0.21,
     outputPer1M: 0.6,
     cacheReadPer1M: 0.025,
@@ -423,15 +521,18 @@ export const MODELS: ModelPricing[] = [
     sourceUrl: MISTRAL_PRICING,
     cacheSourceUrl: MISTRAL_CACHE,
     batchSourceUrl: MISTRAL_BATCH,
-    checkedAt: CHECKED,
-    notes: ["Minimum cacheable length and cache TTL not published (TODO_VERIFY)."],
+    checkedAt: CHECKED_24,
+    notes: [
+      "Public Preview on Mistral's model page (released 17 Dec 2026): listed as an option, never the default pick.",
+      "Minimum cacheable length and cache TTL not published (TODO_VERIFY).",
+    ],
   },
   {
     provider: "mistral",
     modelId: "mistral-5-nano",
     displayName: "Mistral 5 Nano",
     tier: "small",
-    status: "current",
+    status: "preview",
     inputPer1M: 0.105,
     outputPer1M: 0.3,
     cacheReadPer1M: 0.0125,
@@ -444,14 +545,18 @@ export const MODELS: ModelPricing[] = [
     sourceUrl: MISTRAL_PRICING,
     cacheSourceUrl: MISTRAL_CACHE,
     batchSourceUrl: MISTRAL_BATCH,
-    checkedAt: CHECKED,
-    notes: ["Minimum cacheable length and cache TTL not published (TODO_VERIFY)."],
+    checkedAt: CHECKED_24,
+    notes: [
+      "Public Preview on Mistral's model page (released 17 Dec 2026): listed as an option, never the default pick.",
+      "Minimum cacheable length and cache TTL not published (TODO_VERIFY).",
+    ],
   },
 
   // ── DeepSeek ──────────────────────────────────────────────────────────────────────────────
-  // Only two API models exist this week, so there is no separate mid-tier. We use PEAK prices
-  // (01:00–04:00 and 06:00–10:00 UTC weekdays); off-peak is half. Caching is automatic and a
-  // cache miss is billed at the normal input rate. No batch API is documented.
+  // Only two API models exist this week, so there is no separate mid-tier. Live traffic is
+  // priced at PEAK (01:00–04:00 and 06:00–10:00 UTC weekdays); off-peak is half on every rate,
+  // which the engine applies to the share of requests that can wait (offPeakDiscount).
+  // Caching is automatic and a cache miss is billed at the normal input rate. No batch API.
   {
     provider: "deepseek",
     modelId: "deepseek-v4-pro",
@@ -463,11 +568,12 @@ export const MODELS: ModelPricing[] = [
     cacheReadPer1M: 0.044,
     contextWindow: 1_000_000,
     caching: "automatic",
+    offPeakDiscount: 0.5,
     capabilities: [...BOTH],
     thinkingByDefault: true,
     sourceUrl: DEEPSEEK_PRICING,
     cacheSourceUrl: DEEPSEEK_PRICING,
-    checkedAt: CHECKED,
+    checkedAt: CHECKED_24,
     notes: [
       "Peak price. Off-peak is half ($0.66 / $1.98, cache hit $0.022).",
       "Thinking mode is the default.",
@@ -485,11 +591,12 @@ export const MODELS: ModelPricing[] = [
     cacheReadPer1M: 0.006,
     contextWindow: 1_000_000,
     caching: "automatic",
+    offPeakDiscount: 0.5,
     capabilities: [...BOTH],
     thinkingByDefault: true,
     sourceUrl: DEEPSEEK_PRICING,
     cacheSourceUrl: DEEPSEEK_PRICING,
-    checkedAt: CHECKED,
+    checkedAt: CHECKED_24,
     notes: [
       "Peak price. Off-peak is half ($0.15 / $0.60, cache hit $0.003).",
       "API name deepseek-flash currently serves DeepSeek-V4.1-Flash-1214. Thinking mode is the default.",

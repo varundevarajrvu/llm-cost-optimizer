@@ -119,11 +119,26 @@ function switchStrategy(modelId: string): Strategy {
   return { kind: "switch", slices: [{ modelId, share: 1 }] };
 }
 
-function cheapest(options: PricedStrategy[]): PricedStrategy | undefined {
-  return options.reduce<PricedStrategy | undefined>(
-    (best, o) => (best === undefined || o.bestMicros < best.bestMicros ? o : best),
-    undefined,
-  );
+/** Costs within this share of each other count as a tie. */
+const TIE = 0.01;
+
+/**
+ * The cheapest option. Within 1% of each other, prefer the stronger model (higher Intelligence
+ * Index), then the one listed first: the catalog lists each provider's newer models first, so
+ * Opus 5.6 wins over Opus 5.5 at the same price. Keep always wins a tie with a change.
+ */
+function cheapest(options: PricedStrategy[], catalog?: Catalog): PricedStrategy | undefined {
+  const score = (o: PricedStrategy) =>
+    o.strategy.kind === "keep"
+      ? Infinity
+      : (catalog?.indexOf(o.strategy.slices.at(-1)!.modelId) ?? -1);
+  return options.reduce<PricedStrategy | undefined>((best, o) => {
+    if (best === undefined) return o;
+    const tie =
+      Math.abs(o.bestMicros - best.bestMicros) <= TIE * Math.min(o.bestMicros, best.bestMicros);
+    if (!tie) return o.bestMicros < best.bestMicros ? o : best;
+    return score(o) > score(best) ? o : best;
+  }, undefined);
 }
 
 /**
@@ -150,7 +165,7 @@ export function chooseStrategy(catalog: Catalog, line: WorkloadLine): PricedStra
   const route = bestRoute(catalog, line);
   if (route && viable(route)) candidates.push(route);
 
-  const winner = cheapest(candidates) ?? keep;
+  const winner = cheapest(candidates, catalog) ?? keep;
   // A change of model has to be worth the migration effort, not just a few cents cheaper.
   const worthIt = keep.bestMicros - winner.bestMicros >= keep.bestMicros * MIN_MODEL_CHANGE_SAVING;
   return winner !== keep && worthIt ? winner : keep;
@@ -179,7 +194,7 @@ export function bestRoute(catalog: Catalog, line: WorkloadLine): PricedStrategy 
         ],
       }),
     );
-  return cheapest(routes);
+  return cheapest(routes, catalog);
 }
 
 /** Alternatives that meet the quality bar, cheapest first, each with every free lever on. */

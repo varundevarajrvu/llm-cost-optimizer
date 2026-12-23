@@ -114,16 +114,20 @@ export function sliceCostMicros(
     }
   }
 
-  const discount = flags.batch ? (model.batchDiscount ?? 0) : 0;
+  // The share that can wait goes through the batch API, or, with no batch API, runs in the
+  // provider's off-peak hours where every rate (cache hits included) is discounted.
+  const offPeak = model.batchDiscount === undefined && model.offPeakDiscount !== undefined;
+  const discount = flags.batch ? (model.batchDiscount ?? model.offPeakDiscount ?? 0) : 0;
   const batchShare = discount > 0 ? line.batchPct / 100 : 0;
   const liveRequests = requests * (1 - batchShare);
   const batchRequests = requests * batchShare;
 
   // When batch and cache discounts don't stack, batched tokens are billed at the batch rate
   // with no cache discount. A sensible team only batches if that's actually cheaper.
-  const batchedReq = model.batchStacksWithCache
-    ? cachedReq * (1 - discount)
-    : Math.min(cachedReq, uncachedReq * (1 - discount));
+  const batchedReq =
+    model.batchStacksWithCache || offPeak
+      ? cachedReq * (1 - discount)
+      : Math.min(cachedReq, uncachedReq * (1 - discount));
 
   return Math.round(liveRequests * cachedReq + batchRequests * batchedReq + storage);
 }

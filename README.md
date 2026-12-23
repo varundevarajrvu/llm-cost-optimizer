@@ -6,11 +6,11 @@ Tokenfloor tells an engineer or founder exactly how much their LLM API bill coul
 
 **Demo video:** _to be added (2–3 minutes)._
 
-| Landing: the example report plays the product film                                                                                | The result: current vs optimised spend                                                                                 |
-| --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| ![Tokenfloor landing page with the example report card](docs/screenshots/landing.jpg)                                             | ![Results summary: $1,058 a month today, $29.22 optimised, $12,342 a year saved](docs/screenshots/results-summary.jpg) |
-| **Where the savings come from, lever by lever**                                                                                   | **A shared report: public link, no email or company**                                                                  |
-| ![Waterfall chart: cheaper model, caching and batch savings, with Meterline shown separately](docs/screenshots/savings-chart.jpg) | ![Public report page with the workload table and a "Run your own numbers" button](docs/screenshots/shared-report.jpg)  |
+| Landing: the example report plays the product film                                                                                | The result: current vs optimised spend                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Tokenfloor landing page with the example report card](docs/screenshots/landing.jpg)                                             | ![Results summary for the example workload: today's cost, then the safe, low-risk and needs-testing savings](docs/screenshots/results-summary.jpg) |
+| **Where the savings come from, lever by lever**                                                                                   | **A shared report: public link, no email or company**                                                                                              |
+| ![Waterfall chart: cheaper model, caching and batch savings, with Meterline shown separately](docs/screenshots/savings-chart.jpg) | ![Public report page with the workload table and a "Run your own numbers" button](docs/screenshots/shared-report.jpg)                              |
 
 ## Quick start
 
