@@ -1,19 +1,46 @@
 # Build log
 
-<!-- Varun writes these each night, in his own words. One entry per day, all 6 days. -->
-
 ## Day 1 — 2026-12-21
 
-**Hours worked:** TODO
-**Shipped today:** TODO
-**Learned:** TODO
-**Stuck on:** TODO
-**Tomorrow:** TODO
+**Hours worked:** 6
+**Shipped today:**
+
+- Next.js + TypeScript project with CI (lint, typecheck, tests), and a pricing catalog of 23 models from 7 providers, each price linked to its source page
+- Cost engine: today's cost, caching, batch and long-context pricing; keep, switch or route per line, with savings by lever that add up exactly (tested)
+- Plain-English intake with a schema-checked AI reply and a fallback to the form; Supabase tables, per-IP rate limits and a daily AI spend cap
+- Calculator, results with a waterfall chart, and shareable report pages with preview images; deployed to Vercel
+- Worked through two outside audits: fixed "40k" and "2 lakh" being misread, added a sources page and a 5% minimum before suggesting a model change, then the new design and the product film
+
+**Learned:** A calculator is only trustworthy if every number shows where it came from. The audit caught our FAQ promising source links that didn't exist yet, and the count field quietly read "40k" as 40.
+**Stuck on:** Vercel deploys hung with no logs. The cause was commits made under an email that isn't linked to my GitHub account; switching to my RVU email fixed it.
+**Tomorrow:** Recolour the product films for the new palette, set up Supabase, Groq and Resend in production, and draft the business docs.
 
 ## Day 2 — 2026-12-22
 
-**Hours worked:** TODO
-**Shipped today:** TODO
-**Learned:** TODO
-**Stuck on:** TODO
-**Tomorrow:** TODO
+**Hours worked:** 5
+**Shipped today:**
+
+- Recoloured the product films to the new palette
+- Drafted GTM, unit economics and metrics docs, plus a first RETRO draft
+- Users can set their own routing share per line; reports warn when prices are old; model tiers now backed by Artificial Analysis scores
+- Switched on Supabase, Groq and Resend in production and tested every flow live; fixed two email bugs found while testing
+- "Open report page" link and a more prominent Meterline offer; README screenshots
+
+**Learned:** Correct isn't the same as useful: the engine was suggesting a model switch to save 1%, so a change now has to save at least 5%. Also, Resend's free test sender only emails your own address.
+**Stuck on:** Whether to buy a domain so report emails reach other people. I skipped it for now and documented the limit in the README.
+**Tomorrow:** Work through the next outside QA review and message people for customer interviews.
+
+## Day 3 — 2026-12-23
+
+**Hours worked:** 6
+**Shipped today:**
+
+- Volumes like "200k a night" are now converted in code, after the AI gave 200,000 and 6,000,000 for the same kind of sentence
+- Calculate says what's blocking it; a failed plain-English parse no longer leaves old lines on screen
+- `/r/demo` example report; shared report pages cleaned up; repo made public
+- Report email with advice per line and the link on screen if it can't send; price-drop confirmations with one-click unsubscribe
+- Mobile pass (360–414px), a fix for the intake prompt contradicting itself, and a CI check that the pricing docs cover every model
+
+**Learned:** Don't let an LLM do arithmetic. The same kind of sentence came back 30× apart, so the per-night conversion now happens in code.
+**Stuck on:** Groq's free tier only allows a few AI requests a minute, so a burst of testers can hit the fallback message. Not fixed yet.
+**Tomorrow:** Customer calls, one change based on what they say, and the demo video.
