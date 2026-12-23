@@ -149,7 +149,7 @@ function modelLever(
       key,
       status: "not_chosen",
       savingsMicros: 0,
-      note: "Off: you asked to keep every request on a frontier model.",
+      note: "Off: you asked for top models only on every request.",
     };
   }
   return {
@@ -329,11 +329,19 @@ function toOption(
   if (line.prefixPct > 0 && model.caching === "none") tradeOffs.push("No prompt caching");
   if (line.batchPct > 0 && model.batchDiscount === undefined) tradeOffs.push("No batch discount");
   if (tradeOffs.length === 0) tradeOffs.push("Same provider and features: the easiest switch");
+  const from = catalog.indexOf(cur.modelId);
+  const to = catalog.indexOf(model.modelId);
+  const scored = from !== undefined && to !== undefined;
+  if (model.status === "preview")
+    tradeOffs.unshift("Preview release: may change before it's final");
   return {
     modelId: model.modelId,
     displayName: model.displayName,
     provider: model.provider,
     qualityTier: tier,
+    qualityScore: scored ? { from, to } : undefined,
+    judgment: !scored,
+    preview: model.status === "preview",
     monthlyMicros: o.bestMicros,
     savingPct: percentLess(current, o.bestMicros),
     tradeOffs,

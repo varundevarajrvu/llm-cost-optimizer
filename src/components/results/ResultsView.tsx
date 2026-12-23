@@ -376,7 +376,19 @@ function OptionsTable({ line }: { line: LineResult }) {
                   </a>
                 </span>
               </th>
-              <td className="py-2">{o.qualityTier}</td>
+              <td className="py-2">
+                {o.qualityTier}
+                <span className="block text-xs text-muted">
+                  {o.qualityScore
+                    ? `Quality score ${o.qualityScore.from} → ${o.qualityScore.to}`
+                    : "Judgment call, no benchmark score"}
+                </span>
+                {o.preview && (
+                  <span className="mt-1 inline-block rounded-full border border-warn/40 px-2 text-xs text-warn">
+                    Preview
+                  </span>
+                )}
+              </td>
               <td className="py-2 text-right">{formatUsd(o.monthlyMicros)}</td>
               <td className="py-2 text-right">
                 {o.savingPct >= 0 ? `${o.savingPct}%` : `+${-o.savingPct}% cost`}
@@ -421,10 +433,12 @@ function HowWeCalculated({ result }: { result: WorkloadResult }) {
           the previous step, so nothing is counted twice.
         </li>
         <li>
-          Quality tiers are rated per task type. &ldquo;Must stay frontier&rdquo; allows tier 1
-          only, &ldquo;good enough&rdquo; tier 1–2, &ldquo;cheapest that works&rdquo; tier 1–3. We
-          never suggest a model whose context window is smaller than your requests, or one missing
-          tool calling (agentic) or JSON output (extraction).
+          Quality tiers are rated per task type. &ldquo;Top models only&rdquo; allows tier 1 only,
+          and only models scoring 55+ on the Artificial Analysis Intelligence Index; &ldquo;good
+          enough&rdquo; tier 1–2, &ldquo;cheapest that works&rdquo; tier 1–3. Except under
+          &ldquo;cheapest that works&rdquo;, we never suggest a model scoring more than 8 points
+          below yours. We never suggest a model whose context window is smaller than your requests,
+          or one missing tool calling (agentic) or JSON output (extraction).
         </li>
         <li>
           Routing assumes this share of requests is easy enough for a small model: chat and RAG{" "}

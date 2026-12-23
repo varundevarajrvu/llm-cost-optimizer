@@ -53,6 +53,16 @@ export const DEFAULT_CACHE_TTL_MINUTES = 5;
  */
 export const REASONING_OUTPUT_MULTIPLIER = 1.5;
 
+/**
+ * Largest drop in Artificial Analysis Intelligence Index we'll suggest when both models have a
+ * score (e.g. 52 → 46 is fine, 52 → 37 isn't). Tiers alone lumped very different models
+ * together. "Cheapest that works" opts out: the user asked for the floor.
+ */
+export const MAX_INDEX_DROP = 8;
+
+/** "Top models only" means at least this score: the frontier band in MODEL_TIERS.md. */
+export const FRONTIER_INDEX = 55;
+
 /** Below this monthly saving we say "you're already efficient" instead of selling savings. */
 export const HONEST_THRESHOLD_USD = 50;
 

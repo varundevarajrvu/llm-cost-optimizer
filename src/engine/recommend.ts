@@ -1,4 +1,9 @@
-import { MIN_MODEL_CHANGE_SAVING, routingShare } from "@/data/assumptions";
+import {
+  FRONTIER_INDEX,
+  MAX_INDEX_DROP,
+  MIN_MODEL_CHANGE_SAVING,
+  routingShare,
+} from "@/data/assumptions";
 import { type Catalog, findModel } from "./catalog";
 import { currentCostMicros, keepStrategy, NO_LEVERS, strategyCostMicros } from "./cost";
 import type {
@@ -27,7 +32,8 @@ export function requiredCapabilities(task: TaskType): Capability[] {
   return [];
 }
 
-export type ExclusionReason = "legacy" | "tier" | "context_window" | "capability";
+export type ExclusionReason =
+  "legacy" | "tier" | "quality_gap" | "no_benchmark" | "context_window" | "capability";
 
 /** Why a model can't take this line, or null if it can. */
 export function exclusionReason(
@@ -38,9 +44,36 @@ export function exclusionReason(
 ): ExclusionReason | null {
   if (model.status === "legacy") return "legacy";
   if (catalog.tierOf(model.modelId, line.taskType) > maxTier) return "tier";
+  const gap = qualityGapReason(catalog, model, line);
+  if (gap) return gap;
   if (model.contextWindow < line.avgInputTokens + line.avgOutputTokens) return "context_window";
   const caps = requiredCapabilities(line.taskType);
   if (!caps.every((c) => model.capabilities.includes(c))) return "capability";
+  return null;
+}
+
+/**
+ * Tiers are coarse, so a benchmark score backs them up when both models have one:
+ * - never suggest a drop of more than MAX_INDEX_DROP (unless "cheapest that works");
+ * - "top models only" needs FRONTIER_INDEX+, or at least today's score if today's model is
+ *   below that; a model with no score can't be suggested under it.
+ */
+function qualityGapReason(
+  catalog: Catalog,
+  model: ModelPricing,
+  line: WorkloadLine,
+): "quality_gap" | "no_benchmark" | null {
+  const current = catalog.indexOf(line.modelId);
+  const candidate = catalog.indexOf(model.modelId);
+  if (line.quality === "must_stay_frontier") {
+    if (candidate === undefined) return "no_benchmark";
+    const floor = current !== undefined && current < FRONTIER_INDEX ? current : FRONTIER_INDEX;
+    if (candidate < floor) return "quality_gap";
+  }
+  if (line.quality === "cheapest_that_works") return null;
+  if (current !== undefined && candidate !== undefined && current - candidate > MAX_INDEX_DROP) {
+    return "quality_gap";
+  }
   return null;
 }
 
@@ -107,7 +140,9 @@ export function chooseStrategy(catalog: Catalog, line: WorkloadLine): PricedStra
   const baseline = currentCostMicros(catalog, line);
   const viable = (s: PricedStrategy) => s.modelOnlyMicros <= baseline;
 
+  // Preview models can be listed as options, never chosen for you.
   const switches = eligibleModels(catalog, line, MAX_TIER[line.quality])
+    .filter((m) => m.status !== "preview")
     .map((m) => priceStrategy(catalog, line, switchStrategy(m.modelId)))
     .filter(viable);
 
@@ -134,7 +169,7 @@ export function bestRoute(catalog: Catalog, line: WorkloadLine): PricedStrategy 
   const hardShare = Math.round((1 - share) * 10_000) / 10_000;
   const currentPrice = findModel(catalog, line.modelId).inputPer1M;
   const routes = eligibleModels(catalog, line, ROUTING_TARGET_MAX_TIER)
-    .filter((m) => m.inputPer1M < currentPrice)
+    .filter((m) => m.status !== "preview" && m.inputPer1M < currentPrice)
     .map((m) =>
       priceStrategy(catalog, line, {
         kind: "route",

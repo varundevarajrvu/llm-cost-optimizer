@@ -1,5 +1,5 @@
 import { MODELS, PRICING_VERSION } from "@/data/pricing";
-import { getTier } from "@/data/tiers";
+import { getTier, getTierPlacement } from "@/data/tiers";
 import type { ModelPricing, QualityTier, TaskType } from "./types";
 
 /**
@@ -11,14 +11,17 @@ export interface Catalog {
   pricingVersion: string;
   models: ModelPricing[];
   tierOf(modelId: string, task: TaskType): QualityTier;
+  /** Artificial Analysis Intelligence Index, or undefined when the model has no current score. */
+  indexOf(modelId: string): number | undefined;
 }
 
 export function makeCatalog(
   models: ModelPricing[],
   tierOf: Catalog["tierOf"],
   pricingVersion: string,
+  indexOf: Catalog["indexOf"] = () => undefined,
 ): Catalog {
-  return { pricingVersion, models, tierOf };
+  return { pricingVersion, models, tierOf, indexOf };
 }
 
 export function findModel(catalog: Catalog, modelId: string): ModelPricing {
@@ -27,4 +30,9 @@ export function findModel(catalog: Catalog, modelId: string): ModelPricing {
   return model;
 }
 
-export const DEFAULT_CATALOG: Catalog = makeCatalog(MODELS, getTier, PRICING_VERSION);
+export const DEFAULT_CATALOG: Catalog = makeCatalog(
+  MODELS,
+  getTier,
+  PRICING_VERSION,
+  (id) => getTierPlacement(id, "chat").intelligenceIndex,
+);

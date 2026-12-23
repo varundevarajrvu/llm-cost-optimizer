@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyzeLine, analyzeWorkload } from "@/engine/analyze";
 import { exclusionReason } from "@/engine/recommend";
+import { makeCatalog } from "@/engine/catalog";
 import { BIG, fixtureCatalog, line, MID, SMALL } from "../fixtures/catalog";
 
 describe("model switch", () => {
@@ -155,5 +156,71 @@ describe("honest results", () => {
     const result = analyzeLine(l, fixtureCatalog());
     expect(result.strategy.kind).toBe("keep");
     expect(result.stages.afterBatch).toBe(result.stages.current);
+  });
+});
+
+describe("quality gap: benchmark scores back up the tiers", () => {
+  const options = (r: ReturnType<typeof analyzeLine>) => r.options.map((o) => o.modelId);
+  const picked = (r: ReturnType<typeof analyzeLine>) => r.strategy.slices.map((s) => s.modelId);
+  const realLine = (over: Parameters<typeof line>[0]) =>
+    line({ requestsPerMonth: 50_000, avgInputTokens: 6_000, avgOutputTokens: 1_500, ...over });
+
+  it("never moves a Sonnet 5.5 coding line (52) to Mistral 5 Flash (37) or Nano (33)", () => {
+    const r = analyzeLine(
+      realLine({
+        modelId: "claude-sonnet-5-5",
+        taskType: "code_generation",
+        quality: "good_enough",
+      }),
+    );
+    for (const m of ["mistral-5-flash", "mistral-5-nano"]) {
+      expect(picked(r)).not.toContain(m);
+      expect(options(r)).not.toContain(m);
+    }
+  });
+
+  it("never offers Gemini Hydrogen (50) under top-models-only, e.g. for a GPT-6.2 Sol summariser", () => {
+    const r = analyzeLine(
+      realLine({
+        modelId: "gpt-6.2-sol",
+        taskType: "summarisation",
+        quality: "must_stay_frontier",
+      }),
+    );
+    expect(picked(r)).not.toContain("gemini-4-hydrogen");
+    expect(options(r)).not.toContain("gemini-4-hydrogen");
+    for (const o of r.options) expect(o.qualityScore?.to ?? 0).toBeGreaterThanOrEqual(55);
+  });
+
+  it("doesn't apply the gap rule to 'cheapest that works'", () => {
+    const r = analyzeLine(
+      realLine({
+        modelId: "claude-opus-5-5",
+        taskType: "classification_extraction",
+        quality: "cheapest_that_works",
+      }),
+    );
+    // Opus 5.5 scores 55. The pick (Mistral 5 Nano, 33, or GPT-6 Luna, 24) is well over 8 points
+    // lower: allowed, because the user asked for the cheapest model that works.
+    const to = r.options.find((o) => o.modelId === picked(r)[0])?.qualityScore?.to;
+    expect(picked(r)[0]).not.toBe("claude-opus-5-5");
+    expect(55 - (to ?? 55)).toBeGreaterThan(8);
+  });
+
+  it("never picks a preview model, though it may list one as a badged option", () => {
+    const preview = { ...SMALL, status: "preview" as const };
+    const cat = fixtureCatalog([BIG, MID, preview]);
+    for (const quality of ["must_stay_frontier", "good_enough", "cheapest_that_works"] as const) {
+      const r = analyzeLine(line({ quality }), cat);
+      expect(r.strategy.slices.map((s) => s.modelId)).not.toContain("small");
+      const listed = r.options.find((o) => o.modelId === "small");
+      if (listed) expect(listed.preview).toBe(true);
+    }
+  });
+
+  it("labels options without a score as judgment calls", () => {
+    const cat = makeCatalog([BIG, MID, SMALL], fixtureCatalog().tierOf, "test");
+    const r = analyzeLine(line({ quality: "cheapest_that_works" }), cat);
+    expect(r.options.every((o) => o.judgment && o.qualityScore === undefined)).toBe(true);
   });
 });

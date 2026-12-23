@@ -62,8 +62,11 @@ export interface ModelPricing extends PriceSet {
   modelId: string;
   displayName: string;
   tier: LineupPosition;
-  /** Legacy models can be selected as "what I use today" but are never recommended. */
-  status: "current" | "legacy";
+  /**
+   * Legacy models can be selected as "what I use today" but are never recommended. Preview
+   * models can appear as options (badged) but are never the default pick.
+   */
+  status: "current" | "legacy" | "preview";
   contextWindow: number;
   caching: CachingMode;
   /** Prefixes shorter than this are never cached. Undefined = provider doesn't publish one. */
@@ -161,6 +164,11 @@ export interface ModelOption {
   savingPct: number;
   /** What you give up or have to do to switch. */
   tradeOffs: string[];
+  /** Artificial Analysis Intelligence Index of today's model and this one, when both are scored. */
+  qualityScore?: { from: number; to: number };
+  /** No benchmark score for one of the two models: the tier is our reading of provider docs. */
+  judgment: boolean;
+  preview: boolean;
 }
 
 export interface LineResult {

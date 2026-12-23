@@ -127,9 +127,9 @@ export default function SourcesPage() {
             Quality ratings
           </h2>
           <p className="mt-3 max-w-[65ch] text-muted">
-            Rated per task: 1 = frontier, 2 = solid, 3 = adequate, 4 = not suitable. &ldquo;Must
-            stay frontier&rdquo; accepts tier 1, &ldquo;good enough&rdquo; tier 1–2, &ldquo;cheapest
-            that works&rdquo; tier 1–3. A model’s overall level comes from its{" "}
+            Rated per task: 1 = frontier, 2 = solid, 3 = adequate, 4 = not suitable. &ldquo;Top
+            models only&rdquo; accepts tier 1 (and a score of 55+), &ldquo;good enough&rdquo; tier
+            1–2, &ldquo;cheapest that works&rdquo; tier 1–3. A model’s overall level comes from its{" "}
             <strong className="text-ink">Artificial Analysis Intelligence Index</strong> (checked{" "}
             {formatDate(BENCHMARK_CHECKED)}): 55+ frontier, 45–54 mid, 35–44 strong value, under 35
             small. How a level splits across tasks is our stated rule, and models with no current

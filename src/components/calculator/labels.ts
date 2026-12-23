@@ -12,8 +12,8 @@ export const TASK_OPTIONS: { value: TaskType; label: string }[] = [
 export const QUALITY_OPTIONS: { value: QualityRequirement; label: string; help: string }[] = [
   {
     value: "must_stay_frontier",
-    label: "Must stay frontier",
-    help: "Only top-tier models for this task. No downgrades, no routing.",
+    label: "Top models only",
+    help: "Only models scoring 55+ on the Artificial Analysis Intelligence Index. No routing.",
   },
   {
     value: "good_enough",
