@@ -26,6 +26,19 @@ export function LoopVideo({ src, poster, label, className, eager = false }: Loop
   const near = useInView(ref, { margin: "300px 0px", once: true });
   const visible = useInView(ref, { amount: 0.2 });
   const [failed, setFailed] = useState(false);
+  // An eager (above-the-fold) film still waits for the page's own load, so it doesn't compete
+  // with the scripts and fonts the first paint needs. The poster shows until then.
+  const [pageLoaded, setPageLoaded] = useState(false);
+  useEffect(() => {
+    if (!eager) return;
+    const go = () => setPageLoaded(true);
+    if (document.readyState === "complete") {
+      const t = setTimeout(go, 0);
+      return () => clearTimeout(t);
+    }
+    window.addEventListener("load", go, { once: true });
+    return () => window.removeEventListener("load", go);
+  }, [eager]);
 
   useEffect(() => {
     const video = ref.current;
@@ -35,18 +48,26 @@ export function LoopVideo({ src, poster, label, className, eager = false }: Loop
   }, [visible, reduced]);
 
   if (reduced || failed) {
-    // eslint-disable-next-line @next/next/no-img-element -- static poster, already sized
-    return <img src={poster} alt={label} className={cx("block w-full", className)} />;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- static poster, already sized
+      <img
+        src={poster}
+        alt={label}
+        loading={eager ? "eager" : "lazy"}
+        className={cx("block w-full", className)}
+      />
+    );
   }
 
   return (
     <video
       ref={ref}
       className={cx("block w-full bg-cover bg-center", className)}
-      style={{ backgroundImage: `url(${poster})` }}
-      poster={poster}
+      // Posters aren't lazy on <video>, so below-the-fold ones wait until the video is near.
+      style={eager || near ? { backgroundImage: `url(${poster})` } : undefined}
+      poster={eager || near ? poster : undefined}
       onError={() => setFailed(true)}
-      src={eager || near ? src : undefined}
+      src={(eager ? pageLoaded : near) ? src : undefined}
       preload={eager ? "auto" : "none"}
       autoPlay={eager}
       muted

@@ -152,6 +152,23 @@ Supabase, the Groq key and Resend (test sender) are now configured in Vercel pro
 - **Found and reverted:** skipping the bar animation by checking reduced motion in render caused a hydration mismatch (the server can't know the preference). MotionConfig already makes those animations instant for reduced-motion users.
 - TESTS.md's per-test table is now generated from Vitest's own report (`npm run gen:tests-doc`).
 
+### Performance: hydration cut, measured (evening)
+
+Lighthouse mobile (v12, simulated throttling) against a local production build (`next build && next start`), three runs each, medians:
+
+|                          | Before | After  |
+| ------------------------ | ------ | ------ |
+| Performance score        | 68     | 85     |
+| Total Blocking Time      | 814 ms | 248 ms |
+| Largest Contentful Paint | 4.18 s | 3.59 s |
+| JavaScript transferred   | 287 KB | 238 KB |
+| Cumulative Layout Shift  | 0      | 0      |
+
+- **What was slow:** 2.2 s of script time in React DOM's own chunk, i.e. hydration, not any one library. The calculator (form, engine, catalog, validation) was the biggest thing being hydrated, and it sits far below the fold.
+- **Changes:** the calculator now loads client-side only, as the visitor scrolls within 1,200px of it (`LazyCalculator`, with a placeholder of the same height); the results code loads on the first Calculate; the hero film starts downloading after the page's `load` event; video posters below the fold wait until the video is near, because a `<video>` poster isn't lazy.
+- **Checked it still works** (headless Edge, production build): not mounted at load, mounted while scrolling, `/#calculate` mounts it and lands at the right offset, Calculate shows $1,058 → $29.22, no console errors, layout shift while scrolling the whole page 0.042.
+- **Still on the table:** LCP is the hero heading and is mostly bounded by the remaining hydration (story section, header) and the render-blocking stylesheet (~110 ms). Next would be WebP/AVIF posters (Lighthouse estimates ~300 ms) and trimming unused JS (~450 ms est.).
+
 ### Open items
 
 - Minimum cacheable length is unpublished for Mistral, DeepSeek, Groq, Together and Gemini Flash-Lite (TODO_VERIFY).

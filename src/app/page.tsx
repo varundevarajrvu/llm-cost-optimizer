@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calculator } from "@/components/calculator/Calculator";
+import { LazyCalculator } from "@/components/calculator/LazyCalculator";
 import { HashScroll } from "@/components/HashScroll";
 import { Header } from "@/components/landing/Header";
 import { HeroPreview } from "@/components/landing/HeroPreview";
@@ -141,7 +141,7 @@ export default function Home() {
           <div className="page">
             <SectionHead eyebrow="Calculator" title="What does your workload cost?" />
             <div className="mt-10">
-              <Calculator aiEnabled={aiEnabled} sharingEnabled={sharingEnabled} />
+              <LazyCalculator aiEnabled={aiEnabled} sharingEnabled={sharingEnabled} />
             </div>
           </div>
         </section>

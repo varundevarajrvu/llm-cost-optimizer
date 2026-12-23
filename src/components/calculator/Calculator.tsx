@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, LayoutGroup, motion, useInView } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { analyzeWorkload } from "@/engine/analyze";
@@ -25,10 +26,14 @@ import {
 import { PRESETS } from "@/content/presets";
 import { LeadForm } from "../results/LeadForm";
 import { PriceAlertForm } from "../results/PriceAlertForm";
-import { ResultsView } from "../results/ResultsView";
 import { ShareBar } from "../results/ShareBar";
 import { Button, Card, cx } from "../ui";
 import { IntakePanel } from "./IntakePanel";
+
+// Results (chart, per-line breakdown, explanations) are only needed after the first Calculate.
+const ResultsView = dynamic(() => import("../results/ResultsView").then((m) => m.ResultsView), {
+  loading: () => <div aria-hidden className="h-96 animate-pulse rounded-[10px] bg-line/40" />,
+});
 import { LineCard } from "./LineCard";
 
 type Mode = "plain" | "manual";
