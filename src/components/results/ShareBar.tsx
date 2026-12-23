@@ -11,6 +11,8 @@ interface ShareBarProps {
   monthlySavingsMicros: number;
   /** Shown instead of the buttons when the link isn't ready or sharing is unavailable. */
   status?: string;
+  /** Off on the report page itself, where "open report page" would link to where you are. */
+  showOpenLink?: boolean;
 }
 
 function shareText(monthly: number): string {
@@ -19,7 +21,12 @@ function shareText(monthly: number): string {
     : "Checked our LLM spend against every major provider’s current prices:";
 }
 
-export function ShareBar({ url, monthlySavingsMicros, status }: ShareBarProps) {
+export function ShareBar({
+  url,
+  monthlySavingsMicros,
+  status,
+  showOpenLink = true,
+}: ShareBarProps) {
   const [copied, setCopied] = useState(false);
 
   if (!url) {
@@ -69,15 +76,17 @@ export function ShareBar({ url, monthlySavingsMicros, status }: ShareBarProps) {
           )}
         </AnimatePresence>
       </Button>
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener"
-        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line bg-surface px-5 text-base font-medium text-ink hover:bg-bg"
-      >
-        <ExternalLink size={16} aria-hidden /> Open report page
-        <span className="sr-only">(opens in a new tab)</span>
-      </a>
+      {showOpenLink && (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line bg-surface px-5 text-base font-medium text-ink hover:bg-bg"
+        >
+          <ExternalLink size={16} aria-hidden /> Open report page
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      )}
       <a
         href={x}
         target="_blank"

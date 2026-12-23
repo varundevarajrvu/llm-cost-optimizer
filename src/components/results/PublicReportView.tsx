@@ -44,10 +44,10 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
           )}
         </p>
         <Link
-          href="/#calculate"
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[10px] bg-lime px-5 font-semibold text-spruce hover:bg-[#d6f88f]"
+          href="/"
+          className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-[10px] bg-lime px-6 text-base font-semibold text-spruce hover:bg-[#d6f88f]"
         >
-          Run your own numbers <ArrowRight size={16} aria-hidden />
+          Check your own LLM bill <ArrowRight size={16} aria-hidden />
         </Link>
       </div>
 
@@ -107,6 +107,7 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
 
       <ResultsView
         result={report.result}
+        showEditInputs={false}
         efficientSlot={
           <Link href="/#calculate" className="text-sm font-semibold text-accent underline">
             Check your own stack
@@ -124,7 +125,11 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
 
       <Card className="flex flex-col gap-4 p-5 sm:p-6">
         <h2 className="text-sm font-semibold text-ink">Share this report</h2>
-        <ShareBar url={url} monthlySavingsMicros={totals.monthlySavingsMicros} />
+        <ShareBar
+          url={url}
+          monthlySavingsMicros={totals.monthlySavingsMicros}
+          showOpenLink={false}
+        />
       </Card>
     </div>
   );

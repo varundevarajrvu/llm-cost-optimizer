@@ -3,6 +3,7 @@ import { HERO_WORKLOAD } from "@/content/examples";
 import { analyzeWorkload } from "@/engine/analyze";
 import { DEMO_REPORT_ID, demoReport } from "@/server/demo-report";
 import { loadPublicReport } from "@/server/load-report";
+import { buildReport, toPublicReport } from "@/server/reports";
 
 /** Any key that could carry a person's details, anywhere in the object. */
 function piiKeys(value: unknown, path = ""): string[] {
@@ -22,5 +23,19 @@ describe("the /r/demo example report", () => {
 
   it("carries no email, company or other contact fields", () => {
     expect(piiKeys(demoReport())).toEqual([]);
+  });
+});
+
+describe("public report pages", () => {
+  it("expose no contact details, even if a stored record ever carried them", () => {
+    const stored = {
+      ...buildReport(HERO_WORKLOAD),
+      email: "someone@example.com",
+      company: "Acme",
+      role: "CTO",
+      spendBand: "$1k–$5k",
+      wantsCall: true,
+    };
+    expect(piiKeys(toPublicReport(stored))).toEqual([]);
   });
 });

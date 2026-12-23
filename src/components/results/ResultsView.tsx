@@ -30,9 +30,16 @@ interface ResultsViewProps {
   efficientSlot?: React.ReactNode;
   /** Shown in the Meterline card (book a call). */
   meterlineSlot?: React.ReactNode;
+  /** The calculator's own results can jump back to the inputs; a shared report has none. */
+  showEditInputs?: boolean;
 }
 
-export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsViewProps) {
+export function ResultsView({
+  result,
+  efficientSlot,
+  meterlineSlot,
+  showEditInputs = true,
+}: ResultsViewProps) {
   const { totals } = result;
   return (
     <div className="flex flex-col gap-8" aria-live="polite">
@@ -68,7 +75,7 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
         </div>
       </div>
 
-      <NextSteps result={result} />
+      <NextSteps result={result} showEditInputs={showEditInputs} />
 
       {/* Teams saving $1,000+/mo are who Meterline can help most, so the offer sits right under
           the headline numbers. It's still kept apart from the free savings, never added to them. */}
@@ -132,7 +139,13 @@ export function ResultsView({ result, efficientSlot, meterlineSlot }: ResultsVie
 }
 
 /** What to do with the result: copy it, print it, or go back and change the inputs. */
-function NextSteps({ result }: { result: WorkloadResult }) {
+function NextSteps({
+  result,
+  showEditInputs,
+}: {
+  result: WorkloadResult;
+  showEditInputs: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   const { totals } = result;
   const summary = [
@@ -162,9 +175,11 @@ function NextSteps({ result }: { result: WorkloadResult }) {
       <button type="button" onClick={() => window.print()} className={btn}>
         Print or save as PDF
       </button>
-      <a href="#calculate" className={btn}>
-        Edit inputs ↑
-      </a>
+      {showEditInputs && (
+        <a href="#calculate" className={btn}>
+          Edit inputs ↑
+        </a>
+      )}
     </div>
   );
 }
