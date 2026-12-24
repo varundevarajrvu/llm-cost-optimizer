@@ -44,3 +44,20 @@
 **Learned:** Don't let an LLM do arithmetic. The same kind of sentence came back 30× apart, so the per-night conversion now happens in code.
 **Stuck on:** Groq's free tier only allows a few AI requests a minute, so a burst of testers can hit the fallback message. Not fixed yet.
 **Tomorrow:** Customer calls, one change based on what they say, and the demo video.
+
+## Day 4 — 2026-12-24
+
+**Hours worked:** 6
+**Shipped today:**
+
+- Model-switch advice now backed by benchmark scores: no switch more than 8 Intelligence Index points down, preview models never picked
+- Three answers per line (Safe, Low risk, Needs testing) instead of one risky pick
+- 24 Dec price check: added Claude Opus 5.6, Sonnet 5.6, Mythos 5.2 and Haiku 4.5; Mistral 5 marked preview; DeepSeek off-peak pricing
+- A dated price-change log on /sources, and CI fails once any price is over 30 days old
+- Backup AI provider for plain-English input, and an honest "busy" message instead of blaming the user
+- Each guessed field now says what was assumed
+- RETRO Q3 rewritten around the real intake failure
+
+**Learned:** Cost advice is only as good as the benchmark behind it. A cheaper model that drops 15 points on coding isn't a saving, it's a bug report waiting to happen.
+**Stuck on:** Zero customer conversations so far. The product is honest now, but I haven't heard from anyone who'd actually pay for it.
+**Tomorrow:** Book the 3 customer conversations, review the full diff and merge fix/review-2026-12-23 into main, then start the demo video with the new hero numbers.
