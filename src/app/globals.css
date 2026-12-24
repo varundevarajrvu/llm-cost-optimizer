@@ -114,6 +114,11 @@ dd {
   border-radius: 6px;
 }
 
+/* A field whose wrapper draws the ring (focus-within) gets one ring, not two. */
+.ring-wrap :focus-visible {
+  outline: none;
+}
+
 /* Lever clips: fade the top edge so tall objects melt into the card instead of being cut. */
 .lever-clip {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);

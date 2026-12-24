@@ -347,13 +347,15 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
       <Card ref={formRef} className="scroll-mt-24 p-5 sm:p-8">
         {aiEnabled && <ModeTabs mode={mode} onChange={setMode} />}
 
-        <div className={aiEnabled ? "mt-6" : undefined}>
-          <AnimatePresence mode="wait" initial={false}>
+        {/* Both panels share one grid cell, so switching tabs crossfades instead of blanking. */}
+        <div className={`grid ${aiEnabled ? "mt-6" : ""}`}>
+          <AnimatePresence initial={false}>
             <motion.div
               key={mode}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
+              className="[grid-area:1/1]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, pointerEvents: "none" }}
               transition={{ duration: 0.18 }}
               role={aiEnabled ? "tabpanel" : undefined}
               id={`panel-${mode}`}

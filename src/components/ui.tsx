@@ -236,7 +236,7 @@ export function PercentInput({
           onChange={(e) => set(Number(e.target.value))}
           className="h-1.5 flex-1 cursor-pointer accent-[var(--accent)]"
         />
-        <div className="flex h-11 w-24 items-center rounded-[10px] border border-line bg-surface px-3 focus-within:outline-2 focus-within:outline-[var(--focus)]">
+        <div className="ring-wrap flex h-11 w-24 items-center rounded-[10px] border border-line bg-surface px-3 focus-within:outline-2 focus-within:outline-[var(--focus)]">
           <input
             id={id}
             inputMode="numeric"
