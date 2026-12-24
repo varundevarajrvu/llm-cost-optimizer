@@ -35,7 +35,7 @@ flowchart LR
 ## Data flow: plain English to shared report
 
 1. **Describe.** The user types a description (≤2,000 chars, enforced in the textarea and again on the server).
-2. **Intake** (`/api/intake`): honeypot check → per-IP rate limit (5/min, 30/day) → identical-input cache → daily spend cap → one LLM call with a strict JSON schema and a 12 s timeout → every field re-validated with Zod (`src/intake/normalize.ts`). Bad fields get defaults marked _inferred_; unusable output returns a reason and the UI switches to the manual form with an inline notice.
+2. **Intake** (`/api/intake`): honeypot check → per-IP rate limit (5/min, 30/day) → identical-input cache → daily spend cap → one LLM call with a strict JSON schema and a 12 s timeout (if the provider is busy (429/5xx) or times out and `LLM_FALLBACK_*` is set, one retry on the backup provider; if every provider is busy the user sees "busy", never our own "rate limited") → every field re-validated with Zod (`src/intake/normalize.ts`). Bad fields get defaults marked _inferred_; unusable output returns a reason and the UI switches to the manual form with an inline notice.
 3. **Review.** Extracted lines land in the form with "inferred" pills. Editing a field clears its pill. Nothing is calculated yet.
 4. **Calculate.** The browser validates each line with the shared Zod schema and runs the engine locally, so results are instant and work with AI off.
 5. **Save/share** (`/api/report`): the server re-validates and **recomputes** everything with the same engine (a client can't store made-up numbers), assigns a random 12-character id, and stores `{lines, result, pricingVersion}`. No contact details are in this record.

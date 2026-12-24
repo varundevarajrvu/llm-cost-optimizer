@@ -37,10 +37,13 @@ const GOOD_OUTPUT = {
   ],
 };
 
-function mockLlm(reply: string | (() => Promise<never>)): IntakeLlm & { calls: string[] } {
+function mockLlm(
+  reply: string | (() => Promise<never>),
+  model = "openai/gpt-oss-20b",
+): IntakeLlm & { calls: string[] } {
   const calls: string[] = [];
   return {
-    model: "openai/gpt-oss-20b",
+    model,
     calls,
     complete: vi.fn(async (_system: string, user: string) => {
       calls.push(user);
@@ -155,11 +158,12 @@ describe("intake: guards and provider failures", () => {
     expect(llm.calls).toHaveLength(0);
   });
 
-  it("maps timeouts and provider rate limits to clear fallback reasons", async () => {
+  it("maps timeouts and a busy provider to clear fallback reasons", async () => {
     const timeout = mockLlm(() => Promise.reject(new LlmTimeoutError("slow")));
     expect(await runIntake(DESCRIPTION, timeout)).toMatchObject({ reason: "timeout" });
+    // The provider's 429 is our capacity, not the user's fault: "busy", never "rate_limited".
     const limited = mockLlm(() => Promise.reject(new LlmHttpError(429, "slow down")));
-    expect(await runIntake(DESCRIPTION, limited)).toMatchObject({ reason: "rate_limited" });
+    expect(await runIntake(DESCRIPTION, limited)).toMatchObject({ reason: "busy" });
     const down = mockLlm(() => Promise.reject(new Error("ECONNRESET")));
     expect(await runIntake(DESCRIPTION, down)).toMatchObject({ reason: "provider_error" });
   });
@@ -224,5 +228,68 @@ describe("intake: guesses always show as inferred (v4)", () => {
   it("tells the model about agents and stated percentages", () => {
     expect(INTAKE_SYSTEM_PROMPT).toContain("a coding agent");
     expect(INTAKE_SYSTEM_PROMPT).toMatch(/inferred=true unless the text gives this percentage/);
+  });
+});
+
+describe("intake: backup provider", () => {
+  const ok = () => JSON.stringify(GOOD_OUTPUT);
+  const busy =
+    (status = 429) =>
+    () =>
+      Promise.reject(new LlmHttpError(status, "busy"));
+
+  it("doesn't call the backup when the primary answers", async () => {
+    const primary = mockLlm(ok());
+    const fallback = mockLlm(ok(), "openai/gpt-oss-120b");
+    const r = await runIntake(DESCRIPTION, primary, fallback);
+    expect(r).toMatchObject({ ok: true, provider: "primary" });
+    expect(fallback.calls).toHaveLength(0);
+  });
+
+  it("retries once on the backup after a 429, a 5xx or a timeout", async () => {
+    for (const failure of [busy(429), busy(503), () => Promise.reject(new LlmTimeoutError("x"))]) {
+      const primary = mockLlm(failure);
+      const fallback = mockLlm(ok(), "openai/gpt-oss-120b");
+      const r = await runIntake(DESCRIPTION, primary, fallback);
+      expect(r).toMatchObject({ ok: true, provider: "fallback" });
+      expect(primary.calls).toHaveLength(1);
+      expect(fallback.calls).toHaveLength(1);
+    }
+  });
+
+  it("prices the answer with the model that gave it", async () => {
+    const r = await runIntake(DESCRIPTION, mockLlm(busy()), mockLlm(ok(), "openai/gpt-oss-120b"));
+    // 3,000 in × $0.33 + 600 out × $0.71 per 1M (GPT-OSS 120B on Groq) = 990 + 426.
+    expect(r.costMicros).toBe(1416);
+  });
+
+  it("counts a timed-out primary toward the spend cap as well", async () => {
+    const timeout = () => Promise.reject(new LlmTimeoutError("slow"));
+    const r = await runIntake(DESCRIPTION, mockLlm(timeout), mockLlm(ok(), "openai/gpt-oss-120b"));
+    expect(r.ok).toBe(true);
+    expect(r.costMicros).toBeGreaterThan(1416);
+    expect(r.inputTokens).toBeGreaterThan(3000);
+  });
+
+  it("says 'busy' when every configured provider is busy, after exactly one retry", async () => {
+    const primary = mockLlm(busy());
+    const fallback = mockLlm(busy(), "openai/gpt-oss-120b");
+    const r = await runIntake(DESCRIPTION, primary, fallback);
+    expect(r).toMatchObject({ ok: false, reason: "busy", provider: "fallback" });
+    expect(r.ok === false && r.message).toBe(
+      "Our AI helper is busy right now. Try again in a minute, or fill in the details below.",
+    );
+    expect(primary.calls.length + fallback.calls.length).toBe(2);
+  });
+
+  it("says 'busy' when there is no backup and the primary returns 429", async () => {
+    expect(await runIntake(DESCRIPTION, mockLlm(busy()))).toMatchObject({ reason: "busy" });
+  });
+
+  it("doesn't retry a request the provider rejected for another reason", async () => {
+    const fallback = mockLlm(ok(), "openai/gpt-oss-120b");
+    const r = await runIntake(DESCRIPTION, mockLlm(busy(400)), fallback);
+    expect(r).toMatchObject({ ok: false, reason: "provider_error" });
+    expect(fallback.calls).toHaveLength(0);
   });
 });

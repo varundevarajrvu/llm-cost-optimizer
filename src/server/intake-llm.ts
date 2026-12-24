@@ -16,3 +16,15 @@ export function intakeLlmFromEnv(): IntakeLlm | null {
     timeoutMs: INTAKE_TIMEOUT_MS,
   });
 }
+
+/**
+ * Optional backup provider, tried once when the primary is busy or times out. Off unless all three
+ * of LLM_FALLBACK_BASE_URL, LLM_FALLBACK_API_KEY and LLM_FALLBACK_MODEL are set (and intake is on).
+ */
+export function fallbackLlmFromEnv(): IntakeLlm | undefined {
+  const baseUrl = process.env.LLM_FALLBACK_BASE_URL;
+  const apiKey = process.env.LLM_FALLBACK_API_KEY;
+  const model = process.env.LLM_FALLBACK_MODEL;
+  if (!aiIntakeEnabled() || !baseUrl || !apiKey || !model) return undefined;
+  return new OpenAiCompatibleLlm({ baseUrl, apiKey, model, timeoutMs: INTAKE_TIMEOUT_MS });
+}

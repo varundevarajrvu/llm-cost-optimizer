@@ -28,16 +28,17 @@ Without any env vars the calculator works fully: AI intake is off and reports/le
 
 ### Environment variables
 
-| Variable                                    | Needed for                             | Notes                                                                                          |
-| ------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                      | share links, emails, OG images         | e.g. `https://llm-cost-optimizer-tau.vercel.app`                                               |
-| `AI_INTAKE_ENABLED`                         | plain-English input                    | `true` to enable; also needs `LLM_API_KEY`                                                     |
-| `LLM_API_KEY`                               | plain-English input                    | any OpenAI-compatible provider                                                                 |
-| `LLM_BASE_URL`, `LLM_MODEL`                 | plain-English input                    | default Groq + `openai/gpt-oss-20b`                                                            |
-| `LLM_DAILY_SPEND_CAP_USD`                   | spend cap                              | default `2`                                                                                    |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | reports, leads, alerts, rate limits    | server-side only; run `supabase/migrations/0001_init.sql` once                                 |
-| `RESEND_API_KEY`, `EMAIL_FROM`              | emailing the report link               | this deployment uses Resend's test sender, which only delivers to the account owner; see below |
-| `RATE_LIMIT_SALT`                           | hashing IPs, signing unsubscribe links | any random string; `UNSUBSCRIBE_SECRET` (optional) signs unsubscribe links separately          |
+| Variable                                                              | Needed for                             | Notes                                                                                                           |
+| --------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                                | share links, emails, OG images         | e.g. `https://llm-cost-optimizer-tau.vercel.app`                                                                |
+| `AI_INTAKE_ENABLED`                                                   | plain-English input                    | `true` to enable; also needs `LLM_API_KEY`                                                                      |
+| `LLM_API_KEY`                                                         | plain-English input                    | any OpenAI-compatible provider                                                                                  |
+| `LLM_BASE_URL`, `LLM_MODEL`                                           | plain-English input                    | default Groq + `openai/gpt-oss-20b`                                                                             |
+| `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL` | optional                               | backup provider for plain-English input, tried once if the main one is busy or times out; all three must be set |
+| `LLM_DAILY_SPEND_CAP_USD`                                             | spend cap                              | default `2`                                                                                                     |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                           | reports, leads, alerts, rate limits    | server-side only; run `supabase/migrations/0001_init.sql` once                                                  |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                        | emailing the report link               | this deployment uses Resend's test sender, which only delivers to the account owner; see below                  |
+| `RATE_LIMIT_SALT`                                                     | hashing IPs, signing unsubscribe links | any random string; `UNSUBSCRIBE_SECRET` (optional) signs unsubscribe links separately                           |
 
 ### Email delivery (a known limit of this deployment)
 
