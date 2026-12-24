@@ -83,7 +83,7 @@ export async function runIntake(text: string, llm: IntakeLlm): Promise<IntakeRes
     inputTokens: completion.inputTokens,
     outputTokens: completion.outputTokens,
   };
-  const normalized = normalizeIntake(completion.text);
+  const normalized = normalizeIntake(completion.text, trimmed);
   if (!normalized.ok) {
     return fail(normalized.reason === "no_workload" ? "no_workload" : "invalid_output", usage);
   }

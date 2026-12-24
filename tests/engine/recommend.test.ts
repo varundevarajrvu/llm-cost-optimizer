@@ -224,3 +224,49 @@ describe("quality gap: benchmark scores back up the tiers", () => {
     expect(r.options.every((o) => o.judgment && o.qualityScore === undefined)).toBe(true);
   });
 });
+
+describe("the reason when the current model stays", () => {
+  it("says a cheaper model is within 5% instead of calling the current one the cheapest", () => {
+    // Near costs 3% less than Big at the same tier: below the 5% bar for a switch.
+    const near = {
+      ...BIG,
+      modelId: "near",
+      displayName: "Near",
+      inputPer1M: 9.7,
+      outputPer1M: 29.1,
+      cacheReadPer1M: 0.97,
+      cacheWritePer1M: 12.125,
+    };
+    const tiers = fixtureCatalog().tierOf;
+    const cat = makeCatalog(
+      [BIG, near],
+      (id, task) => tiers(id === "near" ? "big" : id, task),
+      "test",
+    );
+    const r = analyzeLine(line({ quality: "good_enough" }), cat);
+    expect(r.strategy.kind).toBe("keep");
+    expect(r.reason).toMatch(
+      /^Within 5% of the cheapest option \(\$[\d,.]+\/mo on Near\), so not worth a switch\./,
+    );
+    expect(r.reason).not.toContain("already the cheapest");
+  });
+
+  it("names a cheaper preview model rather than calling the current one the cheapest", () => {
+    const preview = { ...SMALL, status: "preview" as const };
+    const r = analyzeLine(
+      line({ modelId: "mid", quality: "cheapest_that_works" }),
+      fixtureCatalog([BIG, MID, preview]),
+    );
+    expect(r.strategy.kind).toBe("keep");
+    expect(r.reason).toMatch(/^Small would cost less .* but is still in preview/);
+  });
+
+  it("calls the current model the cheapest only when nothing cheaper exists", () => {
+    const r = analyzeLine(
+      line({ modelId: "small", quality: "cheapest_that_works" }),
+      fixtureCatalog(),
+    );
+    expect(r.strategy.kind).toBe("keep");
+    expect(r.reason).toContain("Small is already the cheapest");
+  });
+});

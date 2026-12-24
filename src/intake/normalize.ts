@@ -31,14 +31,32 @@ const MAX_PREFIX_PCT = 95;
 
 const REPAIRED = "We couldn't read a sensible value here, so we used a default. Please check it.";
 
+/** Shown when a percentage was guessed and the model gave no reason of its own. */
+const GUESSED_PCT: Record<"prefixPct" | "batchPct", string> = {
+  prefixPct: "Guessed: how much of each request repeats (system prompt, fixed instructions).",
+  batchPct: "Guessed: the share of requests that can wait up to 24 hours.",
+};
+
+/** A percentage counts as stated only if the description actually says it ("60%", "60 percent"). */
+function statesPct(description: string, value: number): boolean {
+  return new RegExp(`(^|[^\\d.])${value}\\s*(%|per\\s?cent)`, "i").test(description);
+}
+
+const AGENT_LABEL = /\bagents?\b/i;
+const CODING_AGENT = /\b(coding|code|dev(eloper)?|software|swe)[\s-]+agents?\b/i;
+const AGENTIC_REASON =
+  "Described as an agent: priced as multi-step agent work (tool calls, several model calls per task), not one-shot code generation.";
+
 /**
  * Turn the model's raw text into form-ready lines, trusting nothing:
  * - not JSON / wrong shape / no lines → caller falls back to the manual form
  * - a single bad field (out of range, wrong type, unknown enum) → that field gets a default and
  *   is marked inferred with an explanation, the rest of the line is kept
  * - unknown model → left blank for the user to pick
+ * - a prefix or can-wait percentage the description doesn't state is marked inferred, whatever
+ *   the model says, and an "agent" is never priced as one-shot code generation
  */
-export function normalizeIntake(raw: string): NormalizeResult {
+export function normalizeIntake(raw: string, description = ""): NormalizeResult {
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -76,6 +94,11 @@ export function normalizeIntake(raw: string): NormalizeResult {
           `Capped at ${MAX_PREFIX_PCT}%: each user's own message is never repeated.`;
       } else if (wasInferred) {
         inferred[target] = reason || "Guessed from your description.";
+      } else if (
+        (name === "prefixPct" || name === "batchPct") &&
+        !statesPct(description, clean as number)
+      ) {
+        inferred[target] = reason || GUESSED_PCT[name];
       }
       (line as Record<string, unknown>)[target] = clean;
     }
@@ -96,6 +119,15 @@ export function normalizeIntake(raw: string): NormalizeResult {
       } else if (volume.data.inferred) {
         inferred.requestsPerMonth = volume.data.reason || "Guessed from your description.";
       }
+    }
+    // A coding agent calls tools and the model many times per task: agentic, not code generation.
+    const singleLine = envelope.data.lines.length === 1;
+    if (
+      line.taskType === "code_generation" &&
+      (AGENT_LABEL.test(line.label) || (singleLine && CODING_AGENT.test(description)))
+    ) {
+      line.taskType = "agentic_multistep";
+      inferred.taskType = AGENTIC_REASON;
     }
     line.inferred = inferred;
     return line;

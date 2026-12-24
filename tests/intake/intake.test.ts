@@ -180,3 +180,49 @@ describe("intake prompt consistency", () => {
     expect(INTAKE_SYSTEM_PROMPT).not.toMatch(/of 2,500 input tokens/);
   });
 });
+
+describe("intake: guesses always show as inferred (v4)", () => {
+  const one = (overrides: Record<string, unknown>) =>
+    JSON.stringify({ lines: [{ ...GOOD_OUTPUT.lines[0], ...overrides }] });
+
+  it("marks a prefix or can-wait percentage inferred unless the description states it", () => {
+    // The model claims both were stated; the description gives neither.
+    const r = normalizeIntake(one({ prefixPct: f(60), batchPct: f(0) }), DESCRIPTION);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.lines[0].inferred?.prefixPct).toMatch(/^Guessed/);
+    expect(r.lines[0].inferred?.batchPct).toMatch(/^Guessed/);
+  });
+
+  it("keeps a percentage the description does state", () => {
+    const text =
+      "Support bot, 40k chats a month, 60% of each prompt is the same, 0 percent can wait.";
+    const r = normalizeIntake(one({ prefixPct: f(60), batchPct: f(0) }), text);
+    if (!r.ok) throw new Error("expected lines");
+    expect(r.lines[0].inferred?.prefixPct).toBeUndefined();
+    expect(r.lines[0].inferred?.batchPct).toBeUndefined();
+    // "160%" is not "60%".
+    const r2 = normalizeIntake(one({ prefixPct: f(60) }), "a 160% increase");
+    if (!r2.ok) throw new Error("expected lines");
+    expect(r2.lines[0].inferred?.prefixPct).toBeTruthy();
+  });
+
+  it("prices a coding agent as agentic, not one-shot code generation", () => {
+    const agent = { label: f("Coding agent"), taskType: f("code_generation") };
+    const r = normalizeIntake(one(agent), "A coding agent on Sonnet, 5k tasks a month.");
+    if (!r.ok) throw new Error("expected lines");
+    expect(r.lines[0].taskType).toBe("agentic_multistep");
+    expect(r.lines[0].inferred?.taskType).toContain("agent");
+    // Plain code generation stays code generation.
+    const plain = { label: f("Autocomplete"), taskType: f("code_generation") };
+    const r2 = normalizeIntake(one(plain), "Code autocomplete on Sonnet, 1M requests a month.");
+    if (!r2.ok) throw new Error("expected lines");
+    expect(r2.lines[0].taskType).toBe("code_generation");
+    expect(r2.lines[0].inferred?.taskType).toBeUndefined();
+  });
+
+  it("tells the model about agents and stated percentages", () => {
+    expect(INTAKE_SYSTEM_PROMPT).toContain("a coding agent");
+    expect(INTAKE_SYSTEM_PROMPT).toMatch(/inferred=true unless the text gives this percentage/);
+  });
+});

@@ -2,6 +2,7 @@ import {
   COMMITTED_DISCOUNT,
   HIGH_SAVINGS_USD,
   HONEST_THRESHOLD_USD,
+  MIN_MODEL_CHANGE_SAVING,
   REALTIME_TASKS,
   routingShare,
   TOP_OPTIONS,
@@ -15,8 +16,8 @@ import {
   priceSetFor,
   strategyCostMicros,
 } from "./cost";
-import { usdToMicros } from "./money";
-import { chooseStrategy, MAX_TIER, rankOptions, type PricedStrategy } from "./recommend";
+import { formatUsd, usdToMicros } from "./money";
+import { bestRoute, chooseStrategy, MAX_TIER, rankOptions, type PricedStrategy } from "./recommend";
 import { lineBuckets, recommendationBucket } from "./buckets";
 import type {
   LeverKey,
@@ -311,10 +312,42 @@ function reasonFor(
     const share = `${line.easySharePct === undefined ? "an estimated " : "your "}${pctText(chosen.strategy.slices[1].share)}`;
     return `Keep ${cur.displayName} for hard requests and route ${share} of easy ${task.toLowerCase()} requests to ${target.displayName}; no full switch meets your bar for less.`;
   }
+  // Keeping the current model: only call it the cheapest when nothing cheaper exists.
+  const cheaper = cheaperThanKeep(catalog, line, chosen);
+  if (cheaper) {
+    const target = findModel(catalog, cheaper.strategy.slices.at(-1)!.modelId);
+    const name = target.displayName;
+    const where = cheaper.strategy.kind === "route" ? `routing easy requests to ${name}` : name;
+    const price = `${formatUsd(cheaper.bestMicros, { cents: true })}/mo`;
+    const calls = less > 0 ? " The savings come from how you call it." : "";
+    if (target.status === "preview") {
+      return `${name} would cost less (${price}) but is still in preview, so we don’t pick it for you; it’s listed under the options.${calls}`;
+    }
+    if (chosen.bestMicros - cheaper.bestMicros < chosen.bestMicros * MIN_MODEL_CHANGE_SAVING) {
+      return `Within 5% of the cheapest option (${price} on ${where}), so not worth a switch.${calls}`;
+    }
+    return `${where} would come to ${price}, but only with caching or batch, which work on ${cur.displayName} too; on price alone it costs more.${calls}`;
+  }
   if (less > 0) {
     return `${cur.displayName} is already the cheapest model that meets your bar for ${task.toLowerCase()}; the savings come from how you call it.`;
   }
   return `${cur.displayName} is already the cheapest way to run this line at your quality bar.`;
+}
+
+/** When the line keeps its model: the cheapest switch or route that would cost less, if any. */
+function cheaperThanKeep(
+  catalog: Catalog,
+  line: WorkloadLine,
+  keep: PricedStrategy,
+): PricedStrategy | undefined {
+  const others = rankOptions(catalog, line).filter(
+    (o) => o.strategy.slices[0].modelId !== line.modelId,
+  );
+  const route = bestRoute(catalog, line);
+  if (route) others.push(route);
+  return others
+    .filter((o) => o.bestMicros < keep.bestMicros)
+    .sort((a, b) => a.bestMicros - b.bestMicros)[0];
 }
 
 const ctxText = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : `${Math.round(n / 1000)}k`);
