@@ -41,6 +41,61 @@ const isSpecific = (reason: string) =>
 
 const count = (n: number) => n.toLocaleString("en-US");
 
+/** True if `text` contains the number n as a whole number ("30" is not found in "300"). */
+function hasNumber(text: string, n: number): boolean {
+  return [String(n), count(n), `${n / 1000}k`].some((s) =>
+    new RegExp(`(^|[^\\d.,])${s.replace(/[.,]/g, "\\$&")}(?![\\d])`, "i").test(text),
+  );
+}
+
+const TASK_WORDS: Record<DraftLine["taskType"], RegExp> = {
+  chat: /chat|assistant|conversation/i,
+  classification_extraction: /classif|extract|tagg|label/i,
+  summarisation: /summar/i,
+  code_generation: /\bcode|coding/i,
+  rag_qa: /\brag\b|q&a|question|document|retriev/i,
+  agentic_multistep: /agent/i,
+};
+
+const QUALITY_WORDS: Record<DraftLine["quality"], RegExp> = {
+  good_enough: /good enough/i,
+  must_stay_frontier: /frontier|top model|best model|critical/i,
+  cheapest_that_works: /cheapest|cheap|cost matters/i,
+};
+
+/**
+ * Keep the model's own reason only if it says what was assumed: the number, the label or the
+ * model's name. "Default for chat" or "No quality requirement stated" (both seen live) don't.
+ */
+function namesValue(name: LineFieldName, reason: string, line: DraftLine): boolean {
+  if (!isSpecific(reason)) return false;
+  switch (name) {
+    case "label":
+      return reason.toLowerCase().includes(line.label.toLowerCase());
+    case "model": {
+      const m = MODELS.find((x) => x.modelId === line.modelId);
+      const r = reason.toLowerCase();
+      return (
+        r.includes(line.modelId.toLowerCase()) || (!!m && r.includes(m.displayName.toLowerCase()))
+      );
+    }
+    case "avgInputTokens":
+      return hasNumber(reason, line.avgInputTokens);
+    case "avgOutputTokens":
+      return hasNumber(reason, line.avgOutputTokens);
+    case "taskType":
+      return TASK_WORDS[line.taskType].test(reason);
+    case "quality":
+      return QUALITY_WORDS[line.quality].test(reason);
+    case "prefixPct":
+      return hasNumber(reason, line.prefixPct);
+    case "batchPct":
+      return line.batchPct === 0
+        ? /\b(no|none|nothing|can'?t|cannot|live|real[- ]time)\b/i.test(reason)
+        : hasNumber(reason, line.batchPct);
+  }
+}
+
 /** What we assumed for a guessed field, in words, when the model's own reason doesn't say. */
 function assumedReason(name: LineFieldName, line: DraftLine): string {
   const task = TASK_LABEL[line.taskType].toLowerCase();
@@ -106,8 +161,8 @@ export function normalizeIntake(raw: string, description = ""): NormalizeResult 
   const lines = envelope.data.lines.slice(0, MAX_INTAKE_LINES).map((rawLine) => {
     const line: DraftLine = { ...defaultLine(), id: newLineId(), inferred: {} };
     const inferred: NonNullable<DraftLine["inferred"]> = {};
-    // Guessed fields whose reason we write ourselves, once the whole line is known.
-    const unexplained: LineFieldName[] = [];
+    // Guessed fields and the model's reason for each, judged once the whole line is known.
+    const guessed = new Map<LineFieldName, string>();
 
     for (const name of Object.keys(FIELD_TO_LINE) as LineFieldName[]) {
       const target = FIELD_TO_LINE[name];
@@ -133,8 +188,7 @@ export function normalizeIntake(raw: string, description = ""): NormalizeResult 
         wasInferred ||
         ((name === "prefixPct" || name === "batchPct") && !statesPct(description, clean as number))
       ) {
-        if (isSpecific(reason)) inferred[target] = reason;
-        else unexplained.push(name);
+        guessed.set(name, reason);
       }
       (line as Record<string, unknown>)[target] = clean;
     }
@@ -153,9 +207,11 @@ export function normalizeIntake(raw: string, description = ""): NormalizeResult 
         line.volumeAsStated = { value: volume.data.value, unit: u };
         inferred.requestsPerMonth = volumeExplanation(volume.data.value, u);
       } else if (volume.data.inferred) {
-        inferred.requestsPerMonth = isSpecific(volume.data.reason)
-          ? volume.data.reason
-          : `Not stated exactly: assumed about ${count(line.requestsPerMonth)} requests a month.`;
+        const said = volume.data.reason;
+        inferred.requestsPerMonth =
+          isSpecific(said) && hasNumber(said, volume.data.value)
+            ? volume.data.reason
+            : `Not stated exactly: assumed about ${count(line.requestsPerMonth)} requests a month.`;
       }
     }
     // A coding agent calls tools and the model many times per task: agentic, not code generation.
@@ -167,10 +223,10 @@ export function normalizeIntake(raw: string, description = ""): NormalizeResult 
       line.taskType = "agentic_multistep";
       inferred.taskType = AGENTIC_REASON;
     }
-    for (const name of unexplained) {
-      if (inferred[FIELD_TO_LINE[name]] === undefined) {
-        inferred[FIELD_TO_LINE[name]] = assumedReason(name, line);
-      }
+    for (const [name, reason] of guessed) {
+      const target = FIELD_TO_LINE[name];
+      if (inferred[target] !== undefined) continue; // e.g. the agent remap already explained it
+      inferred[target] = namesValue(name, reason, line) ? reason : assumedReason(name, line);
     }
     line.inferred = inferred;
     return line;

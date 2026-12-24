@@ -328,10 +328,41 @@ describe("intake: every guessed field says what was assumed", () => {
     }
   });
 
-  it("keeps the model's own reason when it is specific", () => {
-    const own = "Tagging is a simple task, so the cheapest model that works.";
-    const r = normalizeIntake(JSON.stringify({ lines: [lineWith(own)] }), "tagging");
+  it("replaces a reason that doesn't name the value (as seen live on 24 Dec)", () => {
+    // What the live model returned for "2 lakh chats a month on GPT-4o".
+    const live = {
+      ...lineWith(""),
+      label: f("Chat", true, "Not named, inferred as chat"),
+      avgInputTokens: f(1500, true, "Default chat input token estimate"),
+      avgOutputTokens: f(300, true, "Default chat output token estimate"),
+      quality: f("good_enough", true, "No quality requirement stated"),
+      prefixPct: f(30, true, "Default for chat"),
+      batchPct: f(0, true, "Live chat, no batching"),
+    };
+    const r = normalizeIntake(JSON.stringify({ lines: [live] }), "2 lakh chats a month on GPT-4o");
+    if (!r.ok) throw new Error("expected lines");
+    const why = r.lines[0].inferred!;
+    expect(why.avgInputTokens).toContain("about 1,500 input tokens");
+    expect(why.avgOutputTokens).toContain("about 300 output tokens");
+    expect(why.quality).toBe("No quality bar mentioned, so we assumed “Good enough”.");
+    expect(why.prefixPct).toContain("assumed 30% of each request repeats");
+    // These already say what was assumed, so the model's words stay.
+    expect(why.label).toBe("Not named, inferred as chat");
+    expect(why.batchPct).toBe("Live chat, no batching");
+  });
+
+  it("keeps the model's own reason when it names the value", () => {
+    const own = "No quality bar stated, so good enough is assumed.";
+    const r = normalizeIntake(
+      JSON.stringify({ lines: [{ ...lineWith(""), quality: f("good_enough", true, own) }] }),
+      "a support bot",
+    );
     if (!r.ok) throw new Error("expected lines");
     expect(r.lines[0].inferred?.quality).toBe(own);
+    // "30" is not "300": a prefix reason about 300 tokens doesn't count as naming 30%.
+    const near = { ...lineWith(""), prefixPct: f(30, true, "System prompt is about 300 tokens") };
+    const r2 = normalizeIntake(JSON.stringify({ lines: [near] }), "a support bot");
+    if (!r2.ok) throw new Error("expected lines");
+    expect(r2.lines[0].inferred?.prefixPct).toContain("assumed 30%");
   });
 });
