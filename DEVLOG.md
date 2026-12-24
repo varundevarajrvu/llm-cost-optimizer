@@ -176,3 +176,60 @@ Lighthouse mobile (v12, simulated throttling) against a local production build (
 - Lighthouse on the local production build: Accessibility 100, Best Practices 100, SEO 100, Performance 85. FCP/LCP 0.9 s, CLS 0.004, but TBT 590 ms and ~82 KiB of unused JS. Likely causes: Zod and the whole engine and catalog hydrate with the calculator, plus Motion. Next step: lazy-load the results half of the calculator and check whether `zod/mini` is enough on the client.
 - Vercel: the first CLI deploy built in 41 s; the next three sat in UNKNOWN with no logs and Vercel's status page showed no incident. Cause: commits were authored with an email that isn't on the GitHub account, so GitHub couldn't link them to a user (`author_login: null`), and Vercel's Hobby plan wouldn't deploy them from the private repo. Switched the repo to the RVU email (the one verified on GitHub) and rewrote the 23 commits' author email only: dates and messages are unchanged (diffed before and after). The next push deployed in under a minute.
 - Screenshots and demo video for the README.
+
+## 2026-12-24
+
+### Review fixes (branch `fix/review-2026-12-23`, one commit per item)
+
+An outside review on 23 Dec found that a coding agent on Claude Sonnet 5.5 (Artificial Analysis index 52) was told to move to Mistral 5 Flash (index 37, Public Preview). Items 1–3 were done late on the 23rd; 4–6 and the polish today.
+
+- **Item 3, privacy.** Calculate no longer creates a public report. A report is made only when the user shares or emails, once per set of lines and name setting (`src/lib/report-link.ts`), and two quick clicks share one request. "Hide line names" is on by default, and the "book a call" box is never pre-ticked.
+- **Item 1, switches backed by benchmarks.** A switch can't drop more than 8 Intelligence Index points (`MAX_INDEX_DROP`), except under "cheapest that works", where the user asked for exactly that. "Top models only" (was "Must stay frontier") needs index 55+, or the current model's score if that is lower. Preview models can be listed with a badge but are never the pick or a routing target. Options show their index, or "judgment" when there is no score.
+- **Item 2, three answers per line.** Safe (keep the model, use caching and batch), Low risk (a cheaper scored model from the same provider, 5%+ below safe) and Needs testing (a route, another provider or an unscored model), shown safest first. Totals fall back to the safer answer when a line has none. Old stored reports get the buckets backfilled when opened.
+- **Unscored models (Varun's call):** not blocked, but always Needs testing, never Low risk.
+- **Item 4, catalogue.** Added Claude Opus 5.6, Sonnet 5.6, Mythos 5.2 (preview, limited availability) and Haiku 4.5. Mistral 5 Flash and Nano are now preview. DeepSeek's off-peak half price applies to requests that can wait. Costs within 1% go to the higher-scored model. 27 models; generated docs regenerated.
+- **Item 5, price freshness.** A dated price-change log on `/sources` (`src/data/price-changes.ts`), and `check-docs` fails CI once any row is more than 30 days old (`src/data/freshness.ts`).
+- **Item 6, honesty.**
+  - When the current model stays, the reason no longer says "already the cheapest" unless it is. A cheaper option within 5% is named with its price ("Within 5% of the cheapest option ($X/mo on …), so not worth a switch."), and so is a cheaper preview model.
+  - Intake v4: a coding agent is `agentic_multistep`, and prefix and can-wait percentages are inferred unless the text states them. `normalize.ts` enforces both whatever the model returns. TESTS.md's hand-written summary was rewritten: it still said 69 tests and the old hero numbers.
+- **Polish.** The calculator tabs crossfade instead of blanking between panels. The % fields have one focus ring, not two: the global `:focus-visible` outline isn't in a CSS layer, so it beat Tailwind's `outline-none`. On phones, How it works and FAQ sit behind a Menu button. Not checked in a browser yet (low memory on this laptop); lint, typecheck and tests pass.
+
+### VERIFY results (official pages, 24 Dec)
+
+- **Anthropic:**
+  - Opus 5.6: $4 in / $20 out, cache read $0.20, write $5.
+  - Sonnet 5.6: $2 / $10 / $0.10 / $2.50.
+  - Mythos 5.2: $8 / $40, limited availability.
+  - Haiku 4.5: $1 / $5 / $0.10 / $1.25, 200k context.
+  - Minimum cacheable length is 512 tokens, but 4,096 for Haiku 4.5. Batch is half price.
+- **Mistral:** 5 Flash and 5 Nano say "Status: Public Preview" (released 17 Dec).
+- **DeepSeek:** off-peak is half price. Peak is 01:00–04:00 and 06:00–10:00 UTC on weekdays.
+- **Google:**
+  - Gemini 4 Argon is deprecated, and requests route to Carbon since 15 Dec, so it is **not added** (logged on `/sources`).
+  - Gemini Hydrogen is still on the pricing page, so kept.
+  - The 1.25x cache-write premium from 12 Jan 2027 is still announced, so kept.
+- **OpenAI:** GPT-4o and 4o mini are still listed, so kept as legacy.
+- **Artificial Analysis:**
+  - Opus 5.6 scores 65 and Sonnet 5.6 scores 59.
+  - Haiku 4.5's page shows no score, and Mythos 5.2 has no page.
+  - GLM-5.3's page has no Intelligence Index score, so its STRONG placement stays a judgment call. It is the engine's pick for both agent examples below, and is therefore labelled Needs testing.
+
+### What changed in the numbers
+
+- **Hero preset (changed on purpose):** $1,058 → $47.24/mo, saving $12,125/yr. It was $29.22/mo and $12,342/yr.
+  - The support bot used to go to Mistral 5 Flash, which is now preview. It now goes GPT-4o → DeepSeek V4.1 Flash at $38.24 (Needs testing).
+  - Tagging stays Opus 5.5 → Haiku 5.5 at $9.00 (Low risk).
+  - Safe is $697.68/mo and Low risk is $229.56/mo.
+- **The films were rendered with 21 Dec prices** and still show $1,058 → $29 and $12,342. The page now says so under the film, and the story chapters take today's numbers from the engine. Not re-rendered, per the spec.
+- **Sonnet 5.5 coding agent** (20k tasks/month, 8,000 in / 1,000 out, 50% repeated prefix, "good enough"). Before: switch to Mistral 5 Flash, $520 → $37.19. After: Safe $450.94 (caching on Sonnet 5.5); Needs testing $206.93 on GLM-5.3 on Together; no Low risk option. Mapping the agent to `agentic_multistep` doesn't change this line's numbers, because these models sit in the same tier for both tasks, but it is the honest task type.
+- **Fable agent** (50k requests/month, 20,000 in / 2,000 out, 80% prefix). Before: one answer, switch to Mistral 5 Flash at $147.57. After:
+  - Safe $7,114.75 (caching alone, checked by hand in `tests/engine/buckets.test.ts`).
+  - Low risk $1,811.78 on Claude Sonnet 5.6.
+  - Needs testing $917.28 on GLM-5.3.
+
+### Follow-ups
+
+- Retake the README screenshots after the merge: they show the old numbers.
+- Re-render the films with the new numbers, or keep the label: Varun's call.
+- The 30-day CI rule will fail every build from 21 Jan 2027 unless prices are re-checked. That is the point of it, but someone has to own it.
+- A browser pass over the crossfade, the focus ring and the mobile menu.
