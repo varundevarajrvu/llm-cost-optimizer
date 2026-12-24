@@ -1,3 +1,5 @@
+import { QUALITY_OPTIONS, TASK_LABEL } from "@/components/calculator/labels";
+import { MODELS } from "@/data/pricing";
 import type { WorkloadLine } from "@/engine/types";
 import type { DraftLine } from "@/lib/workload-draft";
 import { defaultLine, newLineId } from "@/lib/workload-draft";
@@ -31,11 +33,44 @@ const MAX_PREFIX_PCT = 95;
 
 const REPAIRED = "We couldn't read a sensible value here, so we used a default. Please check it.";
 
-/** Shown when a percentage was guessed and the model gave no reason of its own. */
-const GUESSED_PCT: Record<"prefixPct" | "batchPct", string> = {
-  prefixPct: "Guessed: how much of each request repeats (system prompt, fixed instructions).",
-  batchPct: "Guessed: the share of requests that can wait up to 24 hours.",
-};
+/** "Guessed.", "Default", "Inferred from the description": true, but it doesn't say what. */
+const VAGUE =
+  /^(guess(ed)?|assumed?|inferred|default(ed)?|estimated?|not (stated|mentioned|specified))?( from (your|the) (description|text))?\.?$/i;
+const isSpecific = (reason: string) =>
+  reason.trim().split(/\s+/).length >= 3 && !VAGUE.test(reason.trim());
+
+const count = (n: number) => n.toLocaleString("en-US");
+
+/** What we assumed for a guessed field, in words, when the model's own reason doesn't say. */
+function assumedReason(name: LineFieldName, line: DraftLine): string {
+  const task = TASK_LABEL[line.taskType].toLowerCase();
+  switch (name) {
+    case "label":
+      return `No name given, so we called it “${line.label}”.`;
+    case "model": {
+      const m = MODELS.find((x) => x.modelId === line.modelId);
+      return `Assumed ${m?.displayName ?? line.modelId}, the closest match in our catalog. Change it if you use another model.`;
+    }
+    case "avgInputTokens":
+      return `Not stated: assumed about ${count(line.avgInputTokens)} input tokens per request, typical for ${task}.`;
+    case "avgOutputTokens":
+      return `Not stated: assumed about ${count(line.avgOutputTokens)} output tokens per request, typical for ${task}.`;
+    case "taskType":
+      return `Read as ${task} from your description.`;
+    case "quality": {
+      const label = QUALITY_OPTIONS.find((o) => o.value === line.quality)?.label ?? line.quality;
+      return line.quality === "good_enough"
+        ? `No quality bar mentioned, so we assumed “${label}”.`
+        : `Assumed “${label}” from your description.`;
+    }
+    case "prefixPct":
+      return `Not stated: assumed ${line.prefixPct}% of each request repeats (system prompt, fixed instructions).`;
+    case "batchPct":
+      return line.batchPct === 0
+        ? "Not stated: assumed none of these requests can wait (live traffic)."
+        : `Not stated: assumed ${line.batchPct}% of requests can wait up to 24 hours.`;
+  }
+}
 
 /** A percentage counts as stated only if the description actually says it ("60%", "60 percent"). */
 function statesPct(description: string, value: number): boolean {
@@ -71,6 +106,8 @@ export function normalizeIntake(raw: string, description = ""): NormalizeResult 
   const lines = envelope.data.lines.slice(0, MAX_INTAKE_LINES).map((rawLine) => {
     const line: DraftLine = { ...defaultLine(), id: newLineId(), inferred: {} };
     const inferred: NonNullable<DraftLine["inferred"]> = {};
+    // Guessed fields whose reason we write ourselves, once the whole line is known.
+    const unexplained: LineFieldName[] = [];
 
     for (const name of Object.keys(FIELD_TO_LINE) as LineFieldName[]) {
       const target = FIELD_TO_LINE[name];
@@ -92,13 +129,12 @@ export function normalizeIntake(raw: string, description = ""): NormalizeResult 
         clean = MAX_PREFIX_PCT;
         inferred[target] =
           `Capped at ${MAX_PREFIX_PCT}%: each user's own message is never repeated.`;
-      } else if (wasInferred) {
-        inferred[target] = reason || "Guessed from your description.";
       } else if (
-        (name === "prefixPct" || name === "batchPct") &&
-        !statesPct(description, clean as number)
+        wasInferred ||
+        ((name === "prefixPct" || name === "batchPct") && !statesPct(description, clean as number))
       ) {
-        inferred[target] = reason || GUESSED_PCT[name];
+        if (isSpecific(reason)) inferred[target] = reason;
+        else unexplained.push(name);
       }
       (line as Record<string, unknown>)[target] = clean;
     }
@@ -117,7 +153,9 @@ export function normalizeIntake(raw: string, description = ""): NormalizeResult 
         line.volumeAsStated = { value: volume.data.value, unit: u };
         inferred.requestsPerMonth = volumeExplanation(volume.data.value, u);
       } else if (volume.data.inferred) {
-        inferred.requestsPerMonth = volume.data.reason || "Guessed from your description.";
+        inferred.requestsPerMonth = isSpecific(volume.data.reason)
+          ? volume.data.reason
+          : `Not stated exactly: assumed about ${count(line.requestsPerMonth)} requests a month.`;
       }
     }
     // A coding agent calls tools and the model many times per task: agentic, not code generation.
@@ -128,6 +166,11 @@ export function normalizeIntake(raw: string, description = ""): NormalizeResult 
     ) {
       line.taskType = "agentic_multistep";
       inferred.taskType = AGENTIC_REASON;
+    }
+    for (const name of unexplained) {
+      if (inferred[FIELD_TO_LINE[name]] === undefined) {
+        inferred[FIELD_TO_LINE[name]] = assumedReason(name, line);
+      }
     }
     line.inferred = inferred;
     return line;

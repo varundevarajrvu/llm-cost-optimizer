@@ -65,7 +65,7 @@ export function InferredPill({ reason }: { reason: string }) {
           open ? "block" : "sr-only",
         )}
       >
-        {reason || "Guessed from your description. Check it."}
+        {reason || "Not stated in your description, so we assumed this value. Check it."}
       </span>
     </span>
   );

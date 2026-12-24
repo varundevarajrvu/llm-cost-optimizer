@@ -194,8 +194,8 @@ describe("intake: guesses always show as inferred (v4)", () => {
     const r = normalizeIntake(one({ prefixPct: f(60), batchPct: f(0) }), DESCRIPTION);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.lines[0].inferred?.prefixPct).toMatch(/^Guessed/);
-    expect(r.lines[0].inferred?.batchPct).toMatch(/^Guessed/);
+    expect(r.lines[0].inferred?.prefixPct).toMatch(/^Not stated: assumed 60% of each request/);
+    expect(r.lines[0].inferred?.batchPct).toMatch(/^Not stated: assumed none/);
   });
 
   it("keeps a percentage the description does state", () => {
@@ -291,5 +291,47 @@ describe("intake: backup provider", () => {
     const r = await runIntake(DESCRIPTION, mockLlm(busy(400)), fallback);
     expect(r).toMatchObject({ ok: false, reason: "provider_error" });
     expect(fallback.calls).toHaveLength(0);
+  });
+});
+
+describe("intake: every guessed field says what was assumed", () => {
+  // The model flags every field as guessed but gives no reason, or a vague one.
+  const vague = ["", "Guessed.", "Guessed from your description.", "Default", "inferred"];
+  const lineWith = (reason: string) => ({
+    label: f("Support bot", true, reason),
+    model: f("gpt-4o", true, reason),
+    volumeAsStated: f(40000, true, reason),
+    volumeUnitAsStated: f("per_month"),
+    avgInputTokens: f(1500, true, reason),
+    avgOutputTokens: f(300, true, reason),
+    taskType: f("chat", true, reason),
+    quality: f("good_enough", true, reason),
+    prefixPct: f(30, true, reason),
+    batchPct: f(0, true, reason),
+  });
+
+  it("never returns the generic string, and names the assumed value instead", () => {
+    const r = normalizeIntake(JSON.stringify({ lines: vague.map(lineWith) }), "a support bot");
+    if (!r.ok) throw new Error("expected lines");
+    for (const line of r.lines) {
+      const reasons = Object.values(line.inferred ?? {});
+      expect(reasons).toHaveLength(9);
+      for (const reason of reasons) {
+        expect(reason).not.toMatch(/^guessed from your description/i);
+        expect(reason.split(/\s+/).length).toBeGreaterThanOrEqual(3);
+      }
+      expect(line.inferred?.quality).toBe("No quality bar mentioned, so we assumed “Good enough”.");
+      expect(line.inferred?.modelId).toMatch(/^Assumed GPT-4o/);
+      expect(line.inferred?.avgInputTokens).toContain("about 1,500 input tokens");
+      expect(line.inferred?.batchPct).toContain("none of these requests can wait");
+      expect(line.inferred?.requestsPerMonth).toContain("about 40,000 requests a month");
+    }
+  });
+
+  it("keeps the model's own reason when it is specific", () => {
+    const own = "Tagging is a simple task, so the cheapest model that works.";
+    const r = normalizeIntake(JSON.stringify({ lines: [lineWith(own)] }), "tagging");
+    if (!r.ok) throw new Error("expected lines");
+    expect(r.lines[0].inferred?.quality).toBe(own);
   });
 });
