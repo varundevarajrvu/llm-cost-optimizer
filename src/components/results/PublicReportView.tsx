@@ -128,6 +128,7 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
 
       <ResultsView
         result={report.result}
+        inputs={report.lines}
         showEditInputs={false}
         efficientSlot={
           <Link href="/#calculate" className="text-sm font-semibold text-accent underline">

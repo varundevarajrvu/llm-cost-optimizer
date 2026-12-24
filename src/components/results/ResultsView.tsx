@@ -2,7 +2,7 @@
 
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   COMMITTED_DISCOUNT,
   DEFAULT_CACHE_TTL_MINUTES,
@@ -12,12 +12,20 @@ import {
   ROUTING_EASY_SHARE,
 } from "@/data/assumptions";
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
+import { explainWorkload } from "@/engine/explain";
 import { getTierPlacement } from "@/data/tiers";
 import { formatUsd } from "@/engine/money";
-import type { BucketKey, LeverOutcome, LineResult, WorkloadResult } from "@/engine/types";
+import type {
+  BucketKey,
+  LeverOutcome,
+  LineResult,
+  WorkloadLine,
+  WorkloadResult,
+} from "@/engine/types";
 import { formatDate } from "@/lib/format";
 import { TASK_LABEL } from "../calculator/labels";
 import { Card, cx } from "../ui";
+import { CostWalkthrough } from "./CostWalkthrough";
 import { LeverChart, LEVER_COLORS } from "./LeverChart";
 import { MoneyNumber } from "./MoneyNumber";
 import { PriceAgeNote } from "./PriceAgeNote";
@@ -44,6 +52,8 @@ interface ResultsViewProps {
   meterlineSlot?: React.ReactNode;
   /** The calculator's own results can jump back to the inputs; a shared report has none. */
   showEditInputs?: boolean;
+  /** The inputs behind `result`. With them, the step-by-step "watch it come down" maths shows. */
+  inputs?: WorkloadLine[];
 }
 
 export function ResultsView({
@@ -51,8 +61,11 @@ export function ResultsView({
   efficientSlot,
   meterlineSlot,
   showEditInputs = true,
+  inputs,
 }: ResultsViewProps) {
   const { totals } = result;
+  // null when the inputs don't reproduce this result exactly (e.g. a report on older prices).
+  const walk = useMemo(() => (inputs ? explainWorkload(inputs, result) : null), [inputs, result]);
   return (
     <div className="flex flex-col gap-8" aria-live="polite">
       <PriceAgeNote pricingVersion={result.pricingVersion} />
@@ -123,6 +136,10 @@ export function ResultsView({
           </div>
           <div className="mt-5 shrink-0 sm:mt-0">{meterlineSlot}</div>
         </div>
+      )}
+
+      {walk && (
+        <CostWalkthrough walk={walk} safeMonthlyMicros={totals.buckets.safe.monthlyMicros} />
       )}
 
       {result.alreadyEfficient ? (

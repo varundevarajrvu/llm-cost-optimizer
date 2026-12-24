@@ -510,6 +510,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
             >
               <ResultsView
                 result={result}
+                inputs={calculatedLines ?? undefined}
                 efficientSlot={sharingEnabled ? <PriceAlertForm modelIds={modelIds} /> : undefined}
                 meterlineSlot={
                   <a
