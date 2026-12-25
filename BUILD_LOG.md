@@ -61,3 +61,16 @@
 **Learned:** Cost advice is only as good as the benchmark behind it. A cheaper model that drops 15 points on coding isn't a saving, it's a bug report waiting to happen.
 **Stuck on:** Zero customer conversations so far. The product is honest now, but I haven't heard from anyone who'd actually pay for it.
 **Tomorrow:** Book the 3 customer conversations, review the full diff and merge fix/review-2026-12-23 into main, then start the demo video with the new hero numbers.
+
+## Day 5 — 2026-12-25
+
+**Hours worked:** [Varun: …]
+**Shipped today:**
+
+- docs(customers): conversation 1, quoted verbatim, and what it changed
+- fix(landing): hero numbers match today's prices, one source of truth
+- fix(ui): keep the header inside a phone screen
+
+**Learned:** [Varun: …]
+**Stuck on:** [Varun: …]
+**Tomorrow:** [Varun: …]
