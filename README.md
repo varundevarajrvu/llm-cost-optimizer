@@ -4,7 +4,7 @@ Tokenfloor tells an engineer or founder exactly how much their LLM API bill coul
 
 **Live:** https://llm-cost-optimizer-tau.vercel.app · **[See an example report](https://llm-cost-optimizer-tau.vercel.app/r/demo)**
 
-**Demo video:** _to be added (2–3 minutes)._
+**Demo video:** [Watch the 3-minute walkthrough](VIDEO_URL)
 
 | Landing: the example report plays the product film                                                                                | The result: current vs optimised spend                                                                                                             |
 | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -70,6 +70,7 @@
 - docs(customers): conversation 1, quoted verbatim, and what it changed
 - fix(landing): hero numbers match today's prices, one source of truth
 - fix(ui): keep the header inside a phone screen
+- docs(readme): demo video link
 
 **Learned:** [Varun: …]
 **Stuck on:** [Varun: …]
