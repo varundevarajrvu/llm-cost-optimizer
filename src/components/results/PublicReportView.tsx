@@ -6,7 +6,7 @@ import { MODELS } from "@/data/pricing";
 import { formatUsd } from "@/engine/money";
 import { formatDate } from "@/lib/format";
 import type { PublicReport } from "@/server/reports";
-import { TASK_LABEL } from "../calculator/labels";
+import { QUALITY_LABEL, TASK_LABEL } from "../calculator/labels";
 import { Card } from "../ui";
 import { ResultsView } from "./ResultsView";
 import { ShareBar } from "./ShareBar";
@@ -77,6 +77,8 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
                 <dd className="font-sans">{nameOf(l.modelId)}</dd>
                 <dt className="text-muted">Task</dt>
                 <dd className="font-sans">{TASK_LABEL[l.taskType]}</dd>
+                <dt className="text-muted">Quality bar</dt>
+                <dd className="font-sans">{QUALITY_LABEL[l.quality]}</dd>
                 <dt className="text-muted">Requests / mo</dt>
                 <dd>{int(l.requestsPerMonth)}</dd>
                 <dt className="text-muted">Tokens in / out</dt>
@@ -100,6 +102,9 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
               <th scope="col" className="py-2 font-medium">
                 Task
               </th>
+              <th scope="col" className="py-2 font-medium">
+                Quality bar
+              </th>
               <th scope="col" className="py-2 text-right font-medium">
                 Requests / mo
               </th>
@@ -116,6 +121,7 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
                 </th>
                 <td className="py-2 font-sans">{nameOf(l.modelId)}</td>
                 <td className="py-2 font-sans text-muted">{TASK_LABEL[l.taskType]}</td>
+                <td className="py-2 font-sans text-muted">{QUALITY_LABEL[l.quality]}</td>
                 <td className="py-2 text-right">{int(l.requestsPerMonth)}</td>
                 <td className="py-2 text-right">
                   {int(l.avgInputTokens)} / {int(l.avgOutputTokens)}

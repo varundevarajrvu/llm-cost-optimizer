@@ -14,7 +14,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
  * Counts up once when first seen (600ms at most, so a screenshot rarely catches it mid-way), and
- * from the old to the new value when inputs change. Skipped under reduced motion. Screen readers
+ * from the old to the new value when inputs change. Skipped under reduced motion and under $100,
+ * where a half-counted figure reads as a different answer. Screen readers
  * get the final value from a hidden copy; that copy can't be selected, so pasting the number
  * doesn't paste it twice.
  */
@@ -25,8 +26,11 @@ export function MoneyNumber({ micros, suffix, className }: MoneyNumberProps) {
   const [shown, setShown] = useState(0);
   const last = useRef<number | null>(null);
 
+  const cents = Math.abs(micros) < 100_000_000;
+  const instant = reduced || cents;
+
   useEffect(() => {
-    if (!inView || reduced) return;
+    if (!inView || instant) return;
     const first = last.current === null;
     const controls = animate(last.current ?? 0, micros, {
       duration: first ? 0.6 : 0.35,
@@ -35,11 +39,10 @@ export function MoneyNumber({ micros, suffix, className }: MoneyNumberProps) {
     });
     last.current = micros;
     return () => controls.stop();
-  }, [micros, inView, reduced]);
+  }, [micros, inView, instant]);
 
-  // Before it's seen (and with reduced motion) show the real number, never a placeholder.
-  const display = !inView || reduced ? micros : shown;
-  const cents = Math.abs(micros) < 100_000_000;
+  // Before it's seen (and when not animating) show the real number, never a placeholder.
+  const display = !inView || instant ? micros : shown;
   return (
     <span ref={ref} className={`num inline-block ${className ?? ""}`}>
       <span className="sr-only select-none">

@@ -27,6 +27,10 @@ export const QUALITY_OPTIONS: { value: QualityRequirement; label: string; help: 
   },
 ];
 
+export const QUALITY_LABEL = Object.fromEntries(
+  QUALITY_OPTIONS.map((o) => [o.value, o.label]),
+) as Record<QualityRequirement, string>;
+
 export const TASK_LABEL = Object.fromEntries(TASK_OPTIONS.map((o) => [o.value, o.label])) as Record<
   TaskType,
   string

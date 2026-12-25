@@ -109,6 +109,21 @@ export function ResultsView({
         </div>
       </div>
 
+      {/* Good news first: nobody should scroll past the maths to learn there's little to do. */}
+      {result.alreadyEfficient && (
+        <Card className="p-6">
+          <p className="text-xl font-semibold text-ink">Your setup is already efficient.</p>
+          <p className="mt-2 max-w-[65ch] text-ink/80">
+            We found {formatUsd(totals.monthlySavingsMicros)} a month in savings, under our $
+            {HONEST_THRESHOLD_USD} bar for “worth changing anything”. We won’t pretend otherwise.
+            {efficientSlot
+              ? " Prices drop often, though: we can tell you when they do for your stack."
+              : " Prices drop often, so it’s worth checking again in a few months."}
+          </p>
+          {efficientSlot && <div className="mt-4">{efficientSlot}</div>}
+        </Card>
+      )}
+
       <NextSteps result={result} showEditInputs={showEditInputs} />
 
       {/* Teams saving $1,000+/mo are who Meterline can help most, so the offer sits right under
@@ -142,19 +157,7 @@ export function ResultsView({
         <CostWalkthrough walk={walk} safeMonthlyMicros={totals.buckets.safe.monthlyMicros} />
       )}
 
-      {result.alreadyEfficient ? (
-        <Card className="p-6">
-          <p className="text-xl font-semibold text-ink">Your setup is already efficient.</p>
-          <p className="mt-2 max-w-[65ch] text-ink/80">
-            We found {formatUsd(totals.monthlySavingsMicros)} a month in savings, under our $
-            {HONEST_THRESHOLD_USD} bar for “worth changing anything”. We won’t pretend otherwise.
-            {efficientSlot
-              ? " Prices drop often, though: we can tell you when they do for your stack."
-              : " Prices drop often, so it’s worth checking again in a few months."}
-          </p>
-          {efficientSlot && <div className="mt-4">{efficientSlot}</div>}
-        </Card>
-      ) : (
+      {!result.alreadyEfficient && (
         <Card className="p-6">
           <LeverChart result={result} />
         </Card>
@@ -302,6 +305,7 @@ function LineRow({ line }: { line: LineResult }) {
             className="overflow-hidden border-t border-line"
           >
             <div className="flex flex-col gap-5 p-4 sm:p-5">
+              <SwitchEvidence line={line} />
               <LeverList levers={line.levers} />
               {line.warnings.length > 0 && (
                 <ul className="flex flex-col gap-1">
@@ -318,6 +322,30 @@ function LineRow({ line }: { line: LineResult }) {
         )}
       </AnimatePresence>
     </Card>
+  );
+}
+
+const scoreOf = (id: string) => getTierPlacement(id, "chat").intelligenceIndex;
+
+/** For a switch or route: what the quality call rests on, and how to check it yourself. */
+function SwitchEvidence({ line }: { line: LineResult }) {
+  if (line.strategy.kind === "keep") return null;
+  const target = line.strategy.slices.at(-1)!.modelId;
+  const from = scoreOf(line.currentModelId);
+  const to = scoreOf(target);
+  const shown = (score: number | undefined) => score ?? "no score";
+  return (
+    <div className="rounded-[10px] border border-line bg-accent-soft p-4 text-sm text-ink">
+      <p className="num">
+        <span className="font-semibold">Benchmark score:</span> {nameOf(line.currentModelId)}{" "}
+        {shown(from)} → {nameOf(target)} {shown(to)}{" "}
+        <span className="text-muted">(Artificial Analysis Intelligence Index)</span>
+      </p>
+      <p className="mt-1">
+        <span className="font-semibold">Before you switch:</span> run about 50 of your own prompts,
+        including the hardest, through both and compare the answers.
+      </p>
+    </div>
   );
 }
 
