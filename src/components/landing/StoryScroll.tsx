@@ -231,7 +231,7 @@ function StoryFilm() {
                   exit={{ opacity: 0, y: -8, transition: { duration: 0.1 } }}
                 >
                   <p className="text-sm font-semibold text-accent">{chapter.eyebrow}</p>
-                  <p className="mt-2 font-serif text-[40px] leading-[1.1] text-ink">
+                  <p className="mt-2 font-display text-[30px] leading-[1.15] text-ink">
                     {chapter.title}
                   </p>
                   <p className="mt-3 text-lg text-ink/80">{chapter.body}</p>
@@ -310,7 +310,7 @@ function StoryStills() {
   return (
     <section aria-labelledby="story-heading" className="page section">
       <Eyebrow>How the savings add up</Eyebrow>
-      <h2 id="story-heading" className="mb-8 mt-2 font-serif text-4xl text-ink">
+      <h2 id="story-heading" className="mb-8 mt-2 font-display text-3xl text-ink">
         From {HERO.current} to {HERO.optimised} a month.
       </h2>
       <ol className="grid gap-6 sm:grid-cols-2">

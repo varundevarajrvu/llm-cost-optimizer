@@ -116,7 +116,7 @@ export function CostWalkthrough({ walk, safeMonthlyMicros }: CostWalkthroughProp
         <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">The maths</p>
         <h3
           id="walk-heading"
-          className="mt-1 font-serif text-4xl leading-tight text-ink sm:text-5xl"
+          className="mt-1 font-display text-3xl leading-tight text-ink sm:text-4xl"
         >
           Watch the bill come down
         </h3>
@@ -210,7 +210,7 @@ function Meter({
           {/* The number is decorative: each step states its own total in text below. */}
           <p
             aria-hidden
-            className="num font-serif text-[44px] leading-none text-lime sm:text-6xl md:text-[clamp(4rem,7vw,6.5rem)]"
+            className="num font-display text-4xl leading-none text-lime sm:text-5xl md:text-[clamp(3rem,5.5vw,5rem)]"
           >
             {formatUsd(Math.round(display), { cents: true })}
             <span className="ml-1 text-[0.32em] text-on-dark-muted">/mo</span>
@@ -506,7 +506,7 @@ function FinalCard({
       <p ref={markerRef} className="text-xs font-semibold uppercase tracking-[0.08em] text-accent">
         Result
       </p>
-      <p className="num mt-1 font-serif text-4xl leading-tight text-ink sm:text-5xl">
+      <p className="num mt-1 font-display text-3xl leading-tight text-ink sm:text-4xl">
         {cents(walk.optimisedMicros)}
         <span className="ml-1 font-sans text-base text-muted">/mo</span>
       </p>

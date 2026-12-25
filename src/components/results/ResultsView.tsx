@@ -87,15 +87,15 @@ export function ResultsView({
                 <p className="text-sm font-semibold text-[#f6f1e7]">{b.title}</p>
                 <p className="text-xs text-on-dark-muted">{b.detail}</p>
                 {none ? (
-                  <p className="mt-2 font-serif text-3xl text-on-dark-muted">No cheaper option</p>
+                  <p className="mt-2 font-display text-2xl text-on-dark-muted">No cheaper option</p>
                 ) : (
                   <>
                     <MoneyNumber
                       micros={t.savingsMicros * 12}
                       suffix="/yr"
                       className={cx(
-                        "mt-2 font-serif",
-                        i === 0 ? "text-5xl text-lime" : "text-4xl text-[#f6f1e7]",
+                        "mt-2 font-display",
+                        i === 0 ? "text-4xl text-lime" : "text-3xl text-[#f6f1e7]",
                       )}
                     />
                     <p className="num mt-1 text-sm text-on-dark-muted">
@@ -136,7 +136,7 @@ export function ResultsView({
             </p>
             {/* Lead with the work Meterline saves, not the discount: after the free changes the
                 20% can be small (on the hero example it's $5.84/mo), and a big "$5.84" would undersell. */}
-            <p className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl">
+            <p className="mt-2 font-display text-2xl leading-tight text-ink sm:text-3xl">
               Get these savings without the migration work
             </p>
             <p className="mt-2 max-w-[60ch] text-ink/80">

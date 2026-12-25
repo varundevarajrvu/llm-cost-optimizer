@@ -486,7 +486,7 @@ export function Calculator({ aiEnabled, sharingEnabled }: CalculatorProps) {
         {result && (
           <section aria-labelledby="results-heading" className="flex flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 id="results-heading" className="font-serif text-4xl text-ink">
+              <h2 id="results-heading" className="font-display text-3xl text-ink">
                 Your results
               </h2>
             </div>

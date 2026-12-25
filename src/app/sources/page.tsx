@@ -33,7 +33,7 @@ export default function SourcesPage() {
     <>
       <Header />
       <main className="page section">
-        <h1 className="font-serif text-[64px] leading-none text-ink">Sources</h1>
+        <h1 className="font-display text-5xl leading-none text-ink">Sources</h1>
         <p className="mt-4 max-w-[65ch] text-lg text-ink/80">
           Every number the calculator uses that isn’t yours. Prices are USD per 1M tokens, standard
           tier, copied from each provider’s own page on the date shown (
@@ -41,7 +41,7 @@ export default function SourcesPage() {
         </p>
 
         <section aria-labelledby="prices" className="mt-12">
-          <h2 id="prices" className="font-serif text-[40px] text-ink">
+          <h2 id="prices" className="font-display text-3xl text-ink">
             Prices
           </h2>
           {PROVIDERS.map((p) => (
@@ -149,7 +149,7 @@ export default function SourcesPage() {
         </section>
 
         <section aria-labelledby="changes-heading" id="changes" className="mt-16 scroll-mt-8">
-          <h2 id="changes-heading" className="font-serif text-[40px] text-ink">
+          <h2 id="changes-heading" className="font-display text-3xl text-ink">
             Price changes
           </h2>
           <p className="mt-3 max-w-[65ch] text-muted">
@@ -184,7 +184,7 @@ export default function SourcesPage() {
                       className="border-b border-line/70 align-top"
                     >
                       <td className="num py-2 pr-3 whitespace-nowrap">{formatDate(c.date)}</td>
-                      <td className="py-2 pr-3 font-mono text-xs">{c.modelId}</td>
+                      <td className="py-2 pr-3 text-xs">{c.modelId}</td>
                       <td className="py-2">
                         <span className="font-medium text-ink">{c.field}</span>: {c.from} → {c.to}
                       </td>
@@ -205,7 +205,7 @@ export default function SourcesPage() {
         </section>
 
         <section aria-labelledby="tiers-heading" id="tiers" className="mt-16 scroll-mt-8">
-          <h2 id="tiers-heading" className="font-serif text-[40px] text-ink">
+          <h2 id="tiers-heading" className="font-display text-3xl text-ink">
             Quality ratings
           </h2>
           <p className="mt-3 max-w-[65ch] text-muted">

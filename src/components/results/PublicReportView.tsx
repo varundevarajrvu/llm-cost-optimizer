@@ -57,7 +57,9 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
             Example report
           </p>
         )}
-        <h1 className="font-serif text-[64px] leading-none text-ink">LLM cost report</h1>
+        <h1 className="font-display text-4xl leading-tight sm:text-5xl text-ink">
+          LLM cost report
+        </h1>
         <p className="mt-1 text-sm text-muted">
           {isExample
             ? `A sample workload (a support bot and nightly ticket tagging), calculated live with prices checked ${formatDate(report.pricingVersion)}.`

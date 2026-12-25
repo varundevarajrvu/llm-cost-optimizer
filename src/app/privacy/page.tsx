@@ -50,13 +50,13 @@ export default function PrivacyPage() {
     <>
       <Header />
       <main className="page section">
-        <h1 className="font-serif text-[64px] leading-none text-ink">Privacy</h1>
+        <h1 className="font-display text-5xl leading-none text-ink">Privacy</h1>
         <p className="mt-4 max-w-[65ch] text-lg text-ink/80">
           {BRAND.name} is a prototype. This is what it does with what you type.
         </p>
         {SECTIONS.map((s) => (
           <section key={s.title} className="mt-10">
-            <h2 className="font-serif text-3xl text-ink">{s.title}</h2>
+            <h2 className="font-display text-2xl text-ink">{s.title}</h2>
             <ul className="mt-3 flex max-w-[65ch] list-disc flex-col gap-2 pl-5 text-ink/80">
               {s.points.map((p) => (
                 <li key={p}>{p}</li>

@@ -55,7 +55,7 @@ export default function Home() {
           <div className="page pb-16 pt-14 md:pt-20">
             <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <div className="lg:pt-8">
-                <h1 className="max-w-[16ch] text-balance font-serif text-[48px] leading-[1.04] text-[#f6f1e7] sm:text-[64px] lg:text-[72px]">
+                <h1 className="max-w-[16ch] text-balance font-display text-[38px] leading-[1.08] text-[#f6f1e7] sm:text-[50px] lg:text-[56px]">
                   {COPY.hero.headline}
                 </h1>
                 <p className="mt-6 max-w-[48ch] text-lg text-on-dark-muted">

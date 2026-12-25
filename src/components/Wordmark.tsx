@@ -29,12 +29,7 @@ export function Wordmark({
         <circle cx="10" cy="8" r="6" fill={tone === "dark" ? "var(--lime)" : "var(--accent)"} />
         <rect x="1" y="16" width="18" height="2.5" rx="1.25" fill="currentColor" />
       </svg>
-      <span
-        className={cx(
-          "font-serif leading-none tracking-tight",
-          size === "sm" ? "text-xl" : "text-[26px]",
-        )}
-      >
+      <span className={cx("font-display leading-none", size === "sm" ? "text-lg" : "text-[22px]")}>
         {BRAND.name}
       </span>
     </span>

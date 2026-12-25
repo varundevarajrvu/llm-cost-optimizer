@@ -6,10 +6,7 @@ import { BRAND } from "@/lib/brand";
 export const OG_SIZE = { width: 1200, height: 630 };
 
 // Fonts don't depend on the request, so read them once per instance.
-const fonts = Promise.all([
-  readFile(join(process.cwd(), "assets/InstrumentSerif-Regular.ttf")),
-  readFile(join(process.cwd(), "assets/Inter-SemiBold.otf")),
-]);
+const font = readFile(join(process.cwd(), "assets/Inter-SemiBold.otf"));
 
 interface OgCardProps {
   kicker: string;
@@ -17,9 +14,9 @@ interface OgCardProps {
   detail: string;
 }
 
-/** Ivory card (site palette), wordmark, one huge serif number, an accent underline. Reads at thumbnail size. */
+/** Ivory card (site palette), wordmark, one huge number, an accent underline. Reads at thumbnail size. */
 export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
-  const [serif, sans] = await fonts;
+  const sans = await font;
   return new ImageResponse(
     <div
       style={{
@@ -40,7 +37,7 @@ export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
             <span style={{ height: 5, background: "#10211D" }} />
             <span style={{ height: 5, background: "#0E7A56" }} />
           </span>
-          <span style={{ fontFamily: "Instrument Serif", fontSize: 40 }}>{BRAND.name}</span>
+          <span style={{ fontSize: 34 }}>{BRAND.name}</span>
         </span>
         <span style={{ color: "#5E6B66" }}>LLM cost report</span>
       </div>
@@ -48,8 +45,7 @@ export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
         <span style={{ fontSize: 34, color: "#5E6B66" }}>{kicker}</span>
         <span
           style={{
-            fontFamily: "Instrument Serif",
-            fontSize: 150,
+            fontSize: 118,
             lineHeight: 1.05,
             color: "#0E7A56",
           }}
@@ -62,10 +58,7 @@ export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
     </div>,
     {
       ...OG_SIZE,
-      fonts: [
-        { name: "Instrument Serif", data: serif, style: "normal", weight: 400 },
-        { name: "Inter", data: sans, style: "normal", weight: 600 },
-      ],
+      fonts: [{ name: "Inter", data: sans, style: "normal", weight: 600 }],
     },
   );
 }

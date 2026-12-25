@@ -32,7 +32,7 @@ export function HeroPreview({
           </p>
           <MoneyNumber
             micros={totals.annualSavingsMicros}
-            className="mt-1 font-serif text-5xl leading-none text-accent"
+            className="mt-1 font-display text-4xl leading-none text-accent"
           />
         </div>
         <p className="num pb-1 text-sm text-muted">

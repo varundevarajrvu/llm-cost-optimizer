@@ -30,7 +30,7 @@ export function SectionHead({
       </p>
       <h2
         id={id}
-        className={`mt-3 font-serif text-[40px] leading-[1.1] ${dark ? "text-[#f6f1e7]" : "text-ink"}`}
+        className={`mt-3 font-display text-[32px] leading-[1.15] ${dark ? "text-[#f6f1e7]" : "text-ink"}`}
       >
         {title}
       </h2>
@@ -54,7 +54,9 @@ export function StatsBand() {
       {stats.map((s) => (
         <div key={s.label} className="flex flex-col-reverse justify-end gap-1">
           <dt className="text-sm text-on-dark-muted">{s.label}</dt>
-          <dd className="num font-serif text-[40px] leading-none text-[#f6f1e7]">{s.value}</dd>
+          <dd className="num font-display text-2xl leading-tight sm:text-[32px] text-[#f6f1e7]">
+            {s.value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -74,7 +76,7 @@ export function SocialProof() {
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {COPY.socialProof.quotes.map((q) => (
             <figure key={q.who} className="rounded-[10px] border border-line bg-bg p-8">
-              <blockquote className="font-serif text-[28px] leading-snug text-ink">
+              <blockquote className="text-[22px] font-medium leading-snug text-ink">
                 “{q.quote}”
               </blockquote>
               <figcaption className="mt-4 text-sm text-muted">{q.who}</figcaption>
