@@ -44,11 +44,11 @@ export function LineCard({
 
   return (
     <fieldset className={index > 0 ? "border-t border-line pt-8" : undefined}>
-      <legend className="sr-only">Workload line {index + 1}</legend>
+      <legend className="sr-only">Workload {index + 1}</legend>
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="flex-1">
           <Field
-            label={`Line ${index + 1} name`}
+            label="Name"
             htmlFor={id("label")}
             error={errors.label}
             // Say so before the 60-character cap silently stops a paste.
@@ -200,15 +200,34 @@ export function LineCard({
             onChange={(v) => onChange({ avgOutputTokens: v })}
           />
         </Field>
+
+        <Field
+          label="Task type"
+          htmlFor={id("taskType")}
+          inferred={inferred("taskType")}
+          helper={showHelp ? "Ratings are per task, so this matters." : undefined}
+        >
+          <Select
+            id={id("taskType")}
+            value={line.taskType}
+            aria-describedby={describedBy("taskType")}
+            onChange={(e) => onChange({ taskType: e.target.value as DraftLine["taskType"] })}
+          >
+            {TASK_OPTIONS.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
       </div>
 
-      <details className="group mt-6 rounded-[10px] border border-line">
+      <details className="group mt-6 rounded-control border border-line">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-[15px]">
           <span>
             <span className="font-medium text-ink">More settings</span>{" "}
             <span className="text-muted">
-              {TASK_LABEL[line.taskType]} · {quality?.label} · {line.prefixPct}% prefix ·{" "}
-              {line.batchPct}% can wait
+              {quality?.label} · {line.prefixPct}% repeated · {line.batchPct}% can wait
             </span>
           </span>
           <ChevronDown
@@ -218,26 +237,6 @@ export function LineCard({
           />
         </summary>
         <div className="grid gap-5 border-t border-line p-4 sm:grid-cols-2">
-          <Field
-            label="Task type"
-            htmlFor={id("taskType")}
-            inferred={inferred("taskType")}
-            helper={showHelp ? "Ratings are per task, so this matters." : undefined}
-          >
-            <Select
-              id={id("taskType")}
-              value={line.taskType}
-              aria-describedby={describedBy("taskType")}
-              onChange={(e) => onChange({ taskType: e.target.value as DraftLine["taskType"] })}
-            >
-              {TASK_OPTIONS.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-
           <Field
             label="Quality requirement"
             htmlFor={id("quality")}

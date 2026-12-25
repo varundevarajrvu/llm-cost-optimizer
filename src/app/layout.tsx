@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { BRAND, siteUrl } from "@/lib/brand";
 import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -19,13 +20,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#fafaf9",
-};
+export const viewport: Viewport = { themeColor: "#154b97" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} antialiased`}>
+    <html lang="en" className={`${inter.variable} ${grotesk.variable} antialiased`}>
       <body className="min-h-screen">
         <MotionProvider>{children}</MotionProvider>
       </body>

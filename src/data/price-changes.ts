@@ -1,6 +1,6 @@
 /**
  * Every change to the price catalog, newest first, with the page it came from. Shown on
- * /sources, so a buyer can see how the numbers stay true. Add a row whenever src/data/pricing.ts
+ * /models, so a buyer can see how the numbers stay true. Add a row whenever src/data/pricing.ts
  * changes (and bump PRICING_VERSION).
  */
 
@@ -99,6 +99,6 @@ export const PRICE_CHANGES: PriceChange[] = [
     field: "first check",
     from: "–",
     to: "23 models from 7 providers, each from its provider's own pricing page",
-    sourceUrl: "/sources",
+    sourceUrl: "/methodology",
   },
 ];

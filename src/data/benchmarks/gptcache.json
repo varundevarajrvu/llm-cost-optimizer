@@ -1,0 +1,670 @@
+{
+  "tool": "GPTCache",
+  "version": "0.1.44",
+  "model": "GPTCache/paraphrase-albert-onnx",
+  "store": "SQLite + FAISS 1.16.1",
+  "ranOn": "2026-12-25",
+  "machine": "CPU only, x86_64, Python 3.13.18",
+  "command": "python benchmarks/gptcache/replay.py",
+  "exactHits": 8,
+  "questions": [
+    {
+      "intent": "reset-password",
+      "text": "How do I reset my password?",
+      "trap": false
+    },
+    {
+      "intent": "shipping-cost",
+      "text": "How much does shipping cost?",
+      "trap": false
+    },
+    {
+      "intent": "reset-password",
+      "text": "I forgot my password, how can I reset it?",
+      "trap": false
+    },
+    {
+      "intent": "cancel-order",
+      "text": "How do I cancel my order?",
+      "trap": false
+    },
+    {
+      "intent": "cancel-subscription",
+      "text": "How do I cancel my subscription?",
+      "trap": true
+    },
+    {
+      "intent": "return-window",
+      "text": "How long do I have to return an item?",
+      "trap": false
+    },
+    {
+      "intent": "shipping-cost",
+      "text": "How much does shipping cost?",
+      "trap": false
+    },
+    {
+      "intent": "track-order",
+      "text": "Where is my order?",
+      "trap": false
+    },
+    {
+      "intent": "reset-password",
+      "text": "How can I change my password if I forgot it?",
+      "trap": false
+    },
+    {
+      "intent": "shipping-time",
+      "text": "How long does shipping take?",
+      "trap": true
+    },
+    {
+      "intent": "return-window",
+      "text": "What is the time limit for returning an item?",
+      "trap": false
+    },
+    {
+      "intent": "intl-shipping",
+      "text": "Do you ship internationally?",
+      "trap": false
+    },
+    {
+      "intent": "track-order",
+      "text": "How can I track my order?",
+      "trap": false
+    },
+    {
+      "intent": "cancel-order",
+      "text": "I want to cancel my order, how do I do that?",
+      "trap": false
+    },
+    {
+      "intent": "change-address",
+      "text": "How do I change my delivery address?",
+      "trap": false
+    },
+    {
+      "intent": "change-email",
+      "text": "How do I change my email address?",
+      "trap": true
+    },
+    {
+      "intent": "shipping-cost",
+      "text": "What are the shipping costs?",
+      "trap": false
+    },
+    {
+      "intent": "payment-methods",
+      "text": "Which payment methods do you accept?",
+      "trap": false
+    },
+    {
+      "intent": "reset-password",
+      "text": "How do I reset my password?",
+      "trap": false
+    },
+    {
+      "intent": "refund-time",
+      "text": "How long does a refund take?",
+      "trap": true
+    },
+    {
+      "intent": "intl-shipping",
+      "text": "Can you deliver to other countries?",
+      "trap": false
+    },
+    {
+      "intent": "invoice",
+      "text": "Where can I download my invoice?",
+      "trap": false
+    },
+    {
+      "intent": "payment-methods",
+      "text": "What payment methods are accepted?",
+      "trap": false
+    },
+    {
+      "intent": "return-start",
+      "text": "How do I return an item?",
+      "trap": true
+    },
+    {
+      "intent": "cancel-order",
+      "text": "How do I cancel my order?",
+      "trap": false
+    },
+    {
+      "intent": "discount-code",
+      "text": "My discount code does not work",
+      "trap": false
+    },
+    {
+      "intent": "shipping-time",
+      "text": "How many days does delivery take?",
+      "trap": false
+    },
+    {
+      "intent": "track-order",
+      "text": "Where is my order?",
+      "trap": false
+    },
+    {
+      "intent": "delete-account",
+      "text": "How do I delete my account?",
+      "trap": false
+    },
+    {
+      "intent": "create-account",
+      "text": "How do I create an account?",
+      "trap": true
+    },
+    {
+      "intent": "invoice",
+      "text": "How do I get an invoice for my order?",
+      "trap": false
+    },
+    {
+      "intent": "warranty",
+      "text": "What does the warranty cover?",
+      "trap": false
+    },
+    {
+      "intent": "warranty-length",
+      "text": "How long is the warranty?",
+      "trap": true
+    },
+    {
+      "intent": "return-window",
+      "text": "How long do I have to return an item?",
+      "trap": false
+    },
+    {
+      "intent": "refund-time",
+      "text": "When will I get my refund?",
+      "trap": false
+    },
+    {
+      "intent": "change-address",
+      "text": "Can I change the delivery address of my order?",
+      "trap": false
+    },
+    {
+      "intent": "gift-card",
+      "text": "Do you sell gift cards?",
+      "trap": false
+    },
+    {
+      "intent": "paypal",
+      "text": "Can I pay with PayPal?",
+      "trap": true
+    },
+    {
+      "intent": "shipping-time",
+      "text": "How long does shipping take?",
+      "trap": false
+    },
+    {
+      "intent": "delete-account",
+      "text": "I want to delete my account",
+      "trap": false
+    },
+    {
+      "intent": "discount-code",
+      "text": "Why is my discount code not working?",
+      "trap": false
+    },
+    {
+      "intent": "intl-shipping",
+      "text": "Do you ship internationally?",
+      "trap": false
+    },
+    {
+      "intent": "pause-subscription",
+      "text": "How do I pause my subscription?",
+      "trap": true
+    },
+    {
+      "intent": "return-start",
+      "text": "What do I need to do to return an item?",
+      "trap": false
+    },
+    {
+      "intent": "change-email",
+      "text": "I need to update my email address",
+      "trap": false
+    },
+    {
+      "intent": "gift-card",
+      "text": "Can I buy a gift card?",
+      "trap": false
+    },
+    {
+      "intent": "cancel-subscription",
+      "text": "I would like to cancel my subscription",
+      "trap": false
+    },
+    {
+      "intent": "shipping-cost",
+      "text": "How much does shipping cost?",
+      "trap": false
+    },
+    {
+      "intent": "warranty",
+      "text": "What is covered by the warranty?",
+      "trap": false
+    },
+    {
+      "intent": "reset-password",
+      "text": "Help, I can not log in because I forgot my password",
+      "trap": false
+    }
+  ],
+  "sweep": [
+    {
+      "threshold": 0.6,
+      "outcomes": [
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "false:cancel-order",
+        "false:cancel-order",
+        "hit",
+        "false:cancel-order",
+        "hit",
+        "false:shipping-cost",
+        "false:cancel-order",
+        "false:shipping-cost",
+        "false:cancel-order",
+        "hit",
+        "false:reset-password",
+        "false:reset-password",
+        "hit",
+        "false:shipping-cost",
+        "hit",
+        "false:shipping-cost",
+        "false:shipping-cost",
+        "false:cancel-order",
+        "false:shipping-cost",
+        "false:cancel-order",
+        "hit",
+        "false:cancel-order",
+        "false:shipping-cost",
+        "false:cancel-order",
+        "false:reset-password",
+        "false:reset-password",
+        "false:cancel-order",
+        "false:shipping-cost",
+        "false:shipping-cost",
+        "false:cancel-order",
+        "false:cancel-order",
+        "false:cancel-order",
+        "false:shipping-cost",
+        "false:shipping-cost",
+        "false:shipping-cost",
+        "false:reset-password",
+        "false:cancel-order",
+        "false:shipping-cost",
+        "false:cancel-order",
+        "false:cancel-order",
+        "false:reset-password",
+        "false:shipping-cost",
+        "false:cancel-order",
+        "hit",
+        "false:shipping-cost",
+        "hit"
+      ],
+      "hits": 47,
+      "falseHits": 38,
+      "lookupMsP50": 179.1
+    },
+    {
+      "threshold": 0.7,
+      "outcomes": [
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "false:cancel-order",
+        "miss",
+        "hit",
+        "false:cancel-order",
+        "hit",
+        "false:shipping-cost",
+        "hit",
+        "false:shipping-cost",
+        "false:cancel-order",
+        "hit",
+        "miss",
+        "false:change-address",
+        "hit",
+        "miss",
+        "hit",
+        "false:return-window",
+        "miss",
+        "miss",
+        "hit",
+        "false:return-window",
+        "hit",
+        "miss",
+        "false:change-address",
+        "false:cancel-order",
+        "false:reset-password",
+        "miss",
+        "hit",
+        "miss",
+        "false:warranty",
+        "hit",
+        "false:return-window",
+        "hit",
+        "miss",
+        "false:payment-methods",
+        "false:shipping-cost",
+        "false:reset-password",
+        "hit",
+        "hit",
+        "miss",
+        "false:return-window",
+        "false:change-address",
+        "hit",
+        "false:pause-subscription",
+        "hit",
+        "hit",
+        "hit"
+      ],
+      "hits": 37,
+      "falseHits": 19,
+      "lookupMsP50": 176.6
+    },
+    {
+      "threshold": 0.8,
+      "outcomes": [
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "false:cancel-order",
+        "hit",
+        "false:shipping-cost",
+        "hit",
+        "miss",
+        "false:cancel-order",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "false:return-window",
+        "hit",
+        "miss",
+        "miss",
+        "false:cancel-order",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "false:warranty",
+        "hit",
+        "hit",
+        "hit",
+        "miss",
+        "miss",
+        "false:shipping-cost",
+        "hit",
+        "hit",
+        "hit",
+        "false:cancel-subscription",
+        "false:return-window",
+        "hit",
+        "hit",
+        "hit",
+        "hit",
+        "hit",
+        "hit"
+      ],
+      "hits": 31,
+      "falseHits": 9,
+      "lookupMsP50": 178.4
+    },
+    {
+      "threshold": 0.85,
+      "outcomes": [
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "false:shipping-cost",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "false:return-window",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "false:warranty",
+        "hit",
+        "hit",
+        "hit",
+        "miss",
+        "miss",
+        "false:shipping-cost",
+        "hit",
+        "hit",
+        "hit",
+        "false:cancel-subscription",
+        "false:return-window",
+        "hit",
+        "miss",
+        "hit",
+        "hit",
+        "hit",
+        "hit"
+      ],
+      "hits": 26,
+      "falseHits": 6,
+      "lookupMsP50": 181.1
+    },
+    {
+      "threshold": 0.9,
+      "outcomes": [
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "hit",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "hit",
+        "hit",
+        "hit",
+        "false:cancel-subscription",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "hit",
+        "hit",
+        "hit"
+      ],
+      "hits": 20,
+      "falseHits": 1,
+      "lookupMsP50": 171.8
+    },
+    {
+      "threshold": 0.95,
+      "outcomes": [
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "hit",
+        "hit",
+        "hit",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss"
+      ],
+      "hits": 13,
+      "falseHits": 0,
+      "lookupMsP50": 174.9
+    },
+    {
+      "threshold": 0.98,
+      "outcomes": [
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss"
+      ],
+      "hits": 8,
+      "falseHits": 0,
+      "lookupMsP50": 174.3
+    }
+  ]
+}

@@ -5,8 +5,11 @@ import { BRAND } from "@/lib/brand";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-// Fonts don't depend on the request, so read them once per instance.
+// Neither depends on the request, so read them once per instance.
 const font = readFile(join(process.cwd(), "assets/Inter-SemiBold.otf"));
+const scene = readFile(join(process.cwd(), "assets/og-scene.jpg")).then(
+  (b) => `data:image/jpeg;base64,${b.toString("base64")}`,
+);
 
 interface OgCardProps {
   kicker: string;
@@ -14,9 +17,9 @@ interface OgCardProps {
   detail: string;
 }
 
-/** Ivory card (site palette), wordmark, one huge number, an accent underline. Reads at thumbnail size. */
+/** The landing scene with one large line on the sky. Reads at thumbnail size. */
 export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
-  const sans = await font;
+  const [sans, background] = await Promise.all([font, scene]);
   return new ImageResponse(
     <div
       style={{
@@ -25,36 +28,30 @@ export async function renderOgCard({ kicker, headline, detail }: OgCardProps) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#F6F1E7",
-        color: "#10211D",
-        padding: "64px 72px",
+        color: "#ffffff",
         fontFamily: "Inter",
+        position: "relative",
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28 }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <span style={{ display: "flex", flexDirection: "column", gap: 5, width: 26 }}>
-            <span style={{ height: 5, background: "#10211D" }} />
-            <span style={{ height: 5, background: "#0E7A56" }} />
-          </span>
-          <span style={{ fontSize: 34 }}>{BRAND.name}</span>
-        </span>
-        <span style={{ color: "#5E6B66" }}>LLM cost report</span>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column" }}>
-        <span style={{ fontSize: 34, color: "#5E6B66" }}>{kicker}</span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- drawn by ImageResponse, not the page */}
+      <img src={background} alt="" width={1200} height={630} style={{ position: "absolute" }} />
+      <div style={{ display: "flex", flexDirection: "column", padding: "48px 60px" }}>
+        <span style={{ fontSize: 32 }}>{BRAND.name}</span>
+        <span style={{ fontSize: 30, marginTop: 40 }}>{kicker}</span>
         <span
           style={{
-            fontSize: 118,
-            lineHeight: 1.05,
-            color: "#0E7A56",
+            fontSize: headline.length > 20 ? 68 : 96,
+            lineHeight: 1.08,
+            letterSpacing: -3,
+            maxWidth: 640,
           }}
         >
           {headline}
         </span>
-        <div style={{ width: 220, height: 8, background: "#0E7A56", marginTop: 12 }} />
       </div>
-      <span style={{ fontSize: 30, color: "#10211D" }}>{detail}</span>
+      <span style={{ display: "flex", background: "#0b2c5c", fontSize: 26, padding: "22px 60px" }}>
+        {detail}
+      </span>
     </div>,
     {
       ...OG_SIZE,

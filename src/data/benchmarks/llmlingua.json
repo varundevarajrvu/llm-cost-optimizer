@@ -1,0 +1,431 @@
+{
+  "tool": "LLMLingua-2",
+  "version": "0.2.2",
+  "model": "microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank",
+  "tokenizer": "o200k_base",
+  "ranOn": "2026-12-25",
+  "machine": "CPU only, x86_64, Python 3.13.18",
+  "command": "python benchmarks/llmlingua/run.py",
+  "runs": [
+    {
+      "targetRate": 0.8,
+      "keepNegations": false,
+      "tasks": [
+        {
+          "id": "support-policy",
+          "kind": "system prompt",
+          "original": "You are a friendly and helpful customer support assistant for Harbour Lamps, an online shop that sells lamps and lighting accessories. Your job is to help customers with their questions in a polite, clear and professional manner at all times. It is very important that you always greet the customer warmly before you answer the question. Customers may return any unused item within 45 days of delivery for a full refund. Please note that items marked as final sale can not be returned under any circumstances. Refunds are normally processed within 6 business days after the warehouse receives the returned parcel. If the customer would like to exchange an item, you should first check that the replacement is in stock. Standard shipping costs $7.50 and orders above $80 ship for free. If you do not know the answer to a question, please do not make something up; instead, politely offer to pass the conversation to a human colleague by using the escalate_ticket tool. Please make sure that you keep your answers short, ideally no longer than three sentences.",
+          "compressed": "You are a friendly helpful customer support assistant for Harbour Lamps, an online shop sells lamps lighting accessories. Your job is to help customers with questions in polite, clear professional manner. important you greet customer warmly before answer question. Customers may return any unused item within 45 days of delivery for full refund. note items marked as final sale can not be returned under any circumstances. Refunds normally processed within 6 business days after warehouse receives returned parcel. If customer to exchange an item, should first check replacement is in stock. Standard shipping costs $ 7. 50 orders above $ 80 ship for free. If do not know answer to question do not make something up ; instead politely offer to pass conversation to human colleague by using escalate _ ticket tool. keep answers short, ideally no longer than three sentences.",
+          "tokensBefore": 203,
+          "tokensAfter": 162,
+          "ms": 263,
+          "facts": 7,
+          "lost": [],
+          "negations": 4,
+          "negationsKept": 4
+        },
+        {
+          "id": "incident-summary",
+          "kind": "RAG document",
+          "original": "Incident review for the checkout outage. On the morning of 14 March the on-call engineer received an alert which said that the payment success rate had dropped to 61 percent. After looking into a number of possible causes, the team discovered that a configuration change that had been deployed at 08:42 UTC had reduced the database connection pool from 200 connections to 20 connections. As a result of this change, requests started to queue up and a large number of them eventually timed out after 30 seconds. The change was rolled back at 09:17 UTC and the payment success rate recovered to normal levels within a few minutes. In total, approximately 3,480 customers were affected by the incident. In order to make sure that this kind of thing does not happen again in the future, the team has agreed to add a validation step to the deployment pipeline, and to add an alert which fires when the connection pool usage goes above 85 percent. The owner of these follow-up actions is the platform team and they are due by 2 April.",
+          "compressed": "Incident review for checkout outage. On morning of 14 March on - call engineer received alert said payment success rate had dropped to 61 percent. After looking into of possible causes team discovered configuration change deployed at 08 : 42 UTC had reduced database connection pool from 200 connections to 20 connections. As result of change requests started to queue up large number eventually timed out after 30 seconds. change rolled back at 09 : 17 UTC and payment success rate recovered to normal levels within a few minutes. In total, approximately 3, 480 customers affected by incident. In order to sure this thing does not happen again in future, team agreed to add validation step to deployment pipeline, and to add an alert which fires when connection pool usage goes above 85 percent. owner of these follow - up actions is platform team due by 2 April.",
+          "tokensBefore": 212,
+          "tokensAfter": 173,
+          "ms": 242,
+          "facts": 9,
+          "lost": [],
+          "negations": 1,
+          "negationsKept": 1
+        },
+        {
+          "id": "meeting-notes",
+          "kind": "summarisation input",
+          "original": "So, um, thanks everybody for joining the call today, I know that it is quite early for some of you. I think we should probably just go ahead and get started. The first thing that we wanted to talk about was the launch date for the mobile app. After quite a lot of discussion, the group agreed that the launch will move from 5 May to 19 May because the accessibility review is not finished yet. Priya is going to let the marketing agency know about the new date. The second topic was the budget. We have so far spent 41,000 euros out of a total of 60,000 euros, which means that we are more or less on track. Tomas pointed out that the translation work was not included in the original plan and that it is going to cost around 4,500 euros. Everybody agreed that this is fine, but that it should come out of the contingency. And finally, we talked for a little while about the beta programme. We currently have 230 people signed up, and the goal is to have at least 400 by the end of April. Lena will write a post for the community forum. Okay, I think that was basically everything, so thank you all very much.",
+          "compressed": ", thanks everybody for joining the call today, know it is quite early for some of you. think we should probably just go ahead and get started. first thing we wanted to talk about was launch date for mobile app. After lot of discussion group agreed launch will move from 5 May to 19 May because accessibility review not finished yet. Priya to let marketing agency know about new date. second topic was the budget. far spent 41, 000 euros out of total of 60, 000 euros, means we are more or less on track. Tomas pointed out translation work was not included in original plan to cost around 4, 500 euros. Everybody agreed this is fine, but it should come out of contingency. finally, talked for a about beta programme. currently have 230 people signed up, goal is to have at least 400 by end of April. Lena will write a post for community forum. Okay, think that was basically everything, thank you all very much.",
+          "tokensBefore": 250,
+          "tokensAfter": 201,
+          "ms": 247,
+          "facts": 9,
+          "lost": [],
+          "negations": 2,
+          "negationsKept": 2
+        },
+        {
+          "id": "api-doc",
+          "kind": "RAG document",
+          "original": "The export endpoint makes it possible for you to download the orders in your account as a file. In order to use the endpoint, you will need to send a POST request to /v2/exports together with an API key that has the exports:write permission. The request body has to contain a field called format, which can be either csv or parquet, and a field called since, which is the date from which you would like to export orders. Please keep in mind that one single export can contain a maximum of 250,000 rows. If your export contains more rows than this, then the endpoint is going to return the error code EXPORT_TOO_LARGE and you should split up the export into smaller date ranges. Exports are created in the background, which means that you will have to poll the status endpoint until the status is ready. We recommend that you wait for at least 10 seconds in between the requests. The download link will stay valid for a period of 24 hours, and after that you will have to create a new export.",
+          "compressed": "export endpoint makes it possible for to download orders in your account as a file. In to use endpoint need to send a POST request to / v2 / exports together with API key has exports : write permission. request body has to contain a field called format, can be either csv or parquet, and field called since, is date from you like to export orders. keep in mind one single export can contain maximum of 250, 000 rows. If your export contains more rows than this, then endpoint to return error code EXPORT _ TOO _ LARGE and should split up export into smaller date ranges. Exports are created in background, have to poll status endpoint until status is ready. recommend you wait for at least 10 seconds in between requests. download link will stay valid for period of 24 hours, and after that to create a new export.",
+          "tokensBefore": 212,
+          "tokensAfter": 171,
+          "ms": 282,
+          "facts": 9,
+          "lost": [],
+          "negations": 0,
+          "negationsKept": 0
+        },
+        {
+          "id": "extraction-schema",
+          "kind": "extraction prompt",
+          "original": "Your task is to read the invoice text that is given below and to extract the relevant information from it. You should return the information as a JSON object that has exactly the following keys: invoice_number, issue_date, currency, total_due and vat_id. Please make sure that you do not add any additional keys and that you do not wrap the JSON in a code block. All of the dates have to be written in the format YYYY-MM-DD. The total_due has to be a number without any thousands separators. If one of the values is not present in the text of the invoice, then you should use null for that value and you should never try to guess it. Invoice text: Northfield Paper Supplies. Invoice number NP-20417. Issued on the 3rd of February 2026. Amount due: EUR 1,284.60 including 19% VAT. VAT ID DE811907. Please pay within 14 days of the issue date. Thank you very much for your order, we really appreciate your business.",
+          "compressed": "Your task is to read invoice text given below to extract relevant information from. should return information as JSON object has following keys : invoice _ number, issue _ date, currency, total _ due and vat _ id. not add any additional keys not wrap JSON in a code block. All dates to be written in format YYYY - MM - DD. total _ due has to be a number without any thousands separators. If one of values is not present in text of invoice, should use null for that value never try to guess it. Invoice text : Northfield Paper Supplies. Invoice number NP - 20417. Issued on 3rd of February 2026. Amount due : EUR 1, 284. 60 including 19 % VAT. VAT ID DE811907. pay within 14 days of issue date. Thank you for your order appreciate your business.",
+          "tokensBefore": 210,
+          "tokensAfter": 176,
+          "ms": 253,
+          "facts": 9,
+          "lost": [],
+          "negations": 5,
+          "negationsKept": 5
+        },
+        {
+          "id": "handbook",
+          "kind": "RAG document",
+          "original": "This section of the employee handbook describes how annual leave works at the company. Every full-time employee is entitled to 27 days of paid annual leave in each calendar year, and this is in addition to the public holidays. Employees who work part-time receive an amount of leave that is proportional to the number of hours that they work. If you would like to take leave, you should send a request to your manager at least 3 weeks in advance by using the PeopleDesk system. Managers are expected to respond to a request within 5 working days. It is possible to carry over up to 8 unused days into the next year, but these days have to be used before the 31 March, otherwise they will be lost. If you become ill during your annual leave, then the days on which you were ill will be given back to you, provided that you send a medical certificate to hr@example.com. For any questions which are not answered in this section, please feel free to get in touch with the People team.",
+          "compressed": "section of employee handbook describes annual leave works at company. Every full - time employee entitled to 27 days of paid annual leave in each calendar year, this is in addition to public holidays. Employees work part - time receive amount of leave proportional to number of hours work. If like to take leave should send request to manager at least 3 weeks in advance by using PeopleDesk system. Managers expected to respond to request within 5 working days. possible to carry over up to 8 unused days into next year, but these days to be used before 31 March, otherwise be lost. If you become ill during annual leave, then days on ill will be given back to you, provided send medical certificate to hr @ example. com. For any questions not answered in this section feel free to get in touch with People team.",
+          "tokensBefore": 205,
+          "tokensAfter": 166,
+          "ms": 248,
+          "facts": 8,
+          "lost": [],
+          "negations": 1,
+          "negationsKept": 1
+        }
+      ]
+    },
+    {
+      "targetRate": 0.65,
+      "keepNegations": false,
+      "tasks": [
+        {
+          "id": "support-policy",
+          "kind": "system prompt",
+          "original": "You are a friendly and helpful customer support assistant for Harbour Lamps, an online shop that sells lamps and lighting accessories. Your job is to help customers with their questions in a polite, clear and professional manner at all times. It is very important that you always greet the customer warmly before you answer the question. Customers may return any unused item within 45 days of delivery for a full refund. Please note that items marked as final sale can not be returned under any circumstances. Refunds are normally processed within 6 business days after the warehouse receives the returned parcel. If the customer would like to exchange an item, you should first check that the replacement is in stock. Standard shipping costs $7.50 and orders above $80 ship for free. If you do not know the answer to a question, please do not make something up; instead, politely offer to pass the conversation to a human colleague by using the escalate_ticket tool. Please make sure that you keep your answers short, ideally no longer than three sentences.",
+          "compressed": "friendly helpful customer support assistant for Harbour Lamps online shop lamps lighting accessories. job to help customers with questions polite clear professional. important greet customer warmly before answer question. Customers may return unused item within 45 days of delivery for full refund. items marked as final sale not be returned under circumstances. Refunds processed within 6 business days after warehouse receives returned parcel. If customer exchange item check replacement in stock. Standard shipping costs $ 7. 50 orders above $ 80 ship for free. If not know answer to question make something up offer to pass conversation to human colleague by using escalate _ ticket tool. keep answers short no longer than three sentences.",
+          "tokensBefore": 203,
+          "tokensAfter": 131,
+          "ms": 248,
+          "facts": 7,
+          "lost": [],
+          "negations": 4,
+          "negationsKept": 3
+        },
+        {
+          "id": "incident-summary",
+          "kind": "RAG document",
+          "original": "Incident review for the checkout outage. On the morning of 14 March the on-call engineer received an alert which said that the payment success rate had dropped to 61 percent. After looking into a number of possible causes, the team discovered that a configuration change that had been deployed at 08:42 UTC had reduced the database connection pool from 200 connections to 20 connections. As a result of this change, requests started to queue up and a large number of them eventually timed out after 30 seconds. The change was rolled back at 09:17 UTC and the payment success rate recovered to normal levels within a few minutes. In total, approximately 3,480 customers were affected by the incident. In order to make sure that this kind of thing does not happen again in the future, the team has agreed to add a validation step to the deployment pipeline, and to add an alert which fires when the connection pool usage goes above 85 percent. The owner of these follow-up actions is the platform team and they are due by 2 April.",
+          "compressed": "Incident review for checkout outage. morning of 14 March on - call engineer received alert payment success rate dropped to 61 percent. possible causes team discovered configuration change deployed at 08 : 42 UTC reduced database connection pool from 200 connections to 20 connections. change requests started to queue up large number timed out after 30 seconds. change rolled back at 09 : 17 UTC payment success rate recovered to normal levels within few minutes. approximately 3, 480 customers affected by incident. to not happen future team agreed to add validation step to deployment pipeline add alert fires when connection pool usage above 85 percent. owner of follow - up actions is platform team due by 2 April.",
+          "tokensBefore": 212,
+          "tokensAfter": 140,
+          "ms": 252,
+          "facts": 9,
+          "lost": [],
+          "negations": 1,
+          "negationsKept": 1
+        },
+        {
+          "id": "meeting-notes",
+          "kind": "summarisation input",
+          "original": "So, um, thanks everybody for joining the call today, I know that it is quite early for some of you. I think we should probably just go ahead and get started. The first thing that we wanted to talk about was the launch date for the mobile app. After quite a lot of discussion, the group agreed that the launch will move from 5 May to 19 May because the accessibility review is not finished yet. Priya is going to let the marketing agency know about the new date. The second topic was the budget. We have so far spent 41,000 euros out of a total of 60,000 euros, which means that we are more or less on track. Tomas pointed out that the translation work was not included in the original plan and that it is going to cost around 4,500 euros. Everybody agreed that this is fine, but that it should come out of the contingency. And finally, we talked for a little while about the beta programme. We currently have 230 people signed up, and the goal is to have at least 400 by the end of April. Lena will write a post for the community forum. Okay, I think that was basically everything, so thank you all very much.",
+          "compressed": "thanks everybody for joining call today know early for some you. should probably go get started. first thing wanted to talk about launch date for mobile app. After discussion group agreed launch will move from 5 May to 19 May accessibility review not finished yet. Priya to let marketing agency know about new date. second topic was budget. spent 41, 000 euros out of total of 60, 000 euros more or less on track. Tomas pointed out translation work not included in original plan cost around 4, 500 euros. Everybody agreed this is fine, but should come out of contingency. finally talked for about beta programme. currently 230 people signed up goal is to have at least 400 by end of April. Lena will write post for community forum. everything thank you all.",
+          "tokensBefore": 250,
+          "tokensAfter": 161,
+          "ms": 255,
+          "facts": 9,
+          "lost": [],
+          "negations": 2,
+          "negationsKept": 2
+        },
+        {
+          "id": "api-doc",
+          "kind": "RAG document",
+          "original": "The export endpoint makes it possible for you to download the orders in your account as a file. In order to use the endpoint, you will need to send a POST request to /v2/exports together with an API key that has the exports:write permission. The request body has to contain a field called format, which can be either csv or parquet, and a field called since, which is the date from which you would like to export orders. Please keep in mind that one single export can contain a maximum of 250,000 rows. If your export contains more rows than this, then the endpoint is going to return the error code EXPORT_TOO_LARGE and you should split up the export into smaller date ranges. Exports are created in the background, which means that you will have to poll the status endpoint until the status is ready. We recommend that you wait for at least 10 seconds in between the requests. The download link will stay valid for a period of 24 hours, and after that you will have to create a new export.",
+          "compressed": "export endpoint makes possible for to download orders in your account as file. to use endpoint need to send POST request to / v2 / exports together with API key exports : write permission. request body contain field called format, either csv or parquet, and field called since, date from to export orders. one single export can contain maximum of 250, 000 rows. If export contains more rows endpoint to return error code EXPORT _ TOO _ LARGE split up export into smaller date ranges. Exports created in background to poll status endpoint until status is ready. recommend wait for at least 10 seconds in between requests. download link stay valid for period 24 hours after create new export.",
+          "tokensBefore": 212,
+          "tokensAfter": 137,
+          "ms": 257,
+          "facts": 9,
+          "lost": [],
+          "negations": 0,
+          "negationsKept": 0
+        },
+        {
+          "id": "extraction-schema",
+          "kind": "extraction prompt",
+          "original": "Your task is to read the invoice text that is given below and to extract the relevant information from it. You should return the information as a JSON object that has exactly the following keys: invoice_number, issue_date, currency, total_due and vat_id. Please make sure that you do not add any additional keys and that you do not wrap the JSON in a code block. All of the dates have to be written in the format YYYY-MM-DD. The total_due has to be a number without any thousands separators. If one of the values is not present in the text of the invoice, then you should use null for that value and you should never try to guess it. Invoice text: Northfield Paper Supplies. Invoice number NP-20417. Issued on the 3rd of February 2026. Amount due: EUR 1,284.60 including 19% VAT. VAT ID DE811907. Please pay within 14 days of the issue date. Thank you very much for your order, we really appreciate your business.",
+          "compressed": "task to read invoice text below extract relevant information. return information as JSON object keys : invoice _ number issue _ date, currency total _ due vat _ id. add additional keys wrap JSON in code block. dates written in format YYYY - MM - DD. total _ due number without thousands separators. If one values not present in text invoice use null for value never guess. Invoice text : Northfield Paper Supplies. Invoice number NP - 20417. Issued 3rd of February 2026. Amount due : EUR 1, 284. 60 including 19 % VAT. VAT ID DE811907. pay within 14 days of issue date. Thank you for order appreciate business.",
+          "tokensBefore": 210,
+          "tokensAfter": 141,
+          "ms": 250,
+          "facts": 9,
+          "lost": [],
+          "negations": 5,
+          "negationsKept": 3
+        },
+        {
+          "id": "handbook",
+          "kind": "RAG document",
+          "original": "This section of the employee handbook describes how annual leave works at the company. Every full-time employee is entitled to 27 days of paid annual leave in each calendar year, and this is in addition to the public holidays. Employees who work part-time receive an amount of leave that is proportional to the number of hours that they work. If you would like to take leave, you should send a request to your manager at least 3 weeks in advance by using the PeopleDesk system. Managers are expected to respond to a request within 5 working days. It is possible to carry over up to 8 unused days into the next year, but these days have to be used before the 31 March, otherwise they will be lost. If you become ill during your annual leave, then the days on which you were ill will be given back to you, provided that you send a medical certificate to hr@example.com. For any questions which are not answered in this section, please feel free to get in touch with the People team.",
+          "compressed": "section employee handbook describes annual leave at company. Every full - time employee entitled to 27 days of paid annual leave each calendar year in addition to public holidays. Employees work part - time receive leave proportional to number hours work. If to take leave send request to manager 3 weeks in advance by using PeopleDesk system. Managers expected to respond to request within 5 working days. possible to carry over up to 8 unused days next year days used before 31 March otherwise lost. If become ill during annual leave days ill given back send medical certificate to hr @ example. com. For any questions not answered feel free to get in touch with People team.",
+          "tokensBefore": 205,
+          "tokensAfter": 132,
+          "ms": 245,
+          "facts": 8,
+          "lost": [],
+          "negations": 1,
+          "negationsKept": 1
+        }
+      ]
+    },
+    {
+      "targetRate": 0.5,
+      "keepNegations": false,
+      "tasks": [
+        {
+          "id": "support-policy",
+          "kind": "system prompt",
+          "original": "You are a friendly and helpful customer support assistant for Harbour Lamps, an online shop that sells lamps and lighting accessories. Your job is to help customers with their questions in a polite, clear and professional manner at all times. It is very important that you always greet the customer warmly before you answer the question. Customers may return any unused item within 45 days of delivery for a full refund. Please note that items marked as final sale can not be returned under any circumstances. Refunds are normally processed within 6 business days after the warehouse receives the returned parcel. If the customer would like to exchange an item, you should first check that the replacement is in stock. Standard shipping costs $7.50 and orders above $80 ship for free. If you do not know the answer to a question, please do not make something up; instead, politely offer to pass the conversation to a human colleague by using the escalate_ticket tool. Please make sure that you keep your answers short, ideally no longer than three sentences.",
+          "compressed": "friendly customer support assistant for Harbour Lamps lamps lighting. help customers questions polite clear professional. greet customer before answer. Customers return unused item within 45 days for full refund. items final sale not returned. Refunds processed within 6 business days after warehouse returned parcel. If exchange item check replacement in stock. Standard shipping costs $ 7. 50 orders above $ 80 ship for free. If know answer make up pass conversation to human colleague escalate _ ticket tool. keep answers short no longer than three sentences.",
+          "tokensBefore": 203,
+          "tokensAfter": 103,
+          "ms": 246,
+          "facts": 7,
+          "lost": [],
+          "negations": 4,
+          "negationsKept": 2
+        },
+        {
+          "id": "incident-summary",
+          "kind": "RAG document",
+          "original": "Incident review for the checkout outage. On the morning of 14 March the on-call engineer received an alert which said that the payment success rate had dropped to 61 percent. After looking into a number of possible causes, the team discovered that a configuration change that had been deployed at 08:42 UTC had reduced the database connection pool from 200 connections to 20 connections. As a result of this change, requests started to queue up and a large number of them eventually timed out after 30 seconds. The change was rolled back at 09:17 UTC and the payment success rate recovered to normal levels within a few minutes. In total, approximately 3,480 customers were affected by the incident. In order to make sure that this kind of thing does not happen again in the future, the team has agreed to add a validation step to the deployment pipeline, and to add an alert which fires when the connection pool usage goes above 85 percent. The owner of these follow-up actions is the platform team and they are due by 2 April.",
+          "compressed": "Incident review checkout outage. morning 14 March on - call engineer received alert payment success rate dropped to 61 percent. team discovered configuration change deployed 08 : 42 UTC reduced database connection pool from 200 to 20. requests queue up large timed out after 30 seconds. change rolled back 09 : 17 UTC payment success rate recovered to normal levels minutes. approximately 3, 480 customers affected incident. agreed add validation step deployment pipeline alert connection pool usage above 85 percent. owner platform team due by 2 April.",
+          "tokensBefore": 212,
+          "tokensAfter": 109,
+          "ms": 248,
+          "facts": 9,
+          "lost": ["20 connections"],
+          "negations": 1,
+          "negationsKept": 0
+        },
+        {
+          "id": "meeting-notes",
+          "kind": "summarisation input",
+          "original": "So, um, thanks everybody for joining the call today, I know that it is quite early for some of you. I think we should probably just go ahead and get started. The first thing that we wanted to talk about was the launch date for the mobile app. After quite a lot of discussion, the group agreed that the launch will move from 5 May to 19 May because the accessibility review is not finished yet. Priya is going to let the marketing agency know about the new date. The second topic was the budget. We have so far spent 41,000 euros out of a total of 60,000 euros, which means that we are more or less on track. Tomas pointed out that the translation work was not included in the original plan and that it is going to cost around 4,500 euros. Everybody agreed that this is fine, but that it should come out of the contingency. And finally, we talked for a little while about the beta programme. We currently have 230 people signed up, and the goal is to have at least 400 by the end of April. Lena will write a post for the community forum. Okay, I think that was basically everything, so thank you all very much.",
+          "compressed": "thanks for joining call today early for. get started. first launch date for mobile app. After discussion group agreed launch from 5 May to 19 May accessibility review not finished. Priya marketing agency know about new date. second topic budget. spent 41, 000 euros out total 60, 000 euros more or less on track. Tomas translation work not included in original plan cost around 4, 500 euros. agreed fine should come out of contingency. talked about beta programme. 230 people signed up goal 400 by end of April. Lena will write post for community forum. thank you.",
+          "tokensBefore": 250,
+          "tokensAfter": 124,
+          "ms": 249,
+          "facts": 9,
+          "lost": [],
+          "negations": 2,
+          "negationsKept": 2
+        },
+        {
+          "id": "api-doc",
+          "kind": "RAG document",
+          "original": "The export endpoint makes it possible for you to download the orders in your account as a file. In order to use the endpoint, you will need to send a POST request to /v2/exports together with an API key that has the exports:write permission. The request body has to contain a field called format, which can be either csv or parquet, and a field called since, which is the date from which you would like to export orders. Please keep in mind that one single export can contain a maximum of 250,000 rows. If your export contains more rows than this, then the endpoint is going to return the error code EXPORT_TOO_LARGE and you should split up the export into smaller date ranges. Exports are created in the background, which means that you will have to poll the status endpoint until the status is ready. We recommend that you wait for at least 10 seconds in between the requests. The download link will stay valid for a period of 24 hours, and after that you will have to create a new export.",
+          "compressed": "export endpoint possible download orders account file. need send POST request to / v2 / exports with API key : write permission. request body contain field format csv or parquet field since date export orders. one single export can contain maximum 250, 000 rows. If export contains more rows endpoint return error code EXPORT _ TOO _ LARGE split export into smaller date ranges. Exports created in background poll status endpoint until status ready. recommend wait for 10 seconds between requests. download link valid for 24 hours after create new export.",
+          "tokensBefore": 212,
+          "tokensAfter": 106,
+          "ms": 248,
+          "facts": 9,
+          "lost": ["exports:write"],
+          "negations": 0,
+          "negationsKept": 0
+        },
+        {
+          "id": "extraction-schema",
+          "kind": "extraction prompt",
+          "original": "Your task is to read the invoice text that is given below and to extract the relevant information from it. You should return the information as a JSON object that has exactly the following keys: invoice_number, issue_date, currency, total_due and vat_id. Please make sure that you do not add any additional keys and that you do not wrap the JSON in a code block. All of the dates have to be written in the format YYYY-MM-DD. The total_due has to be a number without any thousands separators. If one of the values is not present in the text of the invoice, then you should use null for that value and you should never try to guess it. Invoice text: Northfield Paper Supplies. Invoice number NP-20417. Issued on the 3rd of February 2026. Amount due: EUR 1,284.60 including 19% VAT. VAT ID DE811907. Please pay within 14 days of the issue date. Thank you very much for your order, we really appreciate your business.",
+          "compressed": "read invoice text extract information. return as JSON object keys : invoice number issue date currency total due vat _ id. add additional keys wrap JSON in code block. dates YYYY - MM - DD. total due number without thousands separators. not use null. Invoice text : Northfield Paper Supplies. Invoice NP - 20417. Issued 3rd February 2026. Amount due : EUR 1, 284. 60 19 % VAT. VAT ID DE811907. pay 14 days issue date. appreciate business.",
+          "tokensBefore": 210,
+          "tokensAfter": 108,
+          "ms": 249,
+          "facts": 9,
+          "lost": ["invoice_number", "issue_date", "total_due"],
+          "negations": 5,
+          "negationsKept": 2
+        },
+        {
+          "id": "handbook",
+          "kind": "RAG document",
+          "original": "This section of the employee handbook describes how annual leave works at the company. Every full-time employee is entitled to 27 days of paid annual leave in each calendar year, and this is in addition to the public holidays. Employees who work part-time receive an amount of leave that is proportional to the number of hours that they work. If you would like to take leave, you should send a request to your manager at least 3 weeks in advance by using the PeopleDesk system. Managers are expected to respond to a request within 5 working days. It is possible to carry over up to 8 unused days into the next year, but these days have to be used before the 31 March, otherwise they will be lost. If you become ill during your annual leave, then the days on which you were ill will be given back to you, provided that you send a medical certificate to hr@example.com. For any questions which are not answered in this section, please feel free to get in touch with the People team.",
+          "compressed": "employee handbook describes annual leave. full - time employee entitled to 27 days paid annual leave each year addition to public holidays. Employees part - time receive leave proportional to hours. take leave send request to manager 3 weeks advance PeopleDesk system. Managers expected respond within 5 working days. possible carry over 8 unused days next year used before 31 March lost. ill during annual leave days given back send medical certificate to hr @ example. com. For questions not answered in touch with People team.",
+          "tokensBefore": 205,
+          "tokensAfter": 101,
+          "ms": 247,
+          "facts": 8,
+          "lost": [],
+          "negations": 1,
+          "negationsKept": 1
+        }
+      ]
+    },
+    {
+      "targetRate": 0.35,
+      "keepNegations": false,
+      "tasks": [
+        {
+          "id": "support-policy",
+          "kind": "system prompt",
+          "original": "You are a friendly and helpful customer support assistant for Harbour Lamps, an online shop that sells lamps and lighting accessories. Your job is to help customers with their questions in a polite, clear and professional manner at all times. It is very important that you always greet the customer warmly before you answer the question. Customers may return any unused item within 45 days of delivery for a full refund. Please note that items marked as final sale can not be returned under any circumstances. Refunds are normally processed within 6 business days after the warehouse receives the returned parcel. If the customer would like to exchange an item, you should first check that the replacement is in stock. Standard shipping costs $7.50 and orders above $80 ship for free. If you do not know the answer to a question, please do not make something up; instead, politely offer to pass the conversation to a human colleague by using the escalate_ticket tool. Please make sure that you keep your answers short, ideally no longer than three sentences.",
+          "compressed": "friendly customer support assistant for Harbour Lamps. questions. greet customer before. return unused item within 45 days full refund. items final sale returned. Refunds processed within 6 business days after returned parcel. replacement stock. Standard shipping costs $ 7. 50 orders above $ 80 ship free. make pass conversation escalate _ ticket tool. keep answers short three sentences.",
+          "tokensBefore": 203,
+          "tokensAfter": 75,
+          "ms": 247,
+          "facts": 7,
+          "lost": [],
+          "negations": 4,
+          "negationsKept": 0
+        },
+        {
+          "id": "incident-summary",
+          "kind": "RAG document",
+          "original": "Incident review for the checkout outage. On the morning of 14 March the on-call engineer received an alert which said that the payment success rate had dropped to 61 percent. After looking into a number of possible causes, the team discovered that a configuration change that had been deployed at 08:42 UTC had reduced the database connection pool from 200 connections to 20 connections. As a result of this change, requests started to queue up and a large number of them eventually timed out after 30 seconds. The change was rolled back at 09:17 UTC and the payment success rate recovered to normal levels within a few minutes. In total, approximately 3,480 customers were affected by the incident. In order to make sure that this kind of thing does not happen again in the future, the team has agreed to add a validation step to the deployment pipeline, and to add an alert which fires when the connection pool usage goes above 85 percent. The owner of these follow-up actions is the platform team and they are due by 2 April.",
+          "compressed": "Incident review checkout outage. 14 March engineer alert payment success rate dropped 61 percent. configuration change 08 : 42 reduced database pool 200 to 20. requests timed out after 30 seconds. 09 : 17 payment success rate recovered normal. 3, 480 customers affected. add validation alert connection pool usage above 85 percent. owner platform team due by 2 April.",
+          "tokensBefore": 212,
+          "tokensAfter": 81,
+          "ms": 251,
+          "facts": 9,
+          "lost": ["20 connections"],
+          "negations": 1,
+          "negationsKept": 0
+        },
+        {
+          "id": "meeting-notes",
+          "kind": "summarisation input",
+          "original": "So, um, thanks everybody for joining the call today, I know that it is quite early for some of you. I think we should probably just go ahead and get started. The first thing that we wanted to talk about was the launch date for the mobile app. After quite a lot of discussion, the group agreed that the launch will move from 5 May to 19 May because the accessibility review is not finished yet. Priya is going to let the marketing agency know about the new date. The second topic was the budget. We have so far spent 41,000 euros out of a total of 60,000 euros, which means that we are more or less on track. Tomas pointed out that the translation work was not included in the original plan and that it is going to cost around 4,500 euros. Everybody agreed that this is fine, but that it should come out of the contingency. And finally, we talked for a little while about the beta programme. We currently have 230 people signed up, and the goal is to have at least 400 by the end of April. Lena will write a post for the community forum. Okay, I think that was basically everything, so thank you all very much.",
+          "compressed": "thanks for joining call today early.. launch date mobile app. launch 5 May to 19 May accessibility review not finished. Priya marketing agency new date. second budget. spent 41, 000 euros 60, 000 euros on track. translation work not original plan cost 4, 500 euros. fine contingency. beta programme. 230 people signed goal 400 end April. Lena write post community forum. thank.",
+          "tokensBefore": 250,
+          "tokensAfter": 88,
+          "ms": 250,
+          "facts": 9,
+          "lost": [],
+          "negations": 2,
+          "negationsKept": 2
+        },
+        {
+          "id": "api-doc",
+          "kind": "RAG document",
+          "original": "The export endpoint makes it possible for you to download the orders in your account as a file. In order to use the endpoint, you will need to send a POST request to /v2/exports together with an API key that has the exports:write permission. The request body has to contain a field called format, which can be either csv or parquet, and a field called since, which is the date from which you would like to export orders. Please keep in mind that one single export can contain a maximum of 250,000 rows. If your export contains more rows than this, then the endpoint is going to return the error code EXPORT_TOO_LARGE and you should split up the export into smaller date ranges. Exports are created in the background, which means that you will have to poll the status endpoint until the status is ready. We recommend that you wait for at least 10 seconds in between the requests. The download link will stay valid for a period of 24 hours, and after that you will have to create a new export.",
+          "compressed": "export endpoint download orders. POST request v2 / exports API key : write permission. request body field format csv or parquet date export orders. export 250, 000 rows. export more error code EXPORT _ TOO _ LARGE split into date ranges. Exports created background poll status endpoint until ready. wait 10 seconds. download link valid 24 hours new export.",
+          "tokensBefore": 212,
+          "tokensAfter": 74,
+          "ms": 249,
+          "facts": 9,
+          "lost": ["/v2/exports", "exports:write", "since"],
+          "negations": 0,
+          "negationsKept": 0
+        },
+        {
+          "id": "extraction-schema",
+          "kind": "extraction prompt",
+          "original": "Your task is to read the invoice text that is given below and to extract the relevant information from it. You should return the information as a JSON object that has exactly the following keys: invoice_number, issue_date, currency, total_due and vat_id. Please make sure that you do not add any additional keys and that you do not wrap the JSON in a code block. All of the dates have to be written in the format YYYY-MM-DD. The total_due has to be a number without any thousands separators. If one of the values is not present in the text of the invoice, then you should use null for that value and you should never try to guess it. Invoice text: Northfield Paper Supplies. Invoice number NP-20417. Issued on the 3rd of February 2026. Amount due: EUR 1,284.60 including 19% VAT. VAT ID DE811907. Please pay within 14 days of the issue date. Thank you very much for your order, we really appreciate your business.",
+          "compressed": "read invoice text extract information. return JSON : invoice number issue date currency total due vat id. JSON code block. YYYY - MM - DD. total due. null. : Northfield Paper Supplies. NP - 20417. 3rd February 2026. due : EUR 1, 284. 60 19 % VAT. DE811907. pay 14 days..",
+          "tokensBefore": 210,
+          "tokensAfter": 79,
+          "ms": 250,
+          "facts": 9,
+          "lost": ["invoice_number", "issue_date", "total_due", "vat_id"],
+          "negations": 5,
+          "negationsKept": 0
+        },
+        {
+          "id": "handbook",
+          "kind": "RAG document",
+          "original": "This section of the employee handbook describes how annual leave works at the company. Every full-time employee is entitled to 27 days of paid annual leave in each calendar year, and this is in addition to the public holidays. Employees who work part-time receive an amount of leave that is proportional to the number of hours that they work. If you would like to take leave, you should send a request to your manager at least 3 weeks in advance by using the PeopleDesk system. Managers are expected to respond to a request within 5 working days. It is possible to carry over up to 8 unused days into the next year, but these days have to be used before the 31 March, otherwise they will be lost. If you become ill during your annual leave, then the days on which you were ill will be given back to you, provided that you send a medical certificate to hr@example.com. For any questions which are not answered in this section, please feel free to get in touch with the People team.",
+          "compressed": "employee handbook describes annual leave. full - time employee 27 days leave each public holidays. Employees part - time receive leave proportional to hours. request 3 weeks PeopleDesk system. Managers respond within 5 days. carry 8 unused days next year before 31 March lost. ill annual leave medical certificate to hr @ example. com. questions People team.",
+          "tokensBefore": 205,
+          "tokensAfter": 72,
+          "ms": 248,
+          "facts": 8,
+          "lost": ["5 working days"],
+          "negations": 1,
+          "negationsKept": 0
+        }
+      ]
+    },
+    {
+      "targetRate": 0.65,
+      "keepNegations": true,
+      "tasks": [
+        {
+          "id": "support-policy",
+          "kind": "system prompt",
+          "original": "You are a friendly and helpful customer support assistant for Harbour Lamps, an online shop that sells lamps and lighting accessories. Your job is to help customers with their questions in a polite, clear and professional manner at all times. It is very important that you always greet the customer warmly before you answer the question. Customers may return any unused item within 45 days of delivery for a full refund. Please note that items marked as final sale can not be returned under any circumstances. Refunds are normally processed within 6 business days after the warehouse receives the returned parcel. If the customer would like to exchange an item, you should first check that the replacement is in stock. Standard shipping costs $7.50 and orders above $80 ship for free. If you do not know the answer to a question, please do not make something up; instead, politely offer to pass the conversation to a human colleague by using the escalate_ticket tool. Please make sure that you keep your answers short, ideally no longer than three sentences.",
+          "compressed": "friendly helpful customer support assistant for Harbour Lamps online shop lamps lighting accessories. job to help customers with questions polite clear professional. important greet customer warmly before answer question. Customers may return unused item within 45 days of delivery for full refund. items marked as final sale not returned under circumstances. Refunds processed within 6 business days after warehouse receives returned parcel. If customer exchange item check replacement in stock. Standard shipping costs $ 7. 50 orders above $ 80 ship for free. If not know answer to question not make something up offer to pass conversation to human colleague by using escalate _ ticket tool. keep answers short no longer than three sentences.",
+          "tokensBefore": 203,
+          "tokensAfter": 131,
+          "ms": 251,
+          "facts": 7,
+          "lost": [],
+          "negations": 4,
+          "negationsKept": 4
+        },
+        {
+          "id": "incident-summary",
+          "kind": "RAG document",
+          "original": "Incident review for the checkout outage. On the morning of 14 March the on-call engineer received an alert which said that the payment success rate had dropped to 61 percent. After looking into a number of possible causes, the team discovered that a configuration change that had been deployed at 08:42 UTC had reduced the database connection pool from 200 connections to 20 connections. As a result of this change, requests started to queue up and a large number of them eventually timed out after 30 seconds. The change was rolled back at 09:17 UTC and the payment success rate recovered to normal levels within a few minutes. In total, approximately 3,480 customers were affected by the incident. In order to make sure that this kind of thing does not happen again in the future, the team has agreed to add a validation step to the deployment pipeline, and to add an alert which fires when the connection pool usage goes above 85 percent. The owner of these follow-up actions is the platform team and they are due by 2 April.",
+          "compressed": "Incident review for checkout outage. morning of 14 March on - call engineer received alert payment success rate dropped to 61 percent. possible causes team discovered configuration change deployed at 08 : 42 UTC reduced database connection pool from 200 connections to 20 connections. change requests started to queue up large number timed out after 30 seconds. change rolled back at 09 : 17 UTC payment success rate recovered to normal levels within few minutes. approximately 3, 480 customers affected by incident. to not happen future team agreed to add validation step to deployment pipeline add alert fires when connection pool usage above 85 percent. owner of follow - up actions is platform team due by 2 April.",
+          "tokensBefore": 212,
+          "tokensAfter": 140,
+          "ms": 252,
+          "facts": 9,
+          "lost": [],
+          "negations": 1,
+          "negationsKept": 1
+        },
+        {
+          "id": "meeting-notes",
+          "kind": "summarisation input",
+          "original": "So, um, thanks everybody for joining the call today, I know that it is quite early for some of you. I think we should probably just go ahead and get started. The first thing that we wanted to talk about was the launch date for the mobile app. After quite a lot of discussion, the group agreed that the launch will move from 5 May to 19 May because the accessibility review is not finished yet. Priya is going to let the marketing agency know about the new date. The second topic was the budget. We have so far spent 41,000 euros out of a total of 60,000 euros, which means that we are more or less on track. Tomas pointed out that the translation work was not included in the original plan and that it is going to cost around 4,500 euros. Everybody agreed that this is fine, but that it should come out of the contingency. And finally, we talked for a little while about the beta programme. We currently have 230 people signed up, and the goal is to have at least 400 by the end of April. Lena will write a post for the community forum. Okay, I think that was basically everything, so thank you all very much.",
+          "compressed": "thanks everybody for joining call today know early for some you. should probably go get started. first thing wanted to talk about launch date for mobile app. After discussion group agreed launch will move from 5 May to 19 May accessibility review not finished yet. Priya to let marketing agency know about new date. second topic was budget. spent 41, 000 euros out of total of 60, 000 euros more or less on track. Tomas pointed out translation work not included in original plan cost around 4, 500 euros. Everybody agreed this is fine, but should come out of contingency. finally talked for about beta programme. currently 230 people signed up goal is to have at least 400 by end of April. Lena will write post for community forum. everything thank you all.",
+          "tokensBefore": 250,
+          "tokensAfter": 161,
+          "ms": 257,
+          "facts": 9,
+          "lost": [],
+          "negations": 2,
+          "negationsKept": 2
+        },
+        {
+          "id": "api-doc",
+          "kind": "RAG document",
+          "original": "The export endpoint makes it possible for you to download the orders in your account as a file. In order to use the endpoint, you will need to send a POST request to /v2/exports together with an API key that has the exports:write permission. The request body has to contain a field called format, which can be either csv or parquet, and a field called since, which is the date from which you would like to export orders. Please keep in mind that one single export can contain a maximum of 250,000 rows. If your export contains more rows than this, then the endpoint is going to return the error code EXPORT_TOO_LARGE and you should split up the export into smaller date ranges. Exports are created in the background, which means that you will have to poll the status endpoint until the status is ready. We recommend that you wait for at least 10 seconds in between the requests. The download link will stay valid for a period of 24 hours, and after that you will have to create a new export.",
+          "compressed": "export endpoint makes possible for to download orders in your account as file. to use endpoint need to send POST request to / v2 / exports together with API key exports : write permission. request body contain field called format, either csv or parquet, and field called since, date from to export orders. one single export can contain maximum of 250, 000 rows. If export contains more rows endpoint to return error code EXPORT _ TOO _ LARGE split up export into smaller date ranges. Exports created in background to poll status endpoint until status is ready. recommend wait for at least 10 seconds in between requests. download link stay valid for period 24 hours after create new export.",
+          "tokensBefore": 212,
+          "tokensAfter": 137,
+          "ms": 259,
+          "facts": 9,
+          "lost": [],
+          "negations": 0,
+          "negationsKept": 0
+        },
+        {
+          "id": "extraction-schema",
+          "kind": "extraction prompt",
+          "original": "Your task is to read the invoice text that is given below and to extract the relevant information from it. You should return the information as a JSON object that has exactly the following keys: invoice_number, issue_date, currency, total_due and vat_id. Please make sure that you do not add any additional keys and that you do not wrap the JSON in a code block. All of the dates have to be written in the format YYYY-MM-DD. The total_due has to be a number without any thousands separators. If one of the values is not present in the text of the invoice, then you should use null for that value and you should never try to guess it. Invoice text: Northfield Paper Supplies. Invoice number NP-20417. Issued on the 3rd of February 2026. Amount due: EUR 1,284.60 including 19% VAT. VAT ID DE811907. Please pay within 14 days of the issue date. Thank you very much for your order, we really appreciate your business.",
+          "compressed": "task to read invoice text below extract relevant information. return information as JSON object keys : invoice _ number issue _ date currency total _ due vat _ id. not add additional keys not wrap JSON in code block. dates written in format YYYY - MM - DD. total _ due number without thousands separators. If one values not present in text invoice use null for value never guess. Invoice text : Northfield Paper Supplies. Invoice number NP - 20417. Issued 3rd February 2026. Amount due : EUR 1, 284. 60 including 19 % VAT. VAT ID DE811907. pay within 14 days of issue date. Thank you for order appreciate business.",
+          "tokensBefore": 210,
+          "tokensAfter": 141,
+          "ms": 254,
+          "facts": 9,
+          "lost": [],
+          "negations": 5,
+          "negationsKept": 5
+        },
+        {
+          "id": "handbook",
+          "kind": "RAG document",
+          "original": "This section of the employee handbook describes how annual leave works at the company. Every full-time employee is entitled to 27 days of paid annual leave in each calendar year, and this is in addition to the public holidays. Employees who work part-time receive an amount of leave that is proportional to the number of hours that they work. If you would like to take leave, you should send a request to your manager at least 3 weeks in advance by using the PeopleDesk system. Managers are expected to respond to a request within 5 working days. It is possible to carry over up to 8 unused days into the next year, but these days have to be used before the 31 March, otherwise they will be lost. If you become ill during your annual leave, then the days on which you were ill will be given back to you, provided that you send a medical certificate to hr@example.com. For any questions which are not answered in this section, please feel free to get in touch with the People team.",
+          "compressed": "section employee handbook describes annual leave at company. Every full - time employee entitled to 27 days of paid annual leave each calendar year in addition to public holidays. Employees work part - time receive leave proportional to number hours work. If to take leave send request to manager 3 weeks in advance by using PeopleDesk system. Managers expected to respond to request within 5 working days. possible to carry over up to 8 unused days next year days used before 31 March otherwise lost. If become ill during annual leave days ill given back send medical certificate to hr @ example. com. For any questions not answered feel free to get in touch with People team.",
+          "tokensBefore": 205,
+          "tokensAfter": 132,
+          "ms": 248,
+          "facts": 8,
+          "lost": [],
+          "negations": 1,
+          "negationsKept": 1
+        }
+      ]
+    }
+  ]
+}

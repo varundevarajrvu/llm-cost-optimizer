@@ -1,37 +1,16 @@
 import { BRAND } from "@/lib/brand";
 
-// Local join: this renders in server components, which can't call helpers from client modules.
-const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
-
-/**
- * The Tokenfloor mark: a coin resting on a floor line (the bill, at the floor it should be).
- * One component so every page shows the same mark; `tone` picks colours for light or dark bands.
- */
-export function Wordmark({
-  size = "md",
-  tone = "light",
-  className,
-}: {
-  size?: "sm" | "md";
-  tone?: "light" | "dark";
-  className?: string;
-}) {
-  const px = size === "sm" ? 16 : 20;
+/** The mark: a sun resting on a floor line. `tone` picks colours for light or sky backgrounds. */
+export function Wordmark({ tone = "light" }: { tone?: "light" | "sky" }) {
   return (
     <span
-      className={cx(
-        "inline-flex items-center gap-2",
-        tone === "dark" ? "text-[#f6f1e7]" : "text-ink",
-        className,
-      )}
+      className={`inline-flex items-center gap-2 ${tone === "sky" ? "text-white" : "text-ink"}`}
     >
-      <svg width={px} height={px} viewBox="0 0 20 20" aria-hidden>
-        <circle cx="10" cy="8" r="6" fill={tone === "dark" ? "var(--lime)" : "var(--accent)"} />
-        <rect x="1" y="16" width="18" height="2.5" rx="1.25" fill="currentColor" />
+      <svg width={22} height={22} viewBox="0 0 22 22" aria-hidden>
+        <circle cx="11" cy="9" r="6" fill="var(--gold)" />
+        <rect x="1" y="17" width="20" height="2.5" rx="1.25" fill="currentColor" />
       </svg>
-      <span className={cx("font-display leading-none", size === "sm" ? "text-lg" : "text-[22px]")}>
-        {BRAND.name}
-      </span>
+      <span className="font-display text-[21px] leading-none">{BRAND.name}</span>
     </span>
   );
 }

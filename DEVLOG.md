@@ -251,3 +251,14 @@ Three WhatsApp voice notes, transcribed on this laptop (no audio left the machin
 - One typeface (Inter) instead of three.
 - New /guide page, a plain-words line in the hero and one line under each main heading.
 - The films keep their own lettering; changing that means re-rendering them.
+
+## 25 Dec: rebuild from the reconstruction brief
+
+The site was rebuilt around one job: enter or import a workload, get a plan you can check.
+
+- **New:** `/optimize` workspace, `/models`, `/methodology`, usage import, prompt, cache and GPU labs, exports, and a three.js landing scene driven by the engine's numbers.
+- **Removed:** the films, mocked testimonials, partner pitch, email capture, `/guide` and `/sources` (both redirect to `/methodology`).
+- **Benchmarks:** LLMLingua-2, LLMiser and GPTCache were run offline. Checking facts alone made LLMLingua at 65% look perfect, but it had dropped three negations, including the "not" in "do not make something up". The test now counts them.
+- **Found by the browser script, not the unit tests:** `id: undefined` in the import overwrote the generated id, so no imported workload passed validation. A unit test now runs every sample through the form's own check.
+- **Found the same way:** reloading `?start=sample` threw away edits, and opening the sample replaced a saved workload. Both fixed.
+- **A shared report explained the wrong change:** its headline was the same-provider saving but the text described the needs-testing model. It now lists each option with its own saving.
