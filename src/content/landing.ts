@@ -71,8 +71,9 @@ export function faq({ aiEnabled, sharingEnabled }: Features): FaqItem[] {
     {
       q: "Is my data stored?",
       a: aiEnabled
-        ? `${stored} A plain-English description is sent to one AI model to fill in the form, and isn’t stored.`
+        ? `${stored} A plain-English description is sent to an AI model run on Groq to fill in the form; we don’t save the text.`
         : stored,
+      link: { href: "/privacy", label: "What we keep, and who handles it" },
     },
     {
       q: "How accurate is this?",

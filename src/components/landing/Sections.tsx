@@ -138,6 +138,7 @@ export function Footer() {
               { href: "/#calculate", label: "Calculator" },
               { href: "/#how-it-works", label: "How it works" },
               { href: "/sources", label: "Sources" },
+              { href: "/privacy", label: "Privacy" },
               { href: "/#faq", label: "FAQ" },
             ].map((l) => (
               <li key={l.href}>
