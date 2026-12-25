@@ -233,3 +233,13 @@ An outside review on 23 Dec found that a coding agent on Claude Sonnet 5.5 (Arti
 - Re-render the films with the new numbers, or keep the label: Varun's call.
 - The 30-day CI rule will fail every build from 21 Jan 2027 unless prices are re-checked. That is the point of it, but someone has to own it.
 - A browser pass over the crossfade, the focus ring and the mobile menu.
+
+## 25 Dec: fixes from a simulated review
+
+A review by three AI personas (not real users, and not counted as customer conversations) reported problems; each was checked against the code before changing it.
+
+- **Confirmed:** the 8-point rule only ran when both models had a benchmark score, so unscored models could be picked. Outside "cheapest that works" they're now listed but never picked.
+- **Confirmed:** "low risk" allowed any score drop on a "cheapest that works" line (Opus 5.5 to Haiku 5.5, 55 to 34). It now means same provider and at most 8 points down. The example's totals are unchanged.
+- Added: both scores and a test step on every switch, the quality bar on shared reports, "already efficient" at the top, no count-up under $100, a /privacy page.
+- **Kept as is:** Gemini 4's 12 January cache-write price is still applied early (a stated assumption in the README).
+- **Not done:** newer Gemini models (need a price check on Google's page), a coding-agent preset, usage-export import.

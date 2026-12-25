@@ -71,6 +71,9 @@
 - fix(landing): hero numbers match today's prices, one source of truth
 - fix(ui): keep the header inside a phone screen
 - docs(readme): demo video link
+- fix(engine): don't auto-pick unscored models, and keep 'low risk' within 8 points
+- feat(results): show what each switch rests on, and how to test it
+- feat(privacy): a page saying what is kept and which services handle it
 
 **Learned:** [Varun: …]
 **Stuck on:** [Varun: …]
