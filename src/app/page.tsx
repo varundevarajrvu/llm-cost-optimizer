@@ -10,7 +10,7 @@ import { StoryScroll } from "@/components/landing/StoryScroll";
 import { LoopVideo } from "@/components/media/LoopVideo";
 import { TiltCard } from "@/components/media/TiltCard";
 import { heroExample, leverExamples } from "@/content/examples";
-import { COPY, faq, howItWorks } from "@/content/landing";
+import { COPY, SECTION_HELP, faq, howItWorks } from "@/content/landing";
 import { MODELS, PRICING_VERSION } from "@/data/pricing";
 import { BRAND } from "@/lib/brand";
 import { formatDate } from "@/lib/format";
@@ -60,6 +60,15 @@ export default function Home() {
                 </h1>
                 <p className="mt-6 max-w-[48ch] text-lg text-on-dark-muted">
                   {COPY.hero.subheadline}
+                </p>
+                <p className="mt-4 max-w-[48ch] text-[#f6f1e7]">
+                  {COPY.hero.plainly}
+                  <Link
+                    href="/guide"
+                    className="mt-1 block w-fit font-semibold text-lime underline underline-offset-4"
+                  >
+                    {COPY.hero.guideCta}
+                  </Link>
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-6">
                   <a
@@ -111,14 +120,18 @@ export default function Home() {
 
         <section id="how-it-works" className="section scroll-mt-16 bg-surface">
           <div className="page">
-            <SectionHead eyebrow="How it works" title="Three steps, about two minutes." />
+            <SectionHead
+              eyebrow="How it works"
+              title="Three steps, about two minutes."
+              lead={SECTION_HELP.howItWorks}
+            />
             <div className="mt-12">
               <HowItWorks steps={howItWorks(features)} />
             </div>
           </div>
         </section>
 
-        <section className="section">
+        <section id="levers" className="section scroll-mt-16">
           <div className="page">
             <SectionHead
               eyebrow="The four levers"
@@ -139,7 +152,11 @@ export default function Home() {
 
         <section id="calculate" className="section scroll-mt-16 border-t border-line">
           <div className="page">
-            <SectionHead eyebrow="Calculator" title="What does your workload cost?" />
+            <SectionHead
+              eyebrow="Calculator"
+              title="What does your workload cost?"
+              lead={SECTION_HELP.calculator}
+            />
             <div className="mt-10">
               <LazyCalculator aiEnabled={aiEnabled} sharingEnabled={sharingEnabled} />
             </div>

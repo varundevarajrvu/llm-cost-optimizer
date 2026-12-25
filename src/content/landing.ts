@@ -14,6 +14,9 @@ export const COPY = {
     headline: "See what your LLM bill should actually be.",
     subheadline:
       "Describe your workload once. See which cheaper models meet your quality bar, and what caching, batch and routing would save.",
+    plainly:
+      "In plain words: if your app pays to use AI models like Claude or ChatGPT, this shows how to pay less.",
+    guideCta: "New here? Read the 1-minute guide",
     primaryCta: "Calculate my savings",
     secondaryCta: "Describe it in plain English",
   },
@@ -31,6 +34,15 @@ export const COPY = {
       },
     ],
   },
+};
+
+/** One plain sentence under a section heading: what this part is for. */
+export const SECTION_HELP = {
+  howItWorks: "What you do, and what you get back.",
+  calculator:
+    "Tell it what your app uses AI for. It works out what that costs today and what it could cost.",
+  results: "Three ways to pay less, safest first. Start with Safe.",
+  lines: "Each job you entered, what to change and why. Tap a row for the detail.",
 };
 
 export function howItWorks({ aiEnabled, sharingEnabled }: Features) {

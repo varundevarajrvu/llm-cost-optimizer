@@ -137,6 +137,7 @@ export function Footer() {
           </p>
           <ul className="mt-4 flex flex-col gap-1">
             {[
+              { href: "/guide", label: "New here? Guide" },
               { href: "/#calculate", label: "Calculator" },
               { href: "/#how-it-works", label: "How it works" },
               { href: "/sources", label: "Sources" },

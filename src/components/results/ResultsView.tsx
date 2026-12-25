@@ -11,6 +11,7 @@ import {
   REASONING_OUTPUT_MULTIPLIER,
   ROUTING_EASY_SHARE,
 } from "@/data/assumptions";
+import { SECTION_HELP } from "@/content/landing";
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
 import { explainWorkload } from "@/engine/explain";
 import { getTierPlacement } from "@/data/tiers";
@@ -72,6 +73,7 @@ export function ResultsView({
       {/* The payoff moment gets the dark band. Money on dark is lime. Three answers, safest
           first: the saving that needs no model change is never hidden behind a switch. */}
       <div className="on-dark rounded-[10px] p-6 sm:p-8">
+        <p className="mb-3 font-medium text-[#f6f1e7]">{SECTION_HELP.results}</p>
         <p className="text-sm text-on-dark-muted">
           Today:{" "}
           <span className="num font-semibold text-[#f6f1e7]">
@@ -164,9 +166,10 @@ export function ResultsView({
       )}
 
       <section aria-labelledby="per-line-heading">
-        <h3 id="per-line-heading" className="mb-4 text-xl font-semibold text-ink">
+        <h3 id="per-line-heading" className="text-xl font-semibold text-ink">
           Line by line
         </h3>
+        <p className="mb-4 mt-1 text-sm text-muted">{SECTION_HELP.lines}</p>
         <div className="flex flex-col gap-3">
           {result.lines.map((line) => (
             <LineRow key={line.lineId} line={line} />

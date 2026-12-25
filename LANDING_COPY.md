@@ -8,9 +8,22 @@ Used verbatim on the live landing page (source: `src/content/landing.ts`; change
 
 **Subheadline (20 words):** Describe your workload once. See which cheaper models meet your quality bar, and what caching, batch and routing would save.
 
+**Plain-words line:** In plain words: if your app pays to use AI models like Claude or ChatGPT, this shows how to pay less.
+
+**Guide link:** New here? Read the 1-minute guide (/guide)
+
 **Primary CTA:** Calculate my savings
 
 **Secondary CTA:** Describe it in plain English (shown only when AI intake is on)
+
+## Section help
+
+One line under a heading, saying what the section is for.
+
+- How it works: What you do, and what you get back.
+- Calculator: Tell it what your app uses AI for. It works out what that costs today and what it could cost.
+- Results: Three ways to pay less, safest first. Start with Safe.
+- Line by line: Each job you entered, what to change and why. Tap a row for the detail.
 
 ## How it works
 
@@ -22,7 +35,7 @@ Steps adapt to what the deployment has switched on, so the page never advertises
 
 ## Social proof
 
-Real facts first (computed from the pricing data): 23 models priced · 7 providers · last price check 2026-12-21 · 100% of prices linked to their source.
+Real facts first (computed from the pricing data): 27 models priced · 7 providers · last price check 2026-12-24 · 100% of prices linked to their source.
 
 Then, with the label shown on the page: **"Mocked for this prototype: not real customers"**
 

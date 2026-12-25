@@ -8,7 +8,7 @@ import { Wordmark } from "../Wordmark";
 /**
  * Slim dark header that stays put, so the Calculate button is always one click away, with a
  * reading-progress bar along its top edge. Links are absolute so it works on every page.
- * On phones, How it works, Sources and FAQ move into a small menu so the bar fits the screen.
+ * On phones, the links move into a small menu so the bar fits the screen.
  */
 export function Header() {
   const { scrollYProgress } = useScroll();
@@ -50,6 +50,9 @@ export function Header() {
           <Link href="/#faq" className="hidden min-h-11 items-center px-3 hover:text-lime md:flex">
             FAQ
           </Link>
+          <Link href="/guide" className="hidden min-h-11 items-center px-3 hover:text-lime md:flex">
+            Guide
+          </Link>
           <button
             type="button"
             aria-expanded={open}
@@ -71,6 +74,7 @@ export function Header() {
         <div id="mobile-menu" className="border-t border-spruce-line md:hidden">
           <ul className="page flex flex-col py-2 text-[15px] text-[#e6efe9]">
             {[
+              ["/guide", "New here? Guide"],
               ["/#how-it-works", "How it works"],
               ["/sources", "Sources", "sm:hidden"],
               ["/#faq", "FAQ"],
