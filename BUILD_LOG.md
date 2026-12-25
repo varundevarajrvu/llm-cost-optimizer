@@ -74,6 +74,7 @@
 - fix(engine): don't auto-pick unscored models, and keep 'low risk' within 8 points
 - feat(results): show what each switch rests on, and how to test it
 - feat(privacy): a page saying what is kept and which services handle it
+- docs(readme): retake the screenshots
 
 **Learned:** [Varun: …]
 **Stuck on:** [Varun: …]

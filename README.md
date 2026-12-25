@@ -9,8 +9,8 @@ Tokenfloor tells an engineer or founder exactly how much their LLM API bill coul
 | Landing: the example report plays the product film                                                                                | The result: current vs optimised spend                                                                                                             |
 | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Tokenfloor landing page with the example report card](docs/screenshots/landing.jpg)                                             | ![Results summary for the example workload: today's cost, then the safe, low-risk and needs-testing savings](docs/screenshots/results-summary.jpg) |
-| **Where the savings come from, lever by lever**                                                                                   | **A shared report: public link, no email or company**                                                                                              |
-| ![Waterfall chart: cheaper model, caching and batch savings, with Meterline shown separately](docs/screenshots/savings-chart.jpg) | ![Public report page with the workload table and a "Run your own numbers" button](docs/screenshots/shared-report.jpg)                              |
+| **Where the savings come from, lever by lever**                                                                                   | **A shared report (the built-in example): no email or company**                                                                                    |
+| ![Waterfall chart: cheaper model, caching and batch savings, with Meterline shown separately](docs/screenshots/savings-chart.jpg) | ![Public report page with the workload table and a "Check your own LLM bill" button](docs/screenshots/shared-report.jpg)                           |
 
 ## Quick start
 
