@@ -23,7 +23,7 @@ const out: string[] = [
   "",
   "Quality tier per model **per task type**: 1 = frontier, 2 = solid, 3 = adequate, 4 = not suitable. A quality requirement maps to the worst tier it accepts: `must_stay_frontier` → 1, `good_enough` → ≤2, `cheapest_that_works` → ≤3.",
   "",
-  `**Basis: Artificial Analysis Intelligence Index, checked ${BENCHMARK_CHECKED}.** Each model's overall level comes from the score on its own Artificial Analysis page, using fixed bands: **55+ frontier, 45–54 mid, 35–44 strong value, under 35 small**. A test (tests/engine/catalog-data.test.ts) fails if any scored model sits outside its band. The split across task types inside a level is a stated rule (below), not a per-task benchmark. Models whose page shows no current score keep a level read from the provider's docs and are marked *judgment*. Treat a switch as a shortlist to test on your own prompts, not a guarantee.`,
+  `**Basis: Artificial Analysis Intelligence Index, checked ${BENCHMARK_CHECKED}.** Each model's overall level comes from the score on its own Artificial Analysis page, using fixed bands: **55+ frontier, 45–54 mid, 35–44 strong value, under 35 small**. A test (tests/engine/catalog-data.test.ts) fails if any scored model sits outside its band. The split across task types inside a level is a stated rule (below), not a per-task benchmark. Models whose page shows no current score keep a level read from the provider's docs and are marked *judgment*. Except under \"cheapest that works\", a model with no score is never picked automatically, and \"low risk\" always means the same provider with a score no more than 8 points lower. Treat a switch as a shortlist to test on your own prompts, not a guarantee.`,
   "",
   `| Model | Provider | ${TASK_TYPES.map((t) => SHORT[t]).join(" | ")} | Index | Benchmark | Provider docs | Notes |`,
   `| --- | --- | ${TASK_TYPES.map(() => "---").join(" | ")} | --- | --- | --- | --- |`,
@@ -63,7 +63,7 @@ out.push(
   "",
   "## Still judgment (no current score on its page)",
   "",
-  "GPT-4o, GPT-4o mini and Claude Sonnet 4.6 are legacy models we price as what you use today and never recommend. Claude Mythos 5.2, Claude Haiku 4.5, Gemini 3.5 Flash-Lite, DeepSeek V4 Pro, GPT-OSS 120B and 20B, GLM-5.3 and Qwen3.5 9B keep levels read from their provider docs, linked in the table. Whatever the engine suggests from this group is always labelled needs testing.",
+  'GPT-4o, GPT-4o mini and Claude Sonnet 4.6 are legacy models we price as what you use today and never recommend. Claude Mythos 5.2, Claude Haiku 4.5, Gemini 3.5 Flash-Lite, DeepSeek V4 Pro, GPT-OSS 120B and 20B, GLM-5.3 and Qwen3.5 9B keep levels read from their provider docs, linked in the table. Models in this group are listed as options but only picked for you under "cheapest that works", and are then labelled needs testing.',
   "",
 );
 

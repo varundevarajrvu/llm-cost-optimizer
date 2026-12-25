@@ -1,17 +1,22 @@
 import { MIN_MODEL_CHANGE_SAVING } from "@/data/assumptions";
 import { type Catalog, findModel } from "./catalog";
 import { keepStrategy, strategyCostMicros } from "./cost";
-import { eligibleModels, MAX_TIER, type PricedStrategy, priceStrategy } from "./recommend";
+import {
+  eligibleModels,
+  isLowRiskSwitch,
+  MAX_TIER,
+  type PricedStrategy,
+  priceStrategy,
+} from "./recommend";
 import type { Bucket, BucketKey, LineBuckets, WorkloadLine } from "./types";
 
 /**
  * Three answers per line, from no risk to most risk, so the zero-risk saving is never hidden
  * behind a model switch:
  *   safe          same model; opt-in caching and batch where they help
- *   lowRisk       a cheaper, benchmark-scored model from the same provider that passes the
- *                 quality rules
- *   needsTesting  the best option overall when it means a new provider, routing, or a model
- *                 with no benchmark score
+ *   lowRisk       a cheaper model from the same provider, scored close to today's
+ *   needsTesting  the best option overall when it means a new provider, routing, a bigger
+ *                 score drop, or a model with no benchmark score
  * Each bucket is costed on its own model with its own caching and batch, and attributed in the
  * engine's lever order (model, caching, batch), so its levers add up to its saving exactly.
  */
@@ -60,17 +65,11 @@ export function lineBuckets(
     priceStrategy(catalog, line, keepStrategy(line)),
     current,
   );
-  const cur = findModel(catalog, line.modelId);
 
-  // Same provider, passes the tier and score rules, not a preview, cheaper on its own, and
-  // benchmark-scored: a model with no score is a judgment call, so it's always "needs testing".
+  // Passes the tier and score rules, not a preview, cheaper on its own, and close enough to
+  // today's model to call low risk.
   const sameProvider = eligibleModels(catalog, line, MAX_TIER[line.quality])
-    .filter(
-      (m) =>
-        m.provider === cur.provider &&
-        m.status !== "preview" &&
-        catalog.indexOf(m.modelId) !== undefined,
-    )
+    .filter((m) => m.status !== "preview" && isLowRiskSwitch(catalog, m, line))
     .map((m) =>
       priceStrategy(catalog, line, { kind: "switch", slices: [{ modelId: m.modelId, share: 1 }] }),
     )
@@ -85,9 +84,7 @@ export function lineBuckets(
   const chosenModel = findModel(catalog, chosen.strategy.slices.at(-1)!.modelId);
   const riskier =
     chosen.strategy.kind === "route" ||
-    (chosen.strategy.kind === "switch" &&
-      (chosenModel.provider !== cur.provider ||
-        catalog.indexOf(chosenModel.modelId) === undefined));
+    (chosen.strategy.kind === "switch" && !isLowRiskSwitch(catalog, chosenModel, line));
   const needsTesting = riskier ? toBucket("needsTesting", catalog, line, chosen, current) : null;
 
   return { safe, lowRisk, needsTesting };
@@ -102,7 +99,5 @@ export function recommendationBucket(
   if (chosen.strategy.kind === "keep") return "safe";
   if (chosen.strategy.kind === "route") return "needsTesting";
   const target = findModel(catalog, chosen.strategy.slices[0].modelId);
-  const sameProvider = target.provider === findModel(catalog, line.modelId).provider;
-  // No benchmark score means the quality call is ours, not measured: always "needs testing".
-  return sameProvider && catalog.indexOf(target.modelId) !== undefined ? "lowRisk" : "needsTesting";
+  return isLowRiskSwitch(catalog, target, line) ? "lowRisk" : "needsTesting";
 }

@@ -81,7 +81,7 @@ export function faq({ aiEnabled, sharingEnabled }: Features): FaqItem[] {
     },
     {
       q: "Why should I trust a ‘switch models’ recommendation?",
-      a: "We only suggest models rated at or above your quality bar for that task, with a big enough context window and the features the task needs. Each model’s level comes from its Artificial Analysis Intelligence Index, linked for every model; the few without a current score are marked as judgment calls.",
+      a: "We only suggest models rated at or above your quality bar for that task, with a big enough context window and the features the task needs. Each model’s level comes from its Artificial Analysis Intelligence Index, linked for every model; the few without a current score are marked as judgment calls, and are only picked for you if you choose “cheapest that works”.",
       link: { href: "/sources#tiers", label: "See the quality ratings" },
     },
     {

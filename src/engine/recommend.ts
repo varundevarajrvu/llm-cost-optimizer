@@ -77,6 +77,33 @@ function qualityGapReason(
   return null;
 }
 
+/**
+ * A model can be listed as an option yet never picked for you: previews, and, wherever the
+ * 8-point rule applies, models with no benchmark score (the rule can't be checked for them).
+ */
+export function autoPickable(catalog: Catalog, model: ModelPricing, line: WorkloadLine): boolean {
+  if (model.status === "preview") return false;
+  return line.quality === "cheapest_that_works" || catalog.indexOf(model.modelId) !== undefined;
+}
+
+/**
+ * "Low risk" is about quality, not just the provider: a benchmark score no more than
+ * MAX_INDEX_DROP below today's, whatever quality bar the user picked. With no score for
+ * today's model, the candidate's tier must be at least as good instead.
+ */
+export function isLowRiskSwitch(
+  catalog: Catalog,
+  model: ModelPricing,
+  line: WorkloadLine,
+): boolean {
+  const cur = findModel(catalog, line.modelId);
+  const candidate = catalog.indexOf(model.modelId);
+  if (model.provider !== cur.provider || candidate === undefined) return false;
+  const current = catalog.indexOf(cur.modelId);
+  if (current !== undefined) return current - candidate <= MAX_INDEX_DROP;
+  return catalog.tierOf(model.modelId, line.taskType) <= catalog.tierOf(cur.modelId, line.taskType);
+}
+
 export function eligibleModels(
   catalog: Catalog,
   line: WorkloadLine,
@@ -155,9 +182,8 @@ export function chooseStrategy(catalog: Catalog, line: WorkloadLine): PricedStra
   const baseline = currentCostMicros(catalog, line);
   const viable = (s: PricedStrategy) => s.modelOnlyMicros <= baseline;
 
-  // Preview models can be listed as options, never chosen for you.
   const switches = eligibleModels(catalog, line, MAX_TIER[line.quality])
-    .filter((m) => m.status !== "preview")
+    .filter((m) => autoPickable(catalog, m, line))
     .map((m) => priceStrategy(catalog, line, switchStrategy(m.modelId)))
     .filter(viable);
 
@@ -184,7 +210,7 @@ export function bestRoute(catalog: Catalog, line: WorkloadLine): PricedStrategy 
   const hardShare = Math.round((1 - share) * 10_000) / 10_000;
   const currentPrice = findModel(catalog, line.modelId).inputPer1M;
   const routes = eligibleModels(catalog, line, ROUTING_TARGET_MAX_TIER)
-    .filter((m) => m.status !== "preview" && m.inputPer1M < currentPrice)
+    .filter((m) => autoPickable(catalog, m, line) && m.inputPer1M < currentPrice)
     .map((m) =>
       priceStrategy(catalog, line, {
         kind: "route",

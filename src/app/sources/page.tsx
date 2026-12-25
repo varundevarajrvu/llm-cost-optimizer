@@ -215,8 +215,8 @@ export default function SourcesPage() {
             <strong className="text-ink">Artificial Analysis Intelligence Index</strong> (checked{" "}
             {formatDate(BENCHMARK_CHECKED)}): 55+ frontier, 45–54 mid, 35–44 strong value, under 35
             small. How a level splits across tasks is our stated rule, and models with no current
-            score are marked as judgment calls. Treat a switch as a shortlist to test on your own
-            prompts.
+            score are marked as judgment calls, only picked for you under &ldquo;cheapest that
+            works&rdquo;. Treat a switch as a shortlist to test on your own prompts.
           </p>
           <div className="mt-6 overflow-x-auto">
             <table className="num w-full min-w-[820px] text-sm">

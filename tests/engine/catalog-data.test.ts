@@ -144,8 +144,8 @@ describe("24 Dec catalog changes", () => {
     const r = analyzeLine(fixtureLine({ quality: "good_enough" }), scored);
     expect(r.strategy.slices.at(-1)!.modelId).toBe("mid-new");
     // Equal scores: the one listed first (the catalog lists newer models first) wins.
-    const unscored = makeCatalog([BIG, newer, older], tierOf, "test");
-    const r2 = analyzeLine(fixtureLine({ quality: "good_enough" }), unscored);
+    const level = makeCatalog([BIG, newer, older], tierOf, "test", () => 60);
+    const r2 = analyzeLine(fixtureLine({ quality: "good_enough" }), level);
     expect(r2.strategy.slices.at(-1)!.modelId).toBe("mid-new");
   });
 });

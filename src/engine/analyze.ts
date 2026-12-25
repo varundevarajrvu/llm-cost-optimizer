@@ -2,6 +2,7 @@ import {
   COMMITTED_DISCOUNT,
   HIGH_SAVINGS_USD,
   HONEST_THRESHOLD_USD,
+  MAX_INDEX_DROP,
   MIN_MODEL_CHANGE_SAVING,
   REALTIME_TASKS,
   routingShare,
@@ -17,7 +18,14 @@ import {
   strategyCostMicros,
 } from "./cost";
 import { formatUsd, usdToMicros } from "./money";
-import { bestRoute, chooseStrategy, MAX_TIER, rankOptions, type PricedStrategy } from "./recommend";
+import {
+  autoPickable,
+  bestRoute,
+  chooseStrategy,
+  MAX_TIER,
+  rankOptions,
+  type PricedStrategy,
+} from "./recommend";
 import { lineBuckets, recommendationBucket } from "./buckets";
 import type {
   LeverKey,
@@ -180,7 +188,7 @@ function modelLever(
     savingsMicros: 0,
     note:
       chosen.strategy.kind === "keep"
-        ? "Keep the current model: nothing cheaper meets your quality bar here by at least 5%."
+        ? "Keep the current model: nothing we’d pick for your quality bar is at least 5% cheaper."
         : chosen.strategy.kind === "switch"
           ? "Not used: moving the whole line saves more than splitting traffic."
           : "Not used: routing the easy share saves more than a full switch.",
@@ -310,7 +318,7 @@ function reasonFor(
   if (chosen.strategy.kind === "route") {
     const target = findModel(catalog, chosen.strategy.slices[1].modelId);
     const share = `${line.easySharePct === undefined ? "an estimated " : "your "}${pctText(chosen.strategy.slices[1].share)}`;
-    return `Keep ${cur.displayName} for hard requests and route ${share} of easy ${task.toLowerCase()} requests to ${target.displayName}; no full switch meets your bar for less.`;
+    return `Keep ${cur.displayName} for hard requests and route ${share} of easy ${task.toLowerCase()} requests to ${target.displayName}; no full switch we’d pick costs less.`;
   }
   // Keeping the current model: only call it the cheapest when nothing cheaper exists.
   const cheaper = cheaperThanKeep(catalog, line, chosen);
@@ -322,6 +330,10 @@ function reasonFor(
     const calls = less > 0 ? " The savings come from how you call it." : "";
     if (target.status === "preview") {
       return `${name} would cost less (${price}) but is still in preview, so we don’t pick it for you; it’s listed under the options.${calls}`;
+    }
+    const model = findModel(catalog, target.modelId);
+    if (!autoPickable(catalog, model, line)) {
+      return `${where} would cost less (${price}), but ${name} has no benchmark score to check against your quality bar, so we don’t pick it for you.${calls}`;
     }
     if (chosen.bestMicros - cheaper.bestMicros < chosen.bestMicros * MIN_MODEL_CHANGE_SAVING) {
       return `Within 5% of the cheapest option (${price} on ${where}), so not worth a switch.${calls}`;
@@ -371,6 +383,7 @@ function toOption(
   }
   if (model.provider !== cur.provider) {
     tradeOffs.push("New provider: new SDK and keys, and token counts can differ 10–30%");
+    tradeOffs.push("Check where it processes your data before sending customer content");
   }
   if (model.contextWindow < cur.contextWindow) {
     tradeOffs.push(
@@ -385,10 +398,13 @@ function toOption(
   }
   if (line.prefixPct > 0 && model.caching === "none") tradeOffs.push("No prompt caching");
   if (line.batchPct > 0 && model.batchDiscount === undefined) tradeOffs.push("No batch discount");
-  if (tradeOffs.length === 0) tradeOffs.push("Same provider and features: the easiest switch");
   const from = catalog.indexOf(cur.modelId);
   const to = catalog.indexOf(model.modelId);
   const scored = from !== undefined && to !== undefined;
+  if (scored && from - to > MAX_INDEX_DROP) {
+    tradeOffs.push(`Scores ${from - to} points lower on the benchmark: test before switching`);
+  }
+  if (tradeOffs.length === 0) tradeOffs.push("Same provider and features: the easiest switch");
   if (model.status === "preview")
     tradeOffs.unshift("Preview release: may change before it's final");
   return {

@@ -35,13 +35,13 @@ const nameOf = (id: string) => MODELS.find((m) => m.modelId === id)?.displayName
 /** The three answers, safest first. */
 const BUCKETS: { key: BucketKey; title: string; detail: string }[] = [
   { key: "safe", title: "Safe", detail: "Same models, plus caching and batch" },
-  { key: "lowRisk", title: "Low risk", detail: "A cheaper model from the same provider" },
-  { key: "needsTesting", title: "Needs testing", detail: "Best overall: new provider or routing" },
+  { key: "lowRisk", title: "Low risk", detail: "Same provider, similar quality rating" },
+  { key: "needsTesting", title: "Needs testing", detail: "Best overall: test quality first" },
 ];
 const BUCKET_TAG: Record<BucketKey, string> = {
   safe: "Safe: no model change",
-  lowRisk: "Low risk: same provider",
-  needsTesting: "Needs testing: new provider or routing",
+  lowRisk: "Low risk: same provider, similar rating",
+  needsTesting: "Needs testing: check quality first",
 };
 
 interface ResultsViewProps {
@@ -190,7 +190,7 @@ function NextSteps({
     `LLM cost report (prices checked ${formatDate(result.pricingVersion)})`,
     `Today: ${formatUsd(totals.currentMicros)}/mo`,
     `Safe (same models, caching + batch): ${formatUsd(totals.buckets.safe.monthlyMicros)}/mo`,
-    `Low risk (same provider): ${formatUsd(totals.buckets.lowRisk.monthlyMicros)}/mo`,
+    `Low risk (same provider, similar rating): ${formatUsd(totals.buckets.lowRisk.monthlyMicros)}/mo`,
     `Needs testing (best overall): ${formatUsd(totals.buckets.needsTesting.monthlyMicros)}/mo · saves ${formatUsd(totals.annualSavingsMicros)}/yr`,
     ...result.lines.map(
       (l) =>
@@ -487,8 +487,10 @@ function HowWeCalculated({ result }: { result: WorkloadResult }) {
           and only models scoring 55+ on the Artificial Analysis Intelligence Index; &ldquo;good
           enough&rdquo; tier 1–2, &ldquo;cheapest that works&rdquo; tier 1–3. Except under
           &ldquo;cheapest that works&rdquo;, we never suggest a model scoring more than 8 points
-          below yours. We never suggest a model whose context window is smaller than your requests,
-          or one missing tool calling (agentic) or JSON output (extraction).
+          below yours, or one with no score to check. &ldquo;Low risk&rdquo; always means the same
+          provider and no more than 8 points lower. We never suggest a model whose context window is
+          smaller than your requests, or one missing tool calling (agentic) or JSON output
+          (extraction).
         </li>
         <li>
           Routing assumes this share of requests is easy enough for a small model: chat and RAG{" "}

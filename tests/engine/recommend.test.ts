@@ -242,6 +242,7 @@ describe("the reason when the current model stays", () => {
       [BIG, near],
       (id, task) => tiers(id === "near" ? "big" : id, task),
       "test",
+      () => 60,
     );
     const r = analyzeLine(line({ quality: "good_enough" }), cat);
     expect(r.strategy.kind).toBe("keep");

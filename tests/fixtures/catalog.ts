@@ -97,8 +97,14 @@ const TIERS: Record<string, Record<TaskType, QualityTier>> = {
   },
 };
 
+/** Every fixture model gets the same benchmark score, so only tiers and prices decide. */
 export function fixtureCatalog(models: ModelPricing[] = [BIG, MID, SMALL]) {
-  return makeCatalog(models, (id, task) => TIERS[id][task], "test");
+  return makeCatalog(
+    models,
+    (id, task) => TIERS[id][task],
+    "test",
+    () => 60,
+  );
 }
 
 export function line(overrides: Partial<WorkloadLine> = {}): WorkloadLine {
