@@ -1,46 +1,64 @@
 # User interviews
 
-_Notes from 3 real conversations with people who pay for LLM APIs, written up by Varun after each call._
+_Notes from 3 real conversations with people who pay for LLM APIs, one write-up per conversation._
 
-<!--
-INTERVIEW SCRIPT (Varun: delete this comment once your notes are in. It isn't counted in word totals.)
+## Conversation 1: a classmate (anonymous)
 
-Who: 3 people who pay for LLM APIs themselves or own the bill: founders, CTOs, engineers
-with the API key. 10–15 minutes each. Ask before recording; otherwise take notes with exact quotes.
+**Async chat conversation (WhatsApp), 24 Dec 2026**
 
-Opening (1 min)
-- "I'm building a free tool that estimates how much a team could save on its LLM API bill.
-  I'm not selling anything; I want to know how you think about this cost."
+[Varun: add one line on what this classmate builds with LLMs.]
 
-Their setup (3 min)
-1. What do you use LLMs for in production? Which models, roughly how many requests a month?
-2. Roughly what do you spend a month on LLM APIs? Who sees that bill?
-3. When did you last change models, and why?
+- **Role:** classmate who uses LLM APIs in his own projects
+- **Company stage:** [Varun: …]
+- **Monthly LLM spend:** [Varun: …]
+- **Date and length:** 2026-12-24, WhatsApp chat, 6:34–6:35 PM IST
 
-The pain (4 min)
-4. Tell me about the last time the bill surprised you. What happened, and what did you do?
-5. Do you use prompt caching or batch APIs? If not, why not?
-6. What would stop you from switching to a cheaper model tomorrow?
+**Opening reaction:** "crazzzyy stuff broo, mad website also."
 
-The tool (4 min; share the live link only now)
-7. Here's Tokenfloor. Put in one of your real workloads. Talk out loud as you go.
-8. Do you trust this number? What would make you trust it more?
-9. Would you share this report with anyone? Who?
-10. If it said you could save $1,000+ a month, would you take a call about committed pricing?
+**What he said** (copied as written):
 
-Close (1 min)
-- "What's the one thing I should change?" / "Who else should I talk to?"
+Asked in chat: [Varun: paste the exact question]
 
-FORMAT FOR EACH CONVERSATION (150–300 words each; same substance in both files)
+> "The last time I swapped models, the first thing I checked was time to first token and overall intelligence on pre-existing tasks my previous model was tackling."
 
-## Conversation 1: <initials>, <role>
-- **Company stage:** …
-- **Monthly LLM spend:** about $…
-- **Date and length:** 2026-12-.., .. minutes
-- **What they said** (3+ direct quotes):
-  - "…"
-  - "…"
-  - "…"
-- **Most surprising thing:** …
-- **What it changed in the product:** … (commit `abc1234`)
--->
+Asked in chat: [Varun: paste the exact question]
+
+> "I would check it against API billing costs, but it still would just be a ball park figure."
+
+Asked in chat: [Varun: paste the exact question]
+
+> "Honestly cached tokens, speculative decoding plan costs, several user setup, model routing costs."
+
+Also in the chat:
+
+> "you need to add the part where the actual calculation is being done"
+
+> "as a user I want to visually see my cost going down"
+
+> "sort of like a scroll effect with the price in huge bold text on the left and a set of calculations being done on the right and after the result of each calculation the overall cost reduces in real time"
+
+**Most surprising thing:** [Varun: …]
+
+**What we learned**
+
+- When he switches models he checks speed (time to first token) and quality on his existing tasks, but Tokenfloor shows neither speed nor task-level checks.
+- He sees our number as a ballpark next to his real bill, so the "confirm on your invoice" framing fits.
+- He wants costs we don't model yet: speculative decoding, setups with several users, and the cost of routing itself.
+
+**What we changed**
+
+- Commit `a333e5f`, "feat(results): watch the bill come down, step by step, with the real maths", built in direct response to the last three quotes above.
+
+**Not changed yet (backlog)**
+
+- A time-to-first-token or latency column.
+- Multi-tenant setups.
+- The routing gateway's own cost.
+
+## Conversation 2: TODO
+
+[Varun: not held or written up yet.]
+
+## Conversation 3: TODO
+
+[Varun: not held or written up yet.]
