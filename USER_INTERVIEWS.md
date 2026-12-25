@@ -55,9 +55,45 @@ Also in the chat:
 - Multi-tenant setups.
 - The routing gateway's own cost.
 
-## Conversation 2: TODO
+## Conversation 2: anonymous
 
-[Varun: not held or written up yet.]
+**Voice notes (WhatsApp), 25 Dec 2026**
+
+[Varun: add one line on who this is and what they build.]
+
+- **Role:** [Varun: …]
+- **Uses or pays for LLM APIs:** [Varun: …]
+- **Company stage:** [Varun: …]
+- **Monthly LLM spend:** [Varun: …]
+- **Date and length:** 2026-12-25, about 2:16 PM IST, three voice notes (26 seconds in total)
+
+**What they said** (transcribed from the audio by speech-to-text software):
+
+Asked: [Varun: paste what you asked]
+
+> "Well see the thing is a normal person will not understand the use of this."
+
+> "So what you should do is uh first of all add some onboarding things, onboarding pages, explaining what each section does. That is something which is important."
+
+> "Next, uh get rid of the font, there's too many different type of font."
+
+**Most surprising thing:** [Varun: …]
+
+**What we learned**
+
+- The page assumed the visitor already knows what an LLM bill is. Someone outside that group couldn't tell what the tool is for.
+- Nothing said what each part of the page does.
+- A serif, a sans and a monospace read as too many fonts.
+
+**What we changed**
+
+- Commit `2e98364`, "style: one typeface across the site".
+- Commit `e527098`, "feat(onboarding): a plain-English guide and one line saying what each section is for".
+
+**Not changed yet (backlog)**
+
+- The animations still contain their own lettering in a different typeface.
+- A guided walkthrough inside the calculator; for now it's a separate guide page and short help text.
 
 ## Conversation 3: TODO
 

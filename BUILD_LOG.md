@@ -75,6 +75,9 @@
 - feat(results): show what each switch rests on, and how to test it
 - feat(privacy): a page saying what is kept and which services handle it
 - docs(readme): retake the screenshots
+- style: one typeface across the site
+- feat(onboarding): a plain-English guide and one line saying what each section is for
+- docs(customers): conversation 2, from voice notes
 
 **Learned:** [Varun: …]
 **Stuck on:** [Varun: …]

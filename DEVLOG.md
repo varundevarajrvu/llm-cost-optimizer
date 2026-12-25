@@ -243,3 +243,11 @@ A review by three AI personas (not real users, and not counted as customer conve
 - Added: both scores and a test step on every switch, the quality bar on shared reports, "already efficient" at the top, no count-up under $100, a /privacy page.
 - **Kept as is:** Gemini 4's 12 January cache-write price is still applied early (a stated assumption in the README).
 - **Not done:** newer Gemini models (need a price check on Google's page), a coding-agent preset, usage-export import.
+
+## 25 Dec: feedback from voice notes
+
+Three WhatsApp voice notes, transcribed on this laptop (no audio left the machine; the files are not in the repo).
+
+- One typeface (Inter) instead of three.
+- New /guide page, a plain-words line in the hero and one line under each main heading.
+- The films keep their own lettering; changing that means re-rendering them.
