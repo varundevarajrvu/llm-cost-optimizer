@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HERO_WORKLOAD } from "@/content/examples";
-import { analyzeWorkload } from "@/engine/analyze";
+import { HERO_WORKLOAD, heroExample } from "@/content/examples";
 import { DEMO_REPORT_ID, demoReport } from "@/server/demo-report";
 import { loadPublicReport } from "@/server/load-report";
 import { buildReport, toPublicReport } from "@/server/reports";
@@ -15,10 +14,14 @@ function piiKeys(value: unknown, path = ""): string[] {
 }
 
 describe("the /r/demo example report", () => {
-  it("is the hero example, calculated live", async () => {
+  it("shows the same figures as the landing page example, total and line by line", async () => {
     const report = await loadPublicReport(DEMO_REPORT_ID);
+    const landing = heroExample();
+    const figures = (result: typeof landing) =>
+      result.lines.map((l) => ({ label: l.label, stages: l.stages, strategy: l.strategy }));
     expect(report?.id).toBe("demo");
-    expect(report?.result.totals).toEqual(analyzeWorkload(HERO_WORKLOAD).totals);
+    expect(report!.result.totals).toEqual(landing.totals);
+    expect(figures(report!.result)).toEqual(figures(landing));
   });
 
   it("carries no email, company or other contact fields", () => {

@@ -46,7 +46,7 @@ export function HeroPreview({
       )}
       {media && (
         <p className="px-6 pt-2 text-xs text-muted">
-          The film uses 21 Dec prices; the numbers here are today’s.
+          Film made with 21 Dec prices; live numbers shown here.
         </p>
       )}
       <div className="px-6 pb-5">

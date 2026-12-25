@@ -29,8 +29,8 @@ interface Chapter {
 
 /** Start times (seconds) measured from the 16:9 video's own captions. */
 // Today's numbers for the example workload, from the engine (the same as the hero card).
-// The films were rendered with 21 Dec prices, so their on-screen figures are older; the caption
-// under the film says so.
+// The films were rendered with 21 Dec prices, so their on-screen figures are older; the hero
+// card’s caption says so.
 const HERO_TOTALS = heroExample().totals;
 const HERO = {
   current: formatUsd(HERO_TOTALS.currentMicros),
@@ -297,9 +297,8 @@ function StoryFilm() {
           </div>
         </div>
         <p className="absolute inset-x-0 bottom-4 text-center text-xs text-muted">
-          Example workload. The film was made with 21 Dec prices ($1,058 → $29 a month); with
-          today’s prices it comes to {HERO.current} → {HERO.optimised}. Lever sizes in the film are
-          illustrative; the calculator shows your real split.
+          Example workload. Lever sizes in the film are illustrative; the calculator shows your real
+          split.
         </p>
       </div>
     </section>
