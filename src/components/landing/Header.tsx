@@ -8,7 +8,7 @@ import { Wordmark } from "../Wordmark";
 /**
  * Slim dark header that stays put, so the Calculate button is always one click away, with a
  * reading-progress bar along its top edge. Links are absolute so it works on every page.
- * On phones, How it works and FAQ move into a small menu so the bar keeps one row.
+ * On phones, How it works, Sources and FAQ move into a small menu so the bar fits the screen.
  */
 export function Header() {
   const { scrollYProgress } = useScroll();
@@ -41,7 +41,10 @@ export function Header() {
           >
             How it works
           </Link>
-          <Link href="/sources" className="flex min-h-11 items-center px-3 hover:text-lime">
+          <Link
+            href="/sources"
+            className="hidden min-h-11 items-center px-3 hover:text-lime sm:flex"
+          >
             Sources
           </Link>
           <Link href="/#faq" className="hidden min-h-11 items-center px-3 hover:text-lime md:flex">
@@ -58,7 +61,7 @@ export function Header() {
           </button>
           <Link
             href="/#calculate"
-            className="ml-2 flex min-h-11 items-center rounded-[10px] bg-lime px-5 font-semibold text-spruce hover:bg-[#d6f88f]"
+            className="ml-2 flex min-h-11 items-center rounded-[10px] bg-lime px-4 font-semibold text-spruce hover:bg-[#d6f88f] sm:px-5"
           >
             Calculate
           </Link>
@@ -69,9 +72,10 @@ export function Header() {
           <ul className="page flex flex-col py-2 text-[15px] text-[#e6efe9]">
             {[
               ["/#how-it-works", "How it works"],
+              ["/sources", "Sources", "sm:hidden"],
               ["/#faq", "FAQ"],
-            ].map(([href, label]) => (
-              <li key={href}>
+            ].map(([href, label, visibility]) => (
+              <li key={href} className={visibility}>
                 <Link
                   href={href}
                   onClick={() => setOpen(false)}
