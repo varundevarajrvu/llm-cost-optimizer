@@ -182,6 +182,10 @@ dd {
   .no-print {
     display: none !important;
   }
+  .print-open::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
   body {
     background: #fff;
   }
