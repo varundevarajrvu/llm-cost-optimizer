@@ -1,35 +1,34 @@
 # Customer conversations
 
-_Notes from 3 real conversations. All three were in writing or voice notes, not live calls. The first two were shorter than 10 minutes: a chat exchange, and three voice notes that total 26 seconds._
+_Notes from 3 real conversations with 2 people, none of them live calls: a WhatsApp chat (conversation 1) and voice notes (conversation 2) from Francis, and an email exchange with Muhammad (conversation 3). Only Francis's long voice note comes close to 10 minutes._
 
-## Conversation 1: a classmate (anonymous)
+**Who Francis is:** he works with many LLMs, paid and open-weight, to understand how each behaves. He has built several projects with them, including Claude Sonnet, Kimi, Qwen and other open models, many through OpenRouter.
 
-**Async chat (WhatsApp)**
+## Conversation 1: Francis (WhatsApp chat)
 
-[Varun: add one line on what this classmate builds with LLMs.]
-
-- **Role:** classmate who uses LLM APIs in their own projects
-- **Company stage:** [Varun: …]
-- **Monthly LLM spend:** [Varun: …]
-- **Date and length:** 2026-12-24, WhatsApp chat, 6:34–6:35 PM IST
+- **Role:** intern at a startup
+- **Company stage:** startup (name not shared)
+- **Monthly LLM spend:** not shared
+- **Date and length:** 24 Dec 2026, 6:34–6:35 PM IST
+- **Quoted with permission:** yes
 
 **Opening reaction:** "crazzzyy stuff broo, mad website also."
 
-**What they said** (copied as written):
+**What he said** (copied as written):
 
-Asked: [Varun: paste the exact question]
+Asked: "The last time you switched models to save money, what did you check before switching, and what broke or surprised you after?"
 
 > "The last time I swapped models, the first thing I checked was time to first token and overall intelligence on pre-existing tasks my previous model was tackling."
 
-Asked: [Varun: paste the exact question]
+Asked: "On your Safe answer, which number would you have to verify before acting on it, and what would you check it against?"
 
 > "I would check it against API billing costs, but it still would just be a ball park figure."
 
-Asked: [Varun: paste the exact question]
+Asked: "What part of your real LLM bill does Tokenfloor not cover at all (retries, agent loops, embeddings, long-context pricing, negotiated discounts)?"
 
 > "Honestly cached tokens, speculative decoding plan costs, several user setup, model routing costs."
 
-Also in the chat:
+Also:
 
 > "you need to add the part where the actual calculation is being done"
 
@@ -37,86 +36,86 @@ Also in the chat:
 
 > "sort of like a scroll effect with the price in huge bold text on the left and a set of calculations being done on the right and after the result of each calculation the overall cost reduces in real time"
 
-**Most surprising thing:** [Varun: …]
+**Most surprising thing:** the first thing he checked before switching was time to first token and quality on existing tasks, not price.
 
-**What we learned**
+**What we changed:** `a333e5f` showed the bill coming down step by step, now a waterfall.
 
-- Speed and quality on existing tasks decide a switch. We show neither.
-- Our number is a ballpark, so we say to confirm on the invoice.
+**Not changed yet:** latency, multi-user, routing cost, scroll effect.
 
-**What we changed**
+## Conversation 2: Francis (voice notes)
 
-- Commit `a333e5f` showed the bill coming down step by step.
-- The 25 Dec rebuild replaced it with the "How it adds up" waterfall. The scroll effect is gone.
+**Voice notes (WhatsApp), 25 and 26 Dec 2026. One way, not a live call.**
 
-**Not changed yet (backlog)**
+- **Role:** intern at a startup
+- **Company stage:** startup (name not shared)
+- **Monthly LLM spend:** not shared
+- **Date and length:** 25 Dec, about 2:16 PM IST, three voice notes (26 seconds in total). 26 Dec, one voice note of about 9 minutes, transcribed by speech-to-text software.
+- **Quoted with permission:** yes
 
-- Latency, multi-user setups, routing cost.
-
-## Conversation 2: anonymous
-
-**Voice notes (WhatsApp), 25 Dec 2026**
-
-[Varun: add one line on who this is and what they build.]
-
-- **Role:** [Varun: …]
-- **Uses or pays for LLM APIs:** [Varun: …]
-- **Company stage:** [Varun: …]
-- **Monthly LLM spend:** [Varun: …]
-- **Date and length:** 2026-12-25, about 2:16 PM IST, three voice notes (26 seconds in total)
-
-**What they said** (transcribed from the audio by speech-to-text software):
-
-Asked: [Varun: paste what you asked]
+**What he said** (quoted from the transcripts, filler words like "uh" removed):
 
 > "Well see the thing is a normal person will not understand the use of this."
 
-> "So what you should do is uh first of all add some onboarding things, onboarding pages, explaining what each section does. That is something which is important."
+> "It's very difficult to describe a company's LLMs, their entire API billing."
 
-> "Next, uh get rid of the font, there's too many different type of font."
+> "I would say estimatedly about maybe 25 to 50 bots per company."
 
-**Most surprising thing:** [Varun: …]
+> "Open weight models are priced differently by different inference providers."
 
-**What we learned**
+> "Just create a table with no borders, outside no borders, but inside it has borders."
 
-- The page assumed visitors know what an LLM bill is, and didn't say what each part does.
-- Three typefaces were too many.
+> "It should have animations, it should have 3JS models, but at the same time, it has to be sleek and minimalistic."
 
-**What we changed**
-
-- Commits `2e98364` (one typeface) and `e527098` (a guide page).
-- The 25 Dec rebuild uses two typefaces and replaced the guide with short lines under the titles and an FAQ.
-
-**Not changed yet (backlog)**
-
-- A walkthrough of what each section does.
-
-## Conversation 3: an AI product engineer (anonymous)
-
-**Async email conversation, 24–26 Dec 2026**
-
-- **Role:** AI product engineer who builds production PDF extraction and LLM workflows
-- **Date and length:** 24–26 December 2026, by email
-
-[Varun: waiting for permission to quote or paraphrase; add what they said once they agree.]
-
-**Most surprising thing:** [Varun: …]
-
-**What we learned**
-
-- A cheaper model can fail more often. Its retries and fallbacks cost money that a list-price comparison misses.
-- The cache hit rate is the number a buyer verifies first, so it can't be buried.
-- A real check replays production traces and compares schema pass rates, not only answer quality.
-- A bill includes retries, fallbacks, multi-step workflows and vision tokens, not only the calls you planned.
+**Most surprising thing:** one company might run 25 to 50 separate bots, which nobody can describe in a form field.
 
 **What we changed**
 
-- Commit `63bf92b`, "feat(plan): charge redone calls on every model change and show the break-even redo rate".
-- Commit `4f1820f`, "feat(cache): show the hit rate behind every caching saving and let users enter their own".
-- Commit `7120b4d`, "feat(plan): test steps that replay real traces and check schema pass rates".
-- Commit `3d3dba8`, "docs(methodology): what the estimate leaves out, and a data-location note on provider switches".
+- `2e98364` and `e527098` (25 Dec): one typeface and a guide; the rebuild swapped the guide for short lines under each title and an FAQ.
+- `f6071cb`: speak your workload instead of typing it, where the browser supports it.
+- `e0adf55`: two open models compared across five hosts, with cached and batch prices, in a table with inside borders only.
+- `1defdb9`: share by email, WhatsApp, LinkedIn or X, with their own icons.
+- `51a4988` and the four restyle commits: subtle motion and a calmer results page.
 
 **Not changed yet (backlog)**
 
-- Estimating vision and OCR tokens from page counts.
-- Running a trace replay inside the tool.
+- A voice agent, more hosts, Instagram sharing.
+
+## Conversation 3: Muhammad, AI product engineer
+
+**Email, 24–26 Dec 2026. Written answers to three questions, not a live call.**
+
+- **Role:** builds PDF extraction and LLM workflows in production (his description)
+- **Company stage:** not shared
+- **Monthly LLM spend:** not shared
+- **Date and length:** asked by email on 24 Dec, replied 26 Dec
+- **Quoted with permission:** yes
+
+**What he said** (copied from his reply):
+
+Asked about his last switch to a cheaper model:
+
+> "What surprised me afterwards was how much cheaper models varied on edge-case formatting and unit normalization, which quietly pushed up retry rates and human-review fallbacks."
+
+Asked what he'd verify in a Safe recommendation, and how:
+
+> "I'd want to verify the assumed cache hit rate or the claim that quality stays flat on real traffic, since production prompts are messier than clean averages."
+
+> "replaying a sample of recent production traces (from Langfuse) through the proposed setup and comparing both total token spend and downstream validation pass rates."
+
+Asked what calculators miss:
+
+> "retries on malformed JSON or schema failures, fallback calls to a stronger model when confidence scores come back low, multi-step background workflows, and vision or OCR token overhead on PDFs."
+
+**Most surprising thing:** a cheaper model can cost more through retries and human review, which a price list never shows.
+
+**What we changed**
+
+- `63bf92b`: redone calls are charged on every model change, with the redo rate at which it stops saving.
+- `4f1820f`: the cache hit rate behind every caching saving is shown, and you can enter your own.
+- `7120b4d`: test steps replay real traces and check schema pass rates.
+- `3d3dba8`: the method page says what the estimate leaves out.
+
+**Not changed yet (backlog)**
+
+- Vision/OCR tokens from page counts.
+- Trace replay inside the tool.

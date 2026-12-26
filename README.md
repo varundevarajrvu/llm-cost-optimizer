@@ -125,7 +125,7 @@ The WhatsApp, LinkedIn, X and provider logos are single paths copied from [Simpl
 ## Limits
 
 - Savings are estimates at list prices, and no answer quality is tested. The plan says so on every model change.
-- Voice input depends on the browser. It has only been tested with a stand-in recogniser in Chromium, not with a real microphone.
+- Voice input depends on the browser. The automated tests use a stand-in recogniser. With a real microphone it has been checked by hand on one laptop and one phone.
 - Models outside the catalog can't be planned. The comparison-only endpoints never enter a plan.
 - A share link shows the standard scenarios, not your switches or test results.
 - Benchmark workloads and sample exports are small and made up.

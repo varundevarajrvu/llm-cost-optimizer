@@ -64,7 +64,7 @@
 
 ## Day 5 — 2026-12-25
 
-**Hours worked:** [Varun: …]
+**Hours worked:** 4
 **Shipped today:**
 
 - Wrote up customer conversation 1 and what it changed
@@ -75,13 +75,13 @@
 - One typeface, a plain-English guide and a line on what each section is for, after the voice notes in conversation 2
 - Fixed the header running off phone screens; new README screenshots and a slot for the demo video link
 
-**Learned:** [Varun: …]
-**Stuck on:** [Varun: …]
-**Tomorrow:** [Varun: …]
+**Learned:** A safety rule that only runs when both models have a benchmark score quietly lets unscored models through. Every rule needs a case for missing data.
+**Stuck on:** Real feedback. Day 4's plan was three customer conversations; by tonight I have one short chat and 26 seconds of voice notes.
+**Tomorrow:** Check the site against the assignment, put back anything missing, and turn the next feedback I get into changes.
 
 ## Day 6 — 2026-12-26
 
-**Hours worked:** [Varun: …]
+**Hours worked:** 5
 **Shipped today:**
 
 - Replaced the whole site with one built around a savings plan you can check. It is a single commit, `4e746f9` (141 files, about 15,500 lines), made late on 25 December after the Day 5 entry: a deliberate change of direction, not a day's normal work. RETRO answer 2 says why
@@ -96,7 +96,8 @@
 - Share a report by email, WhatsApp, LinkedIn or X
 - Restyled the plan and report: three headline figures, a darker Meterline panel, numbered steps with a side index, model cards with logos, and light motion
 - Recorded the polish pass in the docs
+- Customer conversations 2 and 3 written up from Francis's voice notes and Muhammad's email
 
-**Learned:** [Varun: …]
-**Stuck on:** [Varun: …]
+**Learned:** Test in a real browser, not only in unit tests: the site's own Permissions-Policy header blocked the microphone, so voice input would have failed for every visitor. And a rebuild that drops what the brief asks for costs a day to put back.
+**Stuck on:** The landing page with the 3D scene on scores 67–68 for performance on the machine I test on, which has no GPU, and I haven't measured it on a real phone. None of the three conversations was the 10–15 minute live call the brief asks for.
 **Tomorrow:** Submit.
