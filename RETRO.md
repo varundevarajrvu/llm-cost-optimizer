@@ -64,9 +64,9 @@ The rebuild also dropped things on purpose: the emailed report, the Meterline of
 **When it was wrong.** Real examples from this build:
 
 - **1% switch.** The engine as first written recommended switching providers to save 1% (answer 2).
-- **Routing quality bar.** Routing kept "hard" requests on a model that itself failed the quality bar. It now has a regression test.
-- **Wrong test expectation.** A test the AI wrote expected $8.90 for a routing case. The engine said $8.375, and the engine was right: the test's hand maths used the wrong per-request price.
-- **Blocked microphone.** The microphone was blocked by the site's own Permissions-Policy header, so voice input would have failed for every visitor.
+- **Wrong test expectation.** A test the AI wrote expected $8.90 for a routing case. The engine said $8.375 and was right.
+
+**One I caught myself.** Voice input didn't record when I tried it on another device, or on 3 to 4 other phones. I asked Hark, which suggested a site setting. The site's own Permissions-Policy header was blocking the microphone. It now allows it, and voice works on my laptop and phone.
 
 ## 5. Self-ratings (1–10, one sentence each)
 
