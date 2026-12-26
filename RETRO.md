@@ -66,7 +66,7 @@ The rebuild also dropped things on purpose: the emailed report, the Meterline of
 - **1% switch.** The engine as first written recommended switching providers to save 1% (answer 2).
 - **Wrong test expectation.** A test the AI wrote expected $8.90 for a routing case. The engine said $8.375 and was right.
 
-**One I caught myself.** Voice input didn't record when I tried it on another device, or on 3 to 4 other phones. I asked Hark, which suggested a site setting. The site's own Permissions-Policy header was blocking the microphone. It now allows it, and voice works on my laptop and phone.
+**One I caught myself.** Voice input didn't record when I tried it on another device, or on 3 to 4 other phones. I asked Hark, which suggested a site setting. When I tested again on 27 Dec, it worked on my laptop and phone. I haven't pinned down why the first tries failed.
 
 ## 5. Self-ratings (1–10, one sentence each)
 
