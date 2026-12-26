@@ -51,7 +51,7 @@ Pure functions in `src/engine/`, no I/O. Money is integer micro-dollars: `tokens
 
 ### The savings plan
 
-`src/engine/plan.ts` wraps the same pricing code with two levers the model comparison doesn't have, and always applies five in this order: response cache, shorter prompts, model, prefix caching, batch. Each stage reprices the whole bill, so savings can't be counted twice. Cache running costs are added back, cheap-first routing includes escalations, and a model whose recorded pass rate is below your requirement is rejected at any price. With the first two off, the plan matches the saved report's scenarios exactly (tested).
+`src/engine/plan.ts` wraps the same pricing code with two levers the model comparison doesn't have, and always applies five in this order: response cache, shorter prompts, model, prefix caching, batch. Each stage reprices the whole bill, so savings can't be counted twice. Cache running costs are added back, calls that fail checks and are redone on today's model are charged on every switch and route, and a model whose recorded pass rate is below your requirement is rejected at any price. With the first two off, the plan matches the saved report's scenarios exactly (tested).
 
 ## The landing scene
 
@@ -84,13 +84,12 @@ Pure functions in `src/engine/`, no I/O. Money is integer micro-dollars: `tokens
 
 ## What changes at 10,000 reports a day
 
-Assume half of users use plain English: 5,000 intake calls, 10,000 report writes, maybe 1,000 leads, plus OG and report-page reads from shares.
+Assume half of users use plain English: 5,000 intake calls, 10,000 report writes, plus OG and report-page reads from shares.
 
 - **LLM cost** ≈ 5,000 × $0.0006 ≈ **$3/day**, well within budget. Raise the cap, cache the system prompt (Groq caches automatically at 50% off), and move the identical-input cache from per-instance memory to Redis so it's shared.
 - **Rate limits and caches → Upstash Redis.** Postgres counters work at this scale but are a write per request; Redis is cheaper and faster for counters and the intake cache.
 - **Edge-cache public reports and OG images.** Reports never change after creation, so `/r/[id]` and its OG image can be cached at the CDN indefinitely (`use cache` with a remote cache handler, or a long `Cache-Control`). Share traffic then barely touches the database.
 - **Database.** 10k rows/day is ~3.6M/year, fine for Postgres. Add a `created_at` index, a read replica for report reads if needed, and archive old reports to cold storage after a year.
-- **Queue the slow side effects.** Email sending and lead enrichment move to a queue (Vercel Queues / Inngest) so `/api/lead` responds instantly and retries are automatic.
 - **Pricing data.** Keep it in code (versioned with each report). With weekly price checks, add a scheduled job that diffs provider pages and opens a PR instead of hand-editing.
 - **Observability.** The intake already logs one JSON line per call (model, tokens, cost, latency, outcome). Ship logs to a drain, alert on spend-cap hits, intake failure rate > 5%, and p95 latency > 6 s.
 - **Cost per report** at that scale: ~$0.0003 LLM (half of $0.0006) + negligible DB/compute, so **well under $0.01 per report** all-in on free or entry tiers.

@@ -59,8 +59,8 @@ Without any env vars everything works except “Describe it” and share links. 
 | `LLM_BASE_URL`, `LLM_MODEL`                                           | plain-English input                    | default Groq + `openai/gpt-oss-20b`                                                                             |
 | `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL` | optional                               | backup provider for plain-English input, tried once if the main one is busy or times out; all three must be set |
 | `LLM_DAILY_SPEND_CAP_USD`                                             | spend cap                              | default `2`                                                                                                     |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                           | reports, leads, alerts, rate limits    | server-side only; run `supabase/migrations/0001_init.sql` once                                                  |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                        | emailing the report link               | this deployment uses Resend's test sender, which only delivers to the account owner; see below                  |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                           | share links, rate limits, spend cap    | server-side only; run `supabase/migrations/0001_init.sql` once                                                  |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                        | nothing on the current site            | only the old lead and alert routes send email; see below                                                        |
 | `RATE_LIMIT_SALT`                                                     | hashing IPs, signing unsubscribe links | any random string; `UNSUBSCRIBE_SECRET` (optional) signs unsubscribe links separately                           |
 
 ### Email
