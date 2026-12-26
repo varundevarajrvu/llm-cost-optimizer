@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MODELS } from "@/data/pricing";
 import { formatUsd } from "@/engine/money";
 import type { Bucket, LineBuckets, WorkloadResult } from "@/engine/types";
+import { dataLocationNote } from "@/lib/data-location";
 import { formatDate } from "@/lib/format";
 import type { PublicReport } from "@/server/reports";
 import { QUALITY_LABEL, TASK_LABEL } from "../calculator/labels";
@@ -111,10 +112,17 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
                   <dl className="num mt-2 grid gap-1.5">
                     {LEVELS.filter((v) => v.key === "safe" || r.buckets[v.key]).map((v) => {
                       const b = at(r.buckets, v.key);
+                      const moved = dataLocationNote(
+                        l.modelId,
+                        b.strategy.slices.map((s) => s.modelId),
+                      );
                       return (
                         <div key={v.key} className="grid gap-x-4 sm:grid-cols-[130px_1fr_auto]">
                           <dt className="text-muted">{v.title}</dt>
-                          <dd>{describe(b, l.modelId)}</dd>
+                          <dd>
+                            {describe(b, l.modelId)}
+                            {moved && <span className="block text-sm text-muted">{moved}</span>}
+                          </dd>
                           <dd className={b.savingsMicros > 0 ? "text-save" : "text-muted"}>
                             {b.savingsMicros > 0
                               ? `Saves ${formatUsd(b.savingsMicros)} a month`

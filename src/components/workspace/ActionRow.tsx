@@ -6,6 +6,7 @@ import { formatUsd } from "@/engine/money";
 import type { LineLevers, PlanSettings, QualityEvidence } from "@/engine/plan";
 import type { WorkloadLine } from "@/engine/types";
 import { type Action, detailFor, type Risk } from "@/lib/actions";
+import { dataLocationNote } from "@/lib/data-location";
 import { cx, Field, NumberInput, PercentInput } from "../ui";
 
 const RISK: Record<Risk, { label: string; className: string }> = {
@@ -182,6 +183,7 @@ export function ActionRow({
   const bodyId = useId();
   const loss = action.aloneMicros < 0;
   const risk = RISK[action.risk];
+  const moved = action.targetId ? dataLocationNote(line.modelId, [action.targetId]) : null;
   const detail = open ? detailFor(action, line, levers, settings) : null;
   return (
     <li className="border-t border-line first:border-t-0">
@@ -203,6 +205,7 @@ export function ActionRow({
               {showLine && <span>{action.lineLabel}</span>}
               <span>Takes {EFFORT[action.effort]}</span>
             </span>
+            {moved && <span className="mt-1.5 block text-sm text-ink/80">{moved}</span>}
             {action.active && rejected && action.lever === "model" && (
               <span className="mt-1.5 block text-sm font-medium text-danger">{rejected}</span>
             )}

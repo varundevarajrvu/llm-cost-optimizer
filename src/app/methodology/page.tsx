@@ -89,10 +89,19 @@ const TOOLS = [
 
 const LIMITS = [
   "It hasn’t seen your answers. A general benchmark score can’t tell you whether your task still works, so test before switching.",
-  "It uses list prices for standard service. Negotiated discounts, credits, taxes and regional pricing aren’t included.",
+  "It uses list prices for standard service. Credits, taxes and regional pricing aren’t included.",
   "Token counts differ between providers, often by 10–30%.",
-  "It covers text tokens. Images, audio, tool fees and fine-tuning aren’t counted.",
+  "It prices tokens. Audio, tool fees and fine-tuning aren’t counted.",
   "Averages hide outliers. A few very long prompts can cost more than the average suggests.",
+];
+
+/** The same list is in README.md under Limits. */
+const NOT_MODELLED = [
+  "Image and OCR tokens worked out from a page count. Include them in your input tokens.",
+  "A multi-step workflow as one unit. Enter its steps as separate calls.",
+  "Embeddings and vector search.",
+  "Human review time.",
+  "Negotiated or committed-use discounts.",
 ];
 
 function Section({
@@ -255,6 +264,8 @@ export default function MethodologyPage() {
 
         <Section id="limits" title="What this can’t tell you">
           <List items={LIMITS} />
+          <h3 className="mt-6 mb-3 font-semibold">Not modelled</h3>
+          <List items={NOT_MODELLED} />
         </Section>
 
         <Section id="prices" title="Prices">

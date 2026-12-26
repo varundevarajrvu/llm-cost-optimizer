@@ -116,6 +116,14 @@ These are lab numbers from one machine, not field data. The scene's frame rate h
 - A share link shows the standard scenarios, not your switches or test results.
 - Benchmark workloads and sample exports are small and made up.
 
+Not modelled:
+
+- Image and OCR tokens worked out from a page count. Include them in your input tokens.
+- A multi-step workflow as one unit. Enter its steps as separate calls.
+- Embeddings and vector search.
+- Human review time.
+- Negotiated or committed-use discounts.
+
 ## Credits
 
 Flower and tree images are rendered from [Poly Haven](https://polyhaven.com) models (CC0): Gazania, Ursinia, Empodium and Jacaranda. The moon is from [NASA's Scientific Visualization Studio](https://svs.gsfc.nasa.gov).

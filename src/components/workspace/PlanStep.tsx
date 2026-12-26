@@ -11,6 +11,7 @@ import {
   type WhatIf,
 } from "@/engine/plan";
 import { actionsFor, breakEvenText, rankActions, REDO_LABEL } from "@/lib/actions";
+import { dataLocationNote } from "@/lib/data-location";
 import { Button, Card, cx, Field, NumberInput } from "../ui";
 import { ActionRow } from "./ActionRow";
 import { ExportBar } from "./ExportBar";
@@ -81,12 +82,23 @@ function headline(plan: Plan): string {
   return `Stay at ${usd(plan.currentMicros)} a month`;
 }
 
-/** The break-even redo rate, under the model change it belongs to. Printed with the plan. */
-function RedoLimit({ plan, settings }: { plan: LinePlan; settings: PlanSettings }) {
-  const text = breakEvenText(plan.line, plan.levers, settings);
-  return text ? (
-    <span className="mt-1 block max-w-[52ch] text-sm font-normal text-muted">{text}</span>
-  ) : null;
+/** What to know about a line's model change, under it, so it is printed with the plan. */
+function ModelChangeNotes({ plan, settings }: { plan: LinePlan; settings: PlanSettings }) {
+  const notes = [
+    breakEvenText(plan.line, plan.levers, settings),
+    dataLocationNote(
+      plan.line.modelId,
+      plan.strategy.slices.map((s) => s.modelId),
+    ),
+  ];
+  return notes.map(
+    (text) =>
+      text && (
+        <span key={text} className="mt-1 block max-w-[52ch] text-sm font-normal text-muted">
+          {text}
+        </span>
+      ),
+  );
 }
 
 export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled: boolean }) {
@@ -390,7 +402,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
                             )
                             .join(" + ")}`}
                       </span>
-                      <RedoLimit plan={l} settings={ws.settings} />
+                      <ModelChangeNotes plan={l} settings={ws.settings} />
                       {l.result.warnings.map((w) => (
                         <span
                           key={w}

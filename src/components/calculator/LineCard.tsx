@@ -129,7 +129,11 @@ export function LineCard({
           htmlFor={id("requestsPerMonth")}
           error={errors.requestsPerMonth}
           inferred={inferred("requestsPerMonth")}
-          helper={showHelp ? "Shorthand works: 40k, 1.2M, 2 lakh." : undefined}
+          helper={
+            showHelp
+              ? "Count every model call as a request, including agent steps, background jobs, retries and fallbacks. Shorthand works: 40k, 1.2M, 2 lakh."
+              : undefined
+          }
         >
           <NumberInput
             id={id("requestsPerMonth")}
@@ -171,7 +175,11 @@ export function LineCard({
           htmlFor={id("avgInputTokens")}
           error={errors.avgInputTokens}
           inferred={inferred("avgInputTokens")}
-          helper={showHelp ? "Everything you send. ~750 words ≈ 1,000 tokens." : undefined}
+          helper={
+            showHelp
+              ? "Everything you send. ~750 words ≈ 1,000 tokens. Include image and PDF-page tokens in input tokens; your provider’s usage export shows them."
+              : undefined
+          }
         >
           <NumberInput
             id={id("avgInputTokens")}
