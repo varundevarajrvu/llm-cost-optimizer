@@ -20,6 +20,7 @@ import { Button, Card, cx, Field, NumberInput } from "../ui";
 import { ActionRow } from "./ActionRow";
 import { ExportBar } from "./ExportBar";
 import { NextStep } from "./NextStep";
+import { StepIndex } from "./StepIndex";
 import { SCENARIO_LEVERS, scenarioOf, type Workspace } from "./state";
 import { Waterfall } from "./Waterfall";
 
@@ -240,7 +241,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
         ))}
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[auto_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Card className="p-5 sm:p-6">
           <h2 className="font-display text-2xl">What to do this week</h2>
           <p className="mt-1 text-[15px] text-muted">
@@ -285,15 +286,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
           </div>
         </Card>
 
-        <Card className="p-5 sm:p-6 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <h2 className="font-display mb-2 text-2xl">How it adds up</h2>
-          <Waterfall plan={plan} />
-          <p className="mt-3 text-sm text-muted">
-            Applied in this order, each on what the last one left. That is why a saving here can be
-            smaller than on its own. The Meterline line is an assumption, never part of your saving.
-          </p>
-        </Card>
-        <Card className="no-print p-5 sm:p-6">
+        <Card className="no-print p-5 sm:p-6 lg:sticky lg:top-24">
           <div className="flex items-baseline justify-between">
             <h2 className="font-display text-2xl">What if</h2>
             {scaled && (
@@ -306,7 +299,12 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
               </button>
             )}
           </div>
-          <div className="mt-3 flex flex-col gap-3">
+          {/* Stays in sight while you flip the switches beside it. */}
+          <p className="num mt-1 text-[15px] text-muted">
+            This plan: <strong className="font-semibold text-ink">{usd(plan.plannedMicros)}</strong>{" "}
+            a month, {usd(plan.currentMicros)} today
+          </p>
+          <div className="mt-4 flex flex-col gap-3">
             <Slider
               label="Volume"
               value={whatIf.volumePct}
@@ -352,6 +350,18 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
           </div>
         </Card>
       </div>
+
+      <Card className="p-5 sm:p-6">
+        <h2 className="font-display text-2xl">How it adds up</h2>
+        <p className="mt-1 max-w-[75ch] text-[15px] text-muted">
+          Applied in this order, each on what the last one left. That is why a saving here can be
+          smaller than on its own. The Meterline line is an assumption, never part of your saving.
+        </p>
+        <div className="mt-4 grid gap-10 lg:grid-cols-[170px_minmax(0,1fr)]">
+          <StepIndex />
+          <Waterfall plan={plan} numbered />
+        </div>
+      </Card>
 
       {sharingEnabled && <NextStep plan={plan} bestMicros={bestMicros} lines={ws.lines} />}
 

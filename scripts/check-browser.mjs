@@ -193,6 +193,15 @@ const flows = [
     const text = await page.locator("main").innerText();
     check("annual saving is a headline", /Saved a year\s+\$7,885/.test(text));
     check("every lever has its own row", /Cheaper model/.test(text) && /Routing/.test(text));
+    const index = page.getByRole("navigation", { name: "Steps" });
+    await index.getByRole("button", { name: /Batch/ }).click();
+    await page.waitForTimeout(300);
+    check(
+      "six numbered steps, and the side index follows the one in view",
+      (await page.locator("tr[data-step]").count()) === 8 &&
+        /Batch/.test(await index.locator("[aria-current=step]").innerText()),
+      await index.locator("[aria-current=step]").innerText(),
+    );
     check(
       "committed capacity is after the total",
       /With Meterline[\s\S]{0,120}\$320\.45/.test(text),
