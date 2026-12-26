@@ -259,6 +259,54 @@ const flows = [
     check("price-drop signup works", true);
   }),
 
+  flow("sharing", {}, async (page) => {
+    const made = [];
+    const url = "https://example.test/r/abcdefghjkmn";
+    await page.route("**/api/report", (r) => {
+      made.push(r.request().postDataJSON());
+      return r.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true, id: "abcdefghjkmn", url }),
+      });
+    });
+    await page.goto(`${BASE}/r/demo`);
+    const bar = page.getByRole("group", { name: "Share this report" });
+    await bar.waitFor();
+    const links = await bar.getByRole("link").evaluateAll((a) => a.map((x) => x.href));
+    check(
+      "email, WhatsApp, LinkedIn and X on a report",
+      [
+        "mailto:?subject=",
+        "https://wa.me/?text=",
+        "https://www.linkedin.com/",
+        "https://x.com/",
+      ].every((s, i) => links[i]?.startsWith(s)) && links.every((l) => l.includes("%2Fr%2Fdemo")),
+      links.join(" "),
+    );
+    if (SHOTS) {
+      await bar.getByRole("link", { name: "Share on LinkedIn" }).focus();
+      await page.screenshot({ path: `${SHOTS}/share.jpg`, quality: 82, type: "jpeg" });
+    }
+    await page.goto(`${BASE}/optimize?start=sample`);
+    await page.getByRole("heading", { name: /^Pay / }).waitFor();
+    const share = page.getByRole("button", { name: "Share a link" });
+    if ((await share.count()) === 0) return;
+    await share.click();
+    check("opening the share box stores nothing", made.length === 0);
+    await page.evaluate(() => {
+      window.open = () => ({ location: { assign: (u) => (window.wentTo = u) }, close() {} });
+    });
+    await bar.getByRole("button", { name: /^Share on WhatsApp/ }).click();
+    await page.waitForFunction(() => window.wentTo);
+    const to = decodeURIComponent(await page.evaluate(() => window.wentTo));
+    check(
+      "the message quotes the public report and its link",
+      to === `https://wa.me/?text=This LLM bill could drop by $657 a month. ${url}`,
+      to,
+    );
+    check("sharing makes one report", made.length === 1, made.length);
+  }),
+
   flow("landing proof and questions", {}, async (page) => {
     await page.goto(`${BASE}/`);
     check(

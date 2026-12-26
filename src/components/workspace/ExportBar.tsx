@@ -3,6 +3,7 @@
 import { Download, Link2, Printer } from "lucide-react";
 import { useState } from "react";
 import { PRICING_VERSION } from "@/data/pricing";
+import { analyzeWorkload } from "@/engine/analyze";
 import type { Plan, PlanSettings } from "@/engine/plan";
 import type { WorkloadLine } from "@/engine/types";
 import { litellmConfig } from "@/lib/actions";
@@ -109,7 +110,8 @@ export function ExportBar({
               }
               return r.ref.url;
             }}
-            monthlySavingsMicros={plan.savedMicros}
+            // The link shows the standard scenarios, so the message quotes theirs, not your switches.
+            monthlySavingsMicros={analyzeWorkload(lines).totals.buckets.lowRisk.savingsMicros}
             status={status}
           />
         </div>

@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, ExternalLink, Link2 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
-import { formatUsd } from "@/engine/money";
-import { Button } from "../ui";
+import { Check, ExternalLink, Link2, Mail, Share2 } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import type { BrandIconName } from "@/content/brand-icons";
+import { type ShareTarget, shareLink, shareText } from "@/lib/share-links";
+import { BrandIcon } from "../BrandIcon";
 
 interface ShareBarProps {
   /** The public link, when it already exists (on the report page, or once created). */
@@ -14,6 +14,7 @@ interface ShareBarProps {
    * Nothing is stored until someone presses one of these buttons.
    */
   getUrl?: () => Promise<string | null>;
+  /** The saving the public report itself shows. */
   monthlySavingsMicros: number;
   /** Shown when sharing is unavailable, or under the buttons when creating the link failed. */
   status?: string;
@@ -21,14 +22,18 @@ interface ShareBarProps {
   showOpenLink?: boolean;
 }
 
-function shareText(monthly: number): string {
-  return monthly > 0
-    ? `Our LLM bill could drop by ${formatUsd(monthly, { cents: false })}/mo. Here’s the breakdown by model, caching and batch:`
-    : "Checked our LLM spend against current list prices:";
-}
+/** Grey at rest, the brand colour on hover and focus. Email opens whatever mail app you use. */
+const APPS: { id: ShareTarget; label: string; icon?: BrandIconName; hover: string }[] = [
+  { id: "email", label: "Share by email", hover: "var(--accent)" },
+  { id: "whatsapp", label: "Share on WhatsApp", icon: "whatsapp", hover: "#25D366" },
+  { id: "linkedin", label: "Share on LinkedIn", icon: "linkedin", hover: "#0A66C2" },
+  { id: "x", label: "Share on X", icon: "x", hover: "#000000" },
+];
 
-const btn =
-  "inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-5 text-base font-medium text-ink hover:bg-bg";
+const round =
+  "round dock-button inline-flex size-12 items-center justify-center rounded-full border border-line bg-surface text-muted";
+
+const never = () => () => {};
 
 export function ShareBar({
   url,
@@ -39,17 +44,15 @@ export function ShareBar({
 }: ShareBarProps) {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const canShare = useSyncExternalStore(
+    never,
+    () => typeof navigator.share === "function",
+    () => false,
+  );
 
   if (!url && !getUrl) return <p className="text-sm text-muted">{status}</p>;
 
   const text = shareText(monthlySavingsMicros);
-  const targets = {
-    open: (u: string) => u,
-    x: (u: string) =>
-      `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(u)}`,
-    linkedin: (u: string) =>
-      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(u)}`,
-  };
 
   async function resolve(): Promise<string | null> {
     if (url) return url;
@@ -85,7 +88,7 @@ export function ShareBar({
   }
 
   /** Opens the tab inside the click (so pop-up blockers allow it), then points it at the link. */
-  async function openTab(target: keyof typeof targets) {
+  async function openTab(address: (u: string) => string) {
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
     const u = await resolve();
@@ -93,82 +96,90 @@ export function ShareBar({
       tab?.close();
       return;
     }
-    if (tab) tab.location.assign(targets[target](u));
-    else window.location.assign(targets[target](u));
+    if (tab) tab.location.assign(address(u));
+    else window.location.assign(address(u));
+  }
+
+  async function mail() {
+    const u = await resolve();
+    if (u) window.location.assign(shareLink("email", u, text));
+  }
+
+  async function native() {
+    const u = await resolve();
+    if (!u) return;
+    // Rejects when the person closes the sheet, or when making the link took longer than the
+    // browser allows after a click. The other buttons still work, so there is nothing to say.
+    await navigator.share({ text, url: u }).catch(() => {});
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2" aria-busy={busy}>
-        <Button type="button" variant="secondary" onClick={copy} aria-live="polite">
-          <AnimatePresence mode="wait" initial={false}>
-            {copied ? (
-              <motion.span
-                key="check"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="inline-flex items-center gap-2 text-accent"
-              >
-                <Check size={16} aria-hidden /> Copied!
-              </motion.span>
-            ) : (
-              <motion.span
-                key="link"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="inline-flex items-center gap-2"
-              >
-                <Link2 size={16} aria-hidden /> Copy link
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </Button>
-        {url ? (
-          <>
-            {showOpenLink && (
-              <a href={url} target="_blank" rel="noopener" className={btn}>
-                <ExternalLink size={16} aria-hidden /> Open report page
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            )}
-            <a href={targets.x(url)} target="_blank" rel="noopener noreferrer" className={btn}>
-              Share on X
-            </a>
+      <div
+        role="group"
+        aria-label="Share this report"
+        aria-busy={busy}
+        className="flex flex-wrap items-center gap-2.5"
+      >
+        <button type="button" onClick={copy} title="Copy link" className={round}>
+          {copied ? <Check size={20} aria-hidden /> : <Link2 size={20} aria-hidden />}
+          <span className="sr-only">Copy link</span>
+        </button>
+        {APPS.map((a) => {
+          const style = { "--brand": a.hover } as React.CSSProperties;
+          const inside = (
+            <>
+              {a.icon ? <BrandIcon name={a.icon} /> : <Mail size={20} aria-hidden />}
+              <span className="sr-only">
+                {a.label}
+                {a.id !== "email" && " (opens in a new tab)"}
+              </span>
+            </>
+          );
+          return url ? (
             <a
-              href={targets.linkedin(url)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={btn}
+              key={a.id}
+              href={shareLink(a.id, url, text)}
+              {...(a.id !== "email" && { target: "_blank", rel: "noopener noreferrer" })}
+              title={a.label}
+              style={style}
+              className={round}
             >
-              Share on LinkedIn
+              {inside}
             </a>
-          </>
-        ) : (
-          <>
-            {showOpenLink && (
-              <button type="button" onClick={() => openTab("open")} className={btn}>
-                <ExternalLink size={16} aria-hidden /> Open report page
-                <span className="sr-only">(opens in a new tab)</span>
-              </button>
-            )}
-            <button type="button" onClick={() => openTab("x")} className={btn}>
-              Share on X
+          ) : (
+            <button
+              key={a.id}
+              type="button"
+              onClick={() => (a.id === "email" ? mail() : openTab((u) => shareLink(a.id, u, text)))}
+              title={a.label}
+              style={style}
+              className={round}
+            >
+              {inside}
             </button>
-            <button type="button" onClick={() => openTab("linkedin")} className={btn}>
-              Share on LinkedIn
-            </button>
-          </>
+          );
+        })}
+        {canShare && (
+          <button type="button" onClick={native} title="More ways to share" className={round}>
+            <Share2 size={20} aria-hidden />
+            <span className="sr-only">More ways to share</span>
+          </button>
+        )}
+        {showOpenLink && (
+          <button
+            type="button"
+            onClick={() => openTab((u) => u)}
+            className="link inline-flex min-h-12 items-center gap-2 px-2"
+          >
+            <ExternalLink size={16} aria-hidden /> Open report page
+            <span className="sr-only">(opens in a new tab)</span>
+          </button>
         )}
       </div>
-      {status && (url || getUrl) && (
-        <p role="status" className="text-sm text-muted">
-          {status}
-        </p>
-      )}
+      <p role="status" className="text-sm text-muted">
+        {copied ? "Link copied." : status}
+      </p>
     </div>
   );
 }

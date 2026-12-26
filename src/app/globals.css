@@ -128,6 +128,22 @@ dd {
   border-radius: 9999px;
 }
 
+/* Share buttons: the one under the pointer grows a little, in the app's own colour. */
+.dock-button {
+  transition: transform 150ms ease-out;
+}
+.dock-button:hover,
+.dock-button:focus-visible {
+  color: var(--brand, var(--accent));
+  transform: scale(1.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-button:hover,
+  .dock-button:focus-visible {
+    transform: none;
+  }
+}
+
 /* On the scene, blue on blue would vanish. */
 .on-sky {
   --focus: #ffffff;
