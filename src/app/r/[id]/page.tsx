@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Header } from "@/components/landing/Header";
-import { Footer } from "@/components/landing/Sections";
+import { Header } from "@/components/site/Header";
+import { Footer } from "@/components/site/Footer";
 import { PublicReportView } from "@/components/results/PublicReportView";
 import { formatUsd } from "@/engine/money";
 import { BRAND, siteUrl } from "@/lib/brand";
@@ -14,10 +14,10 @@ export async function generateMetadata({ params }: PageProps<"/r/[id]">): Promis
   if (!report) return { title: `Report not found · ${BRAND.name}` };
   const { totals } = report.result;
   const title =
-    totals.monthlySavingsMicros > 0
-      ? `This LLM bill could drop by ${formatUsd(totals.monthlySavingsMicros, { cents: false })}/mo`
-      : "An LLM bill that's already efficient";
-  const description = `${report.lines.map((l) => l.label).join(" + ")}: ${formatUsd(totals.currentMicros, { cents: false })}/mo today, ${formatUsd(totals.buckets.safe.monthlyMicros, { cents: false })}/mo with no model change, ${formatUsd(totals.optimisedMicros, { cents: false })}/mo optimised. Run your own numbers on ${BRAND.name}.`;
+    totals.buckets.lowRisk.savingsMicros > 0
+      ? `This LLM bill could drop by ${formatUsd(totals.buckets.lowRisk.savingsMicros, { cents: false })}/mo`
+      : "An LLM bill with little to cut";
+  const description = `${report.lines.map((l) => l.label).join(" + ")}: ${formatUsd(totals.currentMicros, { cents: false })}/mo today, ${formatUsd(totals.buckets.safe.monthlyMicros, { cents: false })}/mo with no model change, ${formatUsd(totals.buckets.lowRisk.monthlyMicros, { cents: false })}/mo with the same providers. Run your own numbers on ${BRAND.name}.`;
   return {
     title: `${title} · ${BRAND.name}`,
     description,
@@ -32,7 +32,7 @@ export default function ReportPage({ params }: PageProps<"/r/[id]">) {
   return (
     <>
       <Header />
-      <main className="page section">
+      <main className="page py-10 sm:py-14">
         <Suspense fallback={<ReportSkeleton />}>
           <Report params={params} />
         </Suspense>
@@ -52,13 +52,13 @@ async function Report({ params }: { params: PageProps<"/r/[id]">["params"] }) {
 function ReportSkeleton() {
   return (
     <div aria-hidden className="flex animate-pulse flex-col gap-6">
-      <div className="h-16 rounded-[10px] bg-line/60" />
+      <div className="h-16 rounded-control bg-line/60" />
       <div className="grid gap-4 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-28 rounded-[10px] bg-line/60" />
+          <div key={i} className="h-28 rounded-control bg-line/60" />
         ))}
       </div>
-      <div className="h-72 rounded-[10px] bg-line/60" />
+      <div className="h-72 rounded-control bg-line/60" />
     </div>
   );
 }

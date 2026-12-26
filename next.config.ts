@@ -34,6 +34,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The old site's pages, so saved links and emails still land somewhere useful.
+  async redirects() {
+    return [
+      { source: "/sources", destination: "/methodology", permanent: true },
+      { source: "/guide", destination: "/methodology", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

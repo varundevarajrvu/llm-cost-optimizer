@@ -24,11 +24,11 @@ interface ShareBarProps {
 function shareText(monthly: number): string {
   return monthly > 0
     ? `Our LLM bill could drop by ${formatUsd(monthly, { cents: false })}/mo. Here’s the breakdown by model, caching and batch:`
-    : "Checked our LLM spend against every major provider’s current prices:";
+    : "Checked our LLM spend against current list prices:";
 }
 
 const btn =
-  "inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line bg-surface px-5 text-base font-medium text-ink hover:bg-bg";
+  "inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-5 text-base font-medium text-ink hover:bg-bg";
 
 export function ShareBar({
   url,

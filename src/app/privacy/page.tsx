@@ -1,46 +1,47 @@
 import type { Metadata } from "next";
-import { Header } from "@/components/landing/Header";
-import { Footer } from "@/components/landing/Sections";
+import { Header } from "@/components/site/Header";
+import { Footer } from "@/components/site/Footer";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: `Privacy: what happens to what you type · ${BRAND.name}`,
-  description: "What the calculator keeps, what it sends, and which services handle it.",
+  description: "What stays in your browser, what gets sent, and which services handle it.",
   alternates: { canonical: "/privacy" },
 };
 
 /** Every line here describes what the code does today; change them together. */
 const SECTIONS: { title: string; points: string[] }[] = [
   {
-    title: "When you use the calculator",
+    title: "What stays in your browser",
     points: [
-      "Calculating happens in your browser. Your form and last result are saved in your browser’s local storage, on your device.",
-      "No analytics or advertising trackers are used.",
+      "Every calculation. Your workloads, switches and test results are saved in local storage on your device. “Clear my data” on the Workload tab removes them.",
+      "Usage exports, prompts, documents and questions you open or paste into the tools. They are read on your device, never uploaded and not saved.",
+      "Downloads. CSV, JSON and config files are made on your device.",
+      "There are no analytics or advertising trackers.",
     ],
   },
   {
-    title: "When you use plain English",
+    title: "When you choose “Describe it”",
     points: [
       "Your text is sent to our server, then to an AI model run on Groq, which turns it into form fields. If a backup AI provider is configured, a request may go there when Groq is busy.",
       "We don’t save your text or write it to our logs. The form fields read from it can stay in server memory for a short while, so the same text isn’t processed twice.",
-      "The AI provider handles the text under its own terms. Don’t include keys, customer data or internal names.",
+      "The AI provider handles the text under its own terms. Leave out keys, customer data and internal names.",
     ],
   },
   {
-    title: "When you share, email or sign up",
+    title: "When you create a share link",
     points: [
-      "A share link stores your workload and results in our database (Supabase). Anyone with the link can open it. Line names are replaced before upload unless you choose to show them.",
-      "Emailing a report or asking for a call stores your email address and anything else you fill in (company, role, spend band). It is never shown on the public report.",
-      "Price-drop alerts store your email address and the models you use, until you unsubscribe.",
-      "Emails are sent through Resend.",
+      "Your workload and its results are stored in our database (Supabase), and anyone with the link can open them. Workload names are replaced before upload unless you choose to show them.",
+      "Your switches, test results and imported files are not included.",
+      "Shared reports don’t expire, and there is no self-service deletion yet.",
     ],
   },
   {
     title: "Behind the scenes",
     points: [
       "The site is hosted on Vercel, which keeps standard request logs.",
-      "To limit abuse we store a salted hash of your IP address, not the address itself.",
-      "This is a prototype: stored reports and sign-ups don’t expire automatically, and there is no self-service deletion yet.",
+      "To limit abuse of the AI and sharing features, we store a salted hash of your IP address, not the address itself.",
+      "An earlier version offered emailed reports and price alerts. Addresses given then are still stored, and the unsubscribe link in those emails still works.",
     ],
   },
 ];
@@ -49,10 +50,10 @@ export default function PrivacyPage() {
   return (
     <>
       <Header />
-      <main className="page section">
-        <h1 className="font-display text-5xl leading-none text-ink">Privacy</h1>
-        <p className="mt-4 max-w-[65ch] text-lg text-ink/80">
-          {BRAND.name} is a prototype. This is what it does with what you type.
+      <main className="page py-10 sm:py-14">
+        <h1 className="font-display text-4xl sm:text-5xl">Privacy</h1>
+        <p className="mt-4 max-w-[65ch] text-lg text-muted">
+          Most of {BRAND.name} runs on your own device. These are the exceptions.
         </p>
         {SECTIONS.map((s) => (
           <section key={s.title} className="mt-10">

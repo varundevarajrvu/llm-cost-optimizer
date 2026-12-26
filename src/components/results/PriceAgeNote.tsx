@@ -21,13 +21,13 @@ export function PriceAgeNote({ pricingVersion }: { pricingVersion: string }) {
   return (
     <p
       role="note"
-      className="rounded-[10px] border border-warn/40 bg-surface p-4 text-[15px] text-ink"
+      className="rounded-control border border-warn/40 bg-surface p-4 text-[15px] text-ink"
     >
       {age.kind === "superseded" ? (
         <>
           Prices have changed since this report: it used prices checked {formatDate(pricingVersion)}
-          , and the calculator now has prices from {formatDate(age.current)}.{" "}
-          <Link href="/#calculate" className="font-medium text-accent underline underline-offset-4">
+          , and we now have prices from {formatDate(age.current)}.{" "}
+          <Link href="/optimize" className="font-medium text-accent underline underline-offset-4">
             Run the numbers again
           </Link>{" "}
           for today’s figures.
@@ -36,7 +36,7 @@ export function PriceAgeNote({ pricingVersion }: { pricingVersion: string }) {
         <>
           These prices were checked {age.days} days ago ({formatDate(pricingVersion)}). Providers
           change prices often, so check the{" "}
-          <Link href="/sources" className="font-medium text-accent underline underline-offset-4">
+          <Link href="/models" className="font-medium text-accent underline underline-offset-4">
             source pages
           </Link>{" "}
           before acting on them.

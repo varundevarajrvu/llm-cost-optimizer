@@ -1,35 +1,31 @@
 @import "tailwindcss";
 
 /*
- * "Spruce & Saffron". Dark spruce bands (hero, results summary, footer) alternate with ivory
- * paper. Money is the one colour with a fixed meaning: emerald on light, lime on dark.
- * Each lever has its own hue. Text contrast is AA or better everywhere.
+ * One primary (atmosphere blue), one secondary (sunlit gold), neutral cloud and ink.
+ * Two colours carry meaning and nothing else: green is money saved, red is a warning.
+ * Gold fills are for the one main action on a screen; gold is never small text on white.
  */
 :root {
-  --bg: #f6f1e7; /* ivory paper */
+  --bg: #f7f9fc; /* cloud */
   --surface: #ffffff;
-  --border: #e3dccd;
-  --text: #10211d;
-  --muted: #5e6b66;
-  --accent: #0e7a56; /* emerald: money on light */
-  --accent-hover: #0b6447;
-  --accent-soft: #e6f2ec;
-  --warn: #9a5b00;
-  --danger: #b3412a;
+  --border: #dfe6f0;
+  --text: #122846; /* deep ink */
+  --muted: #56677f;
+  --accent: #154b97; /* atmosphere blue */
+  --accent-hover: #103b78;
+  --accent-soft: #e9f0fa;
+  --gold: #f4b83b;
+  --gold-hover: #ffc95a;
+  --gold-soft: #fdf3dc;
+  --save: #2b795f;
+  --save-soft: #e6f2ee;
+  --warn: #8f5200;
+  --danger: #b0402a;
 
-  --spruce: #0b2a24;
-  --spruce-2: #123b33;
-  --spruce-line: #1f4a40;
-  --on-dark-muted: #a7bdb5;
-  --lime: #c6f36b; /* money on dark */
-
-  --lever-switch: #0e7a56;
-  --lever-route: #6cc3e0;
-  --lever-caching: #f2a93b;
-  --lever-batch: #a99bf5;
-
-  /* The films were rendered on this paper colour; their panels match it so no seam shows. */
-  --film-paper: #fafaf7;
+  /* Where a bill goes: input, cached input, output. Checked for colour-blind separation. */
+  --split-input: #2563b8;
+  --split-cached: #5fa8d9;
+  --split-output: #c98500;
 
   --focus: var(--accent);
 }
@@ -43,26 +39,27 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
+  --color-gold-soft: var(--gold-soft);
+  --color-save: var(--save);
+  --color-save-soft: var(--save-soft);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
-  --color-spruce: var(--spruce);
-  --color-spruce-2: var(--spruce-2);
-  --color-spruce-line: var(--spruce-line);
-  --color-on-dark-muted: var(--on-dark-muted);
-  --color-lime: var(--lime);
-  --color-film: var(--film-paper);
   --font-sans: var(--font-inter);
-  /* Type scale: 12 eyebrow · 13 meta · 16 body · 18 lead · 20 card titles · 28 · 40 · 64. */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.25rem;
-  --shadow-soft: 0 1px 2px rgb(16 33 29 / 0.06);
+  --radius-panel: 16px;
+  --radius-control: 10px;
+  --shadow-soft: 0 1px 2px rgb(18 40 70 / 0.05), 0 8px 24px -16px rgb(18 40 70 / 0.18);
 }
 
-/* Headings and big numbers: the same family as the body, only heavier and tighter. */
+/* Headlines and big numbers. */
 @utility font-display {
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-weight: 600;
+  font-family: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+  font-weight: 500;
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 html {
@@ -86,14 +83,18 @@ dd {
 /* One container and one left edge for every section. */
 .page {
   width: 100%;
-  max-width: 1248px; /* 1200 content + 2 × 24 gutters */
+  max-width: 1248px;
   margin-inline: auto;
-  padding-inline: 24px;
+  padding-inline: 16px;
+}
+@media (min-width: 640px) {
+  .page {
+    padding-inline: 24px;
+  }
 }
 
-/* 96px vertical rhythm for every section (64px on phones). */
 .section {
-  padding-block: 64px;
+  padding-block: 56px;
 }
 @media (min-width: 768px) {
   .section {
@@ -101,17 +102,20 @@ dd {
   }
 }
 
-/* Dark bands: lighter text, lime focus rings. */
-.on-dark {
-  background: var(--spruce);
-  color: #f6f1e7;
-  --focus: var(--lime);
-}
-
-/* Every money value and token count uses tabular numerals so animating numbers don't jitter. */
 .num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+}
+
+.link {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgb(21 75 151 / 0.35);
+  text-underline-offset: 4px;
+}
+.link:hover {
+  text-decoration-color: currentColor;
 }
 
 :focus-visible {
@@ -120,36 +124,14 @@ dd {
   border-radius: 6px;
 }
 
+/* On the scene, blue on blue would vanish. */
+.on-sky {
+  --focus: #ffffff;
+}
+
 /* A field whose wrapper draws the ring (focus-within) gets one ring, not two. */
 .ring-wrap :focus-visible {
   outline: none;
-}
-
-/* Lever clips: fade the top edge so tall objects melt into the card instead of being cut. */
-.lever-clip {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
-}
-
-/* Story film: fade out its burned-in caption (top) and footnote (bottom); the page carries the
-   words instead, so there's one caption, not two that disagree. */
-.story-mask {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 17%,
-    #000 24%,
-    #000 82%,
-    transparent 90%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 17%,
-    #000 24%,
-    #000 82%,
-    transparent 90%
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -165,9 +147,6 @@ dd {
 }
 
 @media print {
-  .waterfall rect {
-    transform: none !important;
-  }
   header,
   footer,
   .no-print {
@@ -175,5 +154,9 @@ dd {
   }
   body {
     background: #fff;
+  }
+  .panel {
+    box-shadow: none;
+    break-inside: avoid;
   }
 }

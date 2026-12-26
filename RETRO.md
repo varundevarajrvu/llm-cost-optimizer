@@ -62,7 +62,7 @@ The wider lesson: "correct" and "useful" are different bars. The engine was alre
 **Used:**
 
 - **Claude Code** wrote most of the code, from my direction and against a spec I wrote first: the engine, UI, API routes, tests and the media pipeline. It also drafted the docs.
-- **Gemini** generated the three 3D product films.
+- **Gemini** generated the three 3D product films, which the 25 Dec rebuild removed.
 
 [Varun: say honestly how you split the work, and what you decided yourself: the product name, the palette, what to fix from the audits.]
 

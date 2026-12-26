@@ -13,6 +13,8 @@ export type DraftLine = Omit<WorkloadLine, "modelId"> & {
   inferred?: Partial<Record<keyof WorkloadLine, string>>;
   /** The volume as the user described it, when it had to be converted to per month. */
   volumeAsStated?: { value: number; unit: VolumeUnit };
+  /** Share of all input tokens an imported export shows as read from cache. For reference only. */
+  exportCachedPct?: number;
 };
 
 export const STORAGE_KEY = "lco:v1:workload";
@@ -84,7 +86,7 @@ const MESSAGES: Partial<Record<keyof WorkloadLine, string>> = {
 export function validateDraft(
   draft: DraftLine,
 ): { ok: true; line: WorkloadLine } | { ok: false; errors: FieldErrors } {
-  const { inferred: _inferred, volumeAsStated: _volume, ...rest } = draft;
+  const { inferred: _inferred, volumeAsStated: _volume, exportCachedPct: _seen, ...rest } = draft;
   const parsed = WorkloadLineSchema.safeParse(rest);
   if (parsed.success) return { ok: true, line: parsed.data };
   const errors: FieldErrors = {};
@@ -126,6 +128,8 @@ const StoredSchema = z.object({
       prefixPct: z.number(),
       batchPct: z.number(),
       easySharePct: z.number().optional(),
+      cacheHitPct: z.number().optional(),
+      exportCachedPct: z.number().optional(),
     }),
   ),
 });

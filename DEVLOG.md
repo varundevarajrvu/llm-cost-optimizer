@@ -251,3 +251,23 @@ Three WhatsApp voice notes, transcribed on this laptop (no audio left the machin
 - One typeface (Inter) instead of three.
 - New /guide page, a plain-words line in the hero and one line under each main heading.
 - The films keep their own lettering; changing that means re-rendering them.
+
+## 25 Dec: rebuild from the reconstruction brief
+
+The site was rebuilt around one job: enter or import a workload, get a plan you can check.
+
+- **New:** `/optimize` workspace, `/models`, `/methodology`, usage import, prompt, cache and GPU labs, exports, and a three.js landing scene driven by the engine's numbers.
+- **Removed:** the films, mocked testimonials, partner pitch, email capture, `/guide` and `/sources` (both redirect to `/methodology`).
+- **Benchmarks:** LLMLingua-2, LLMiser and GPTCache were run offline. Checking facts alone made LLMLingua at 65% look perfect, but it had dropped three negations, including the "not" in "do not make something up". The test now counts them.
+- **Found by the browser script, not the unit tests:** `id: undefined` in the import overwrote the generated id, so no imported workload passed validation. A unit test now runs every sample through the form's own check.
+- **Found the same way:** reloading `?start=sample` threw away edits, and opening the sample replaced a saved workload. Both fixed.
+- **A shared report explained the wrong change:** its headline was the same-provider saving but the text described the needs-testing model. It now lists each option with its own saving.
+
+## 26 Dec: feedback from conversation 3, and docs that match the site
+
+- **Redone calls** are charged on every model change, not only on routing: the share that fails checks runs again on today's model at today's price. Each change shows the redo rate at which it stops saving. It is solved on the plan's own stage costs, because redone calls are few enough to hit the cache less often.
+- **Cache hit rate:** the assumed rate is shown and can be replaced with a measured one, up to the 90% ceiling. An export's cached share is shown beside the field but never copied into it, because it is a share of all input, not of the repeated part.
+- **At the defaults nothing moved:** the example is still $1,057.68 to $400.56 (tested).
+- **Scenario cards** now price exactly what the button switches on, so they include redone calls and drop a model that failed the user's own test.
+- **Docs:** the customer notes say what replaced the features the rebuild removed, and `GTM.md`, `UNIT_ECONOMICS.md` and `METRICS.md` say the site no longer captures leads.
+- **Not done:** estimating vision and OCR tokens from page counts, and running a trace replay inside the tool.

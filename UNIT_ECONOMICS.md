@@ -1,5 +1,7 @@
 # Unit economics
 
+> **25 Dec rebuild:** the site no longer captures leads or offers a call; this plan describes the partner gateway channel, not a feature of the current site.
+
 <!-- Draft written 22 Dec. Every figure here is a planning assumption, not data; they're labelled so a reader can swap in their own. -->
 
 Tokenfloor is free. It earns money only when a report turns into a Meterline committed-capacity customer. So the questions are what that customer is worth, and what it may cost to find one.

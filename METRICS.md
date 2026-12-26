@@ -1,5 +1,7 @@
 # Metrics
 
+> **25 Dec rebuild:** the site no longer captures leads or offers a call; this plan describes the partner gateway channel, not a feature of the current site.
+
 <!-- Draft written 22 Dec. Nothing below is instrumented yet; "What to instrument first" is the plan. -->
 
 ## North Star: qualified reports per week

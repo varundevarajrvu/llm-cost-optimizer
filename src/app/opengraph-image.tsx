@@ -2,16 +2,17 @@ import { heroExample } from "@/content/examples";
 import { formatUsd } from "@/engine/money";
 import { OG_SIZE, renderOgCard } from "@/server/og";
 
-export const alt = "Tokenfloor: see what your LLM bill should actually be";
+export const alt = "Tokenfloor: run AI for less, without guessing";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-/** Site-wide preview: the example report's real savings figure. */
+/** Site-wide preview, with the example's figures from the engine. */
 export default async function Image() {
-  const { totals } = heroExample();
+  const { currentMicros, buckets } = heroExample().totals;
+  const usd = (n: number) => formatUsd(n, { cents: false });
   return renderOgCard({
-    kicker: "Example: support bot + nightly tagging could save",
-    headline: `${formatUsd(totals.monthlySavingsMicros, { cents: false })}/mo`,
-    detail: "See what your LLM bill should actually be. Free, no login.",
+    kicker: "Free LLM cost optimizer",
+    headline: "Run AI for less, without guessing.",
+    detail: `Example: ${usd(currentMicros)} to ${usd(buckets.lowRisk.monthlyMicros)} a month with the same providers`,
   });
 }

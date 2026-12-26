@@ -1,5 +1,7 @@
 # Go-to-market
 
+> **25 Dec rebuild:** the site no longer captures leads or offers a call; this plan describes the partner gateway channel, not a feature of the current site.
+
 <!-- Draft written 22 Dec. Check every claim against the three customer conversations before submitting, and click every community link. -->
 
 ## Who it's for

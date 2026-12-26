@@ -1,23 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { LazyCalculator } from "@/components/calculator/LazyCalculator";
-import { HashScroll } from "@/components/HashScroll";
-import { Header } from "@/components/landing/Header";
-import { HeroPreview } from "@/components/landing/HeroPreview";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { LeverCards } from "@/components/landing/LeverCards";
-import { Faq, Footer, SectionHead, SocialProof, StatsBand } from "@/components/landing/Sections";
-import { StoryScroll } from "@/components/landing/StoryScroll";
-import { LoopVideo } from "@/components/media/LoopVideo";
-import { TiltCard } from "@/components/media/TiltCard";
-import { heroExample, leverExamples } from "@/content/examples";
-import { COPY, SECTION_HELP, faq, howItWorks } from "@/content/landing";
+import { Hero, type HeroScenario } from "@/components/scene/Hero";
+import { Footer } from "@/components/site/Footer";
+import { Header } from "@/components/site/Header";
+import { Waterfall } from "@/components/workspace/Waterfall";
+import { HERO_WORKLOAD } from "@/content/examples";
 import { MODELS, PRICING_VERSION } from "@/data/pricing";
+import { formatUsd } from "@/engine/money";
+import { buildPlan, type ModelChoice, NO_CHANGES } from "@/engine/plan";
 import { BRAND } from "@/lib/brand";
 import { formatDate } from "@/lib/format";
-import { aiIntakeEnabled } from "@/server/intake-llm";
-import { getStore } from "@/server/store";
 
-// AI on/off and sharing are env flags, fixed per deployment, so this page can be prerendered.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -29,142 +23,172 @@ const JSON_LD = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 
-export default function Home() {
-  const aiEnabled = aiIntakeEnabled();
-  const sharingEnabled = getStore() !== null;
-  const features = { aiEnabled, sharingEnabled };
+/** The example is planned by the real engine at build time, so it can't drift from the tool. */
+const planWith = (kind: Exclude<ModelChoice["kind"], "model">) =>
+  buildPlan(
+    HERO_WORKLOAD.map((line) => ({
+      line,
+      levers: { ...NO_CHANGES, prefixCache: true, batch: true, model: { kind } },
+    })),
+  );
+const SAFE = planWith("keep");
+const LOW = planWith("lowRisk");
+const TEST = planWith("needsTesting");
+const share = (n: number) => n / SAFE.currentMicros;
+const usd = (n: number) => formatUsd(n, { cents: false });
 
+const SCENARIOS: HeroScenario[] = [
+  {
+    id: "today",
+    label: "Today",
+    monthly: usd(SAFE.currentMicros),
+    note: "An example: a support bot and nightly ticket tagging.",
+    scene: { billShare: 1, wagons: 4, branch: 0 },
+  },
+  {
+    id: "safe",
+    label: "Keep my models",
+    monthly: usd(SAFE.plannedMicros),
+    note: "Caching and batch, with nothing else changed.",
+    scene: { billShare: share(SAFE.plannedMicros), wagons: 3, branch: 0 },
+  },
+  {
+    id: "low",
+    label: "Same provider",
+    monthly: usd(LOW.plannedMicros),
+    note: "Plus a cheaper model that scores close to today’s.",
+    scene: { billShare: share(LOW.plannedMicros), wagons: 2, branch: 0 },
+  },
+  {
+    id: "test",
+    label: "Open to anything",
+    monthly: usd(TEST.plannedMicros),
+    note: "The lowest estimate. Test quality before you switch.",
+    scene: { billShare: share(TEST.plannedMicros), wagons: 1, branch: 1 },
+  },
+];
+
+const FACTS = [
+  [
+    `${MODELS.length} models`,
+    `priced from each provider’s own page, last on ${formatDate(PRICING_VERSION)}`,
+  ],
+  ["Adds up", "every saving is recalculated on what the last one left"],
+  ["Stays with you", "calculations, files and prompts are handled in your browser"],
+];
+
+const WORKFLOWS = [
+  {
+    href: "/optimize#workload",
+    title: "Start from real usage",
+    body: "Drop in a Langfuse or Helicone export. We group calls by feature and model, remove duplicates, and leave blanks where your data doesn’t say.",
+    cta: "Import usage",
+    figure: ["380 calls", "3 workloads"],
+    caption: "Sample week, made up",
+  },
+  {
+    href: "/optimize#compress",
+    title: "Cut the prompt, keep the rules",
+    body: "LLMLingua-2 made six test prompts 35% shorter with every fact intact. It also turned “do not make something up” into “make something up” until we told it to keep every “not”.",
+    cta: "Shorten a prompt",
+    figure: ["1,292 tokens", "842 tokens"],
+    caption: "Measured, 25 Dec 2026",
+  },
+  {
+    href: "/optimize#cache",
+    title: "Find out when a cache lies",
+    body: "At a loose setting, GPTCache answered 31 of 50 test questions, 9 of them wrongly. A stricter one answered 13 and got them all right.",
+    cta: "Check your questions",
+    figure: ["9 of 31 wrong", "0 of 13 wrong"],
+    caption: "Measured, 25 Dec 2026",
+  },
+];
+
+export default function Home() {
   return (
     <>
       <a
-        href="#calculate"
-        className="sr-only z-50 rounded bg-ink px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        href="#main"
+        className="sr-only z-50 rounded bg-surface px-3 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
-        Skip to calculator
+        Skip to content
       </a>
       <script
         type="application/ld+json"
-        // Static, server-built JSON describing the app for search engines.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
-      <Header />
-      <HashScroll />
-      <main id="top">
-        {/* Hero: the dark opening band. */}
-        <section className="on-dark">
-          <div className="page pb-16 pt-14 md:pt-20">
-            <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-              <div className="lg:pt-8">
-                <h1 className="max-w-[16ch] text-balance font-display text-[38px] leading-[1.08] text-[#f6f1e7] sm:text-[50px] lg:text-[56px]">
-                  {COPY.hero.headline}
-                </h1>
-                <p className="mt-6 max-w-[48ch] text-lg text-on-dark-muted">
-                  {COPY.hero.subheadline}
-                </p>
-                <p className="mt-4 max-w-[48ch] text-[#f6f1e7]">
-                  {COPY.hero.plainly}
-                  <Link
-                    href="/guide"
-                    className="mt-1 block w-fit font-semibold text-lime underline underline-offset-4"
-                  >
-                    {COPY.hero.guideCta}
-                  </Link>
-                </p>
-                <div className="mt-8 flex flex-wrap items-center gap-6">
-                  <a
-                    href="#calculate"
-                    className="inline-flex min-h-12 items-center rounded-[10px] bg-lime px-6 text-base font-semibold text-spruce hover:bg-[#d6f88f]"
-                  >
-                    {COPY.hero.primaryCta}
-                  </a>
-                  <Link
-                    href="/r/demo"
-                    className="inline-flex min-h-11 items-center text-base font-medium text-[#f6f1e7] underline underline-offset-4"
-                  >
-                    See an example report
-                  </Link>
-                  {aiEnabled && (
-                    <a
-                      href="#calculate"
-                      className="inline-flex min-h-11 items-center text-base font-medium text-[#f6f1e7] underline underline-offset-4"
-                    >
-                      {COPY.hero.secondaryCta}
-                    </a>
-                  )}
-                </div>
-                <p className="mt-6 text-sm text-on-dark-muted">
-                  No login · {MODELS.length} models · prices checked {formatDate(PRICING_VERSION)}
-                </p>
+      <Header overlay />
+      <main>
+        <Hero scenarios={SCENARIOS} title={BRAND.tagline} />
+
+        <div id="main" className="border-b border-line bg-surface">
+          <dl className="page grid gap-5 py-8 md:grid-cols-3 md:gap-10">
+            {FACTS.map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-display text-xl">{k}</dt>
+                <dd className="mt-1 text-muted">{v}</dd>
               </div>
-              <TiltCard>
-                <HeroPreview
-                  result={heroExample()}
-                  media={
-                    <LoopVideo
-                      eager
-                      src="/media/hero.mp4"
-                      poster="/media/hero-poster.jpg"
-                      label="Animation: a tall stack of coins shrinks to a short one as a cheaper model, caching and batch pricing are applied."
-                    />
-                  }
-                />
-              </TiltCard>
-            </div>
-            <div className="mt-16">
-              <StatsBand />
-            </div>
+            ))}
+          </dl>
+        </div>
+
+        <section className="page section grid items-center gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+          <div>
+            <h2 className="font-display text-4xl sm:text-[42px] sm:leading-[1.1]">
+              Every dollar has a line you can check
+            </h2>
+            <p className="mt-4 max-w-[48ch] text-lg text-muted">
+              Two workloads: a support bot on GPT-4o and nightly ticket tagging on Claude Opus 5.5.
+              Stay with the same providers and the bill goes from {usd(LOW.currentMicros)} to{" "}
+              {usd(LOW.plannedMicros)} a month.
+            </p>
+            <p className="mt-4 max-w-[48ch] text-muted">
+              Open a saving to see its formula, what it assumes, how to test it and the code to ship
+              it.
+            </p>
+            <Link
+              href="/optimize?start=sample"
+              className="link mt-6 inline-flex min-h-11 items-center"
+            >
+              Open this plan
+            </Link>
           </div>
-        </section>
-
-        <StoryScroll />
-
-        <section id="how-it-works" className="section scroll-mt-16 bg-surface">
-          <div className="page">
-            <SectionHead
-              eyebrow="How it works"
-              title="Three steps, about two minutes."
-              lead={SECTION_HELP.howItWorks}
+          <div className="panel rounded-panel border border-line bg-surface p-5 shadow-soft sm:p-8">
+            <Waterfall
+              plan={{ stages: LOW.stages, savings: LOW.savings }}
+              caption="Example, per month at list prices. Model quality not tested."
             />
-            <div className="mt-12">
-              <HowItWorks steps={howItWorks(features)} />
-            </div>
           </div>
         </section>
 
-        <section id="levers" className="section scroll-mt-16">
-          <div className="page">
-            <SectionHead
-              eyebrow="The four levers"
-              title="Where LLM bills leak."
-              lead={
-                <>
-                  Most teams pick one model at launch and never revisit it. These are the levers we
-                  check, in the order we apply them, so no saving is counted twice. Every example is
-                  calculated live with today’s list prices.
-                </>
-              }
-            />
-            <div className="mt-12">
-              <LeverCards examples={leverExamples()} />
-            </div>
+        <section className="border-t border-line bg-surface">
+          <div className="page section">
+            <h2 className="font-display max-w-[20ch] text-4xl sm:text-[42px] sm:leading-[1.1]">
+              Measure first, then change things
+            </h2>
+            <ul className="mt-10">
+              {WORKFLOWS.map((w) => (
+                <li
+                  key={w.title}
+                  className="grid gap-5 border-t border-line py-8 md:grid-cols-[1.4fr_1fr] md:items-center md:gap-16"
+                >
+                  <div>
+                    <h3 className="font-display text-2xl">{w.title}</h3>
+                    <p className="mt-2 max-w-[58ch] text-muted">{w.body}</p>
+                    <Link href={w.href} className="link mt-2 inline-flex min-h-11 items-center">
+                      {w.cta}
+                    </Link>
+                  </div>
+                  <div className="num">
+                    <p className="font-display text-xl text-muted sm:text-2xl">{w.figure[0]}</p>
+                    <p className="font-display text-3xl text-accent sm:text-4xl">{w.figure[1]}</p>
+                    <p className="mt-2 text-sm text-muted">{w.caption}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
-
-        <section id="calculate" className="section scroll-mt-16 border-t border-line">
-          <div className="page">
-            <SectionHead
-              eyebrow="Calculator"
-              title="What does your workload cost?"
-              lead={SECTION_HELP.calculator}
-            />
-            <div className="mt-10">
-              <LazyCalculator aiEnabled={aiEnabled} sharingEnabled={sharingEnabled} />
-            </div>
-          </div>
-        </section>
-
-        <SocialProof />
-        <Faq items={faq(features)} />
       </main>
       <Footer />
     </>

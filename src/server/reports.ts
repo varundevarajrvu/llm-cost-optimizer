@@ -49,6 +49,7 @@ export function toPublicReport(report: StoredReport): PublicReport {
       prefixPct: l.prefixPct,
       batchPct: l.batchPct,
       easySharePct: l.easySharePct,
+      cacheHitPct: l.cacheHitPct,
     })),
     result: withBuckets(report),
   };

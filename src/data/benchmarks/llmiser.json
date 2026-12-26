@@ -1,0 +1,50 @@
+{
+  "tool": "LLMiser",
+  "version": "dfc0196",
+  "license": "GPL-3.0, run as a separate program; no code included here",
+  "tokenizer": "o200k_base",
+  "ranOn": "2026-12-25",
+  "machine": "CPU only, x86_64, Python 3.13.18",
+  "command": "python benchmarks/llmiser/run.py path/to/LLMiser",
+  "documents": [
+    {
+      "name": "Word (.docx)",
+      "markdown": "Warehouse safety guide\n\n# Before you start\n\nWear steel-toe boots and a high-visibility vest at all times. Report to the shift lead at gate 4. New starters must finish the 90-minute induction first.\n\n# Lifting limits\n\nUse a pallet truck for anything above the limits in the table. Two people may lift up to 40 kg together.\n\n# If something goes wrong\n\nPress the red stop button, then call extension 2214. Write up every incident within 24 hours using form HS-7.\n\n|  |  |  |\n| --- | --- | --- |\n| Item | Limit | Equipment |\n| Single box | 18 kg | None |\n| Drum | 60 kg | Drum trolley |\n| Full pallet | 900 kg | Pallet truck |",
+      "tokensMarkup": 1602,
+      "tokensPlain": 131,
+      "tokensMarkdown": 160,
+      "headingsKept": 3,
+      "headings": 3,
+      "tableRowsKept": 4,
+      "tableRows": 4,
+      "factsLost": [],
+      "facts": 10
+    },
+    {
+      "name": "PDF (text layer)",
+      "markdown": "Warehouse safety guide\n\nBefore you start\nWear steel-toe boots and a high-visibility vest at all times. Report to the shift lead at gate 4. New\nstarters must finish the 90-minute induction first.\nLifting limits\nUse a pallet truck for anything above the limits in the table. Two people may lift up to 40 kg\ntogether.\nIf something goes wrong\nPress the red stop button, then call extension 2214. Write up every incident within 24 hours using\nform HS-7.\n\nItem\n\nLimit\n\nEquipment\n\nSingle box\n\n18 kg\n\nNone\n\nDrum\n\n60 kg\n\nDrum trolley\n\nFull pallet\n\n900 kg Pallet truck",
+      "tokensMarkup": null,
+      "tokensPlain": 136,
+      "tokensMarkdown": 141,
+      "headingsKept": 0,
+      "headings": 3,
+      "tableRowsKept": 0,
+      "tableRows": 4,
+      "factsLost": [],
+      "facts": 10
+    },
+    {
+      "name": "Web page (.html)",
+      "markdown": "[Home](/)[Guides](/guides)\n\n# Warehouse safety guide\n\n## Before you start\n\nWear steel-toe boots and a high-visibility vest at all times. Report to the shift lead at gate 4. New starters must finish the 90-minute induction first.\n\n## Lifting limits\n\nUse a pallet truck for anything above the limits in the table. Two people may lift up to 40 kg together.\n\n## If something goes wrong\n\nPress the red stop button, then call extension 2214. Write up every incident within 24 hours using form HS-7.\n\n|  |  |  |\n| --- | --- | --- |\n| Item | Limit | Equipment |\n| Single box | 18 kg | None |\n| Drum | 60 kg | Drum trolley |\n| Full pallet | 900 kg | Pallet truck |",
+      "tokensMarkup": 572,
+      "tokensPlain": 129,
+      "tokensMarkdown": 173,
+      "headingsKept": 3,
+      "headings": 3,
+      "tableRowsKept": 4,
+      "tableRows": 4,
+      "factsLost": [],
+      "facts": 10
+    }
+  ]
+}

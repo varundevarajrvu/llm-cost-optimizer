@@ -8,7 +8,7 @@ export function cx(...classes: (string | false | null | undefined)[]): string {
 }
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "ghost";
+  variant?: "primary" | "secondary" | "ghost" | "gold";
 };
 
 export function Button({ variant = "primary", className, ...props }: ButtonProps) {
@@ -16,8 +16,9 @@ export function Button({ variant = "primary", className, ...props }: ButtonProps
     <button
       {...props}
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-base font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 text-base font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
         variant === "primary" && "bg-accent text-white hover:bg-accent-hover",
+        variant === "gold" && "bg-gold font-semibold text-ink hover:bg-gold-hover",
         variant === "secondary" && "border border-line bg-surface text-ink hover:bg-bg",
         variant === "ghost" && "text-muted hover:bg-line/50 hover:text-ink",
         className,
@@ -30,17 +31,12 @@ export function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       {...props}
-      className={cx("rounded-[10px] border border-line bg-surface shadow-soft", className)}
+      className={cx("panel rounded-panel border border-line bg-surface shadow-soft", className)}
     />
   );
 }
 
-/** Small uppercase section label. */
-export function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{children}</p>;
-}
-
-/** Marks a value the AI intake guessed rather than read from the user's text. */
+/** Marks a value we filled in rather than read from the user. */
 export function InferredPill({ reason }: { reason: string }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -53,15 +49,15 @@ export function InferredPill({ reason }: { reason: string }) {
         onMouseLeave={() => setOpen(false)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="rounded-full border border-accent px-2 py-px text-xs font-medium leading-4 text-accent"
+        className="rounded-full bg-gold-soft px-2 py-px text-xs font-medium leading-4 text-warn"
       >
-        inferred
+        check
       </button>
       <span
         id={id}
         role="tooltip"
         className={cx(
-          "absolute bottom-full left-0 z-20 mb-1.5 w-64 rounded-[10px] bg-ink px-3 py-2 text-xs text-white shadow-soft",
+          "absolute bottom-full left-0 z-20 mb-1.5 w-64 rounded-control bg-ink px-3 py-2 text-xs text-white shadow-soft",
           open ? "block" : "sr-only",
         )}
       >
@@ -104,7 +100,7 @@ export function Field({ label, htmlFor, helper, error, inferred, children }: Fie
 }
 
 const inputBase =
-  "h-11 w-full rounded-[10px] border bg-surface px-3 text-base text-ink placeholder:text-muted/70 focus-visible:outline-2";
+  "h-11 w-full rounded-control border bg-surface px-3 text-base text-ink placeholder:text-muted/70 focus-visible:outline-2";
 
 const formatInt = (n: number) =>
   Number.isFinite(n) ? new Intl.NumberFormat("en-US").format(n) : "";
@@ -236,7 +232,7 @@ export function PercentInput({
           onChange={(e) => set(Number(e.target.value))}
           className="h-1.5 flex-1 cursor-pointer accent-[var(--accent)]"
         />
-        <div className="ring-wrap flex h-11 w-24 items-center rounded-[10px] border border-line bg-surface px-3 focus-within:outline-2 focus-within:outline-[var(--focus)]">
+        <div className="ring-wrap flex h-11 w-24 items-center rounded-control border border-line bg-surface px-3 focus-within:outline-2 focus-within:outline-[var(--focus)]">
           <input
             id={id}
             inputMode="numeric"

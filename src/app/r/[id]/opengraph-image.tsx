@@ -13,7 +13,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     return renderOgCard({
       kicker: "Report not found",
       headline: "Run your numbers",
-      detail: "See what your LLM bill should actually be.",
+      detail: "Free LLM cost optimizer, no login.",
     });
   }
   const { totals } = report.result;
@@ -22,17 +22,18 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     labels.length <= 2
       ? labels.join(" + ")
       : `${labels.slice(0, 2).join(" + ")} + ${labels.length - 2} more`;
+  const best = totals.buckets.lowRisk;
   return renderOgCard(
-    totals.monthlySavingsMicros > 0
+    best.savingsMicros > 0
       ? {
           kicker: "This LLM bill could drop by",
-          headline: `${formatUsd(totals.monthlySavingsMicros, { cents: false })}/mo`,
-          detail: `${lines} · ${formatUsd(totals.currentMicros, { cents: false })}/mo today · ${formatUsd(totals.buckets.safe.monthlyMicros, { cents: false })}/mo with no model change`,
+          headline: `${formatUsd(best.savingsMicros, { cents: false })}/mo`,
+          detail: `${lines}, ${formatUsd(totals.currentMicros, { cents: false })}/mo today. Quality not tested`,
         }
       : {
-          kicker: "This LLM setup is",
-          headline: "Already efficient",
-          detail: `${lines} · ${formatUsd(totals.currentMicros, { cents: false })}/mo`,
+          kicker: "With the same providers, there is",
+          headline: "Little to cut",
+          detail: `${lines}, ${formatUsd(totals.currentMicros, { cents: false })}/mo today`,
         },
   );
 }

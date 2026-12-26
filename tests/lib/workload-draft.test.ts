@@ -17,6 +17,16 @@ describe("saved drafts", () => {
     expect(restored?.[1].easySharePct).toBeUndefined();
   });
 
+  it("keep a measured cache hit rate, and still load saves made before the field existed", () => {
+    const own = defaultLine({ id: "a", cacheHitPct: 40, exportCachedPct: 30 });
+    const restored = deserializeDrafts(serializeDrafts([own, defaultLine({ id: "b" })]));
+    expect(restored?.map((l) => l.cacheHitPct)).toEqual([40, undefined]);
+    expect(restored?.[0].exportCachedPct).toBe(30);
+    const v = validateDraft(own);
+    expect(v.ok && v.line).toMatchObject({ cacheHitPct: 40 });
+    expect(v.ok && "exportCachedPct" in v.line).toBe(false);
+  });
+
   it("keep empty number fields empty instead of turning them into zero", () => {
     const restored = deserializeDrafts(
       serializeDrafts([defaultLine({ id: "a", requestsPerMonth: NaN })]),

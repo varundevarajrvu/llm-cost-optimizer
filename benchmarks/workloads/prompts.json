@@ -1,0 +1,98 @@
+{
+  "note": "Synthetic prompts written for this benchmark. No real company, person or customer. Each 'facts' entry must survive compression word for word (case and spacing ignored) to count as kept.",
+  "tasks": [
+    {
+      "id": "support-policy",
+      "kind": "system prompt",
+      "text": "You are a friendly and helpful customer support assistant for Harbour Lamps, an online shop that sells lamps and lighting accessories. Your job is to help customers with their questions in a polite, clear and professional manner at all times. It is very important that you always greet the customer warmly before you answer the question. Customers may return any unused item within 45 days of delivery for a full refund. Please note that items marked as final sale can not be returned under any circumstances. Refunds are normally processed within 6 business days after the warehouse receives the returned parcel. If the customer would like to exchange an item, you should first check that the replacement is in stock. Standard shipping costs $7.50 and orders above $80 ship for free. If you do not know the answer to a question, please do not make something up; instead, politely offer to pass the conversation to a human colleague by using the escalate_ticket tool. Please make sure that you keep your answers short, ideally no longer than three sentences.",
+      "facts": [
+        "45 days",
+        "final sale",
+        "6 business days",
+        "$7.50",
+        "$80",
+        "escalate_ticket",
+        "three sentences"
+      ]
+    },
+    {
+      "id": "incident-summary",
+      "kind": "RAG document",
+      "text": "Incident review for the checkout outage. On the morning of 14 March the on-call engineer received an alert which said that the payment success rate had dropped to 61 percent. After looking into a number of possible causes, the team discovered that a configuration change that had been deployed at 08:42 UTC had reduced the database connection pool from 200 connections to 20 connections. As a result of this change, requests started to queue up and a large number of them eventually timed out after 30 seconds. The change was rolled back at 09:17 UTC and the payment success rate recovered to normal levels within a few minutes. In total, approximately 3,480 customers were affected by the incident. In order to make sure that this kind of thing does not happen again in the future, the team has agreed to add a validation step to the deployment pipeline, and to add an alert which fires when the connection pool usage goes above 85 percent. The owner of these follow-up actions is the platform team and they are due by 2 April.",
+      "facts": [
+        "14 March",
+        "61 percent",
+        "08:42",
+        "200",
+        "20 connections",
+        "09:17",
+        "3,480",
+        "85 percent",
+        "2 April"
+      ]
+    },
+    {
+      "id": "meeting-notes",
+      "kind": "summarisation input",
+      "text": "So, um, thanks everybody for joining the call today, I know that it is quite early for some of you. I think we should probably just go ahead and get started. The first thing that we wanted to talk about was the launch date for the mobile app. After quite a lot of discussion, the group agreed that the launch will move from 5 May to 19 May because the accessibility review is not finished yet. Priya is going to let the marketing agency know about the new date. The second topic was the budget. We have so far spent 41,000 euros out of a total of 60,000 euros, which means that we are more or less on track. Tomas pointed out that the translation work was not included in the original plan and that it is going to cost around 4,500 euros. Everybody agreed that this is fine, but that it should come out of the contingency. And finally, we talked for a little while about the beta programme. We currently have 230 people signed up, and the goal is to have at least 400 by the end of April. Lena will write a post for the community forum. Okay, I think that was basically everything, so thank you all very much.",
+      "facts": [
+        "19 May",
+        "accessibility review",
+        "Priya",
+        "41,000",
+        "60,000",
+        "4,500",
+        "230",
+        "400",
+        "Lena"
+      ]
+    },
+    {
+      "id": "api-doc",
+      "kind": "RAG document",
+      "text": "The export endpoint makes it possible for you to download the orders in your account as a file. In order to use the endpoint, you will need to send a POST request to /v2/exports together with an API key that has the exports:write permission. The request body has to contain a field called format, which can be either csv or parquet, and a field called since, which is the date from which you would like to export orders. Please keep in mind that one single export can contain a maximum of 250,000 rows. If your export contains more rows than this, then the endpoint is going to return the error code EXPORT_TOO_LARGE and you should split up the export into smaller date ranges. Exports are created in the background, which means that you will have to poll the status endpoint until the status is ready. We recommend that you wait for at least 10 seconds in between the requests. The download link will stay valid for a period of 24 hours, and after that you will have to create a new export.",
+      "facts": [
+        "/v2/exports",
+        "exports:write",
+        "format",
+        "parquet",
+        "since",
+        "250,000",
+        "EXPORT_TOO_LARGE",
+        "10 seconds",
+        "24 hours"
+      ]
+    },
+    {
+      "id": "extraction-schema",
+      "kind": "extraction prompt",
+      "text": "Your task is to read the invoice text that is given below and to extract the relevant information from it. You should return the information as a JSON object that has exactly the following keys: invoice_number, issue_date, currency, total_due and vat_id. Please make sure that you do not add any additional keys and that you do not wrap the JSON in a code block. All of the dates have to be written in the format YYYY-MM-DD. The total_due has to be a number without any thousands separators. If one of the values is not present in the text of the invoice, then you should use null for that value and you should never try to guess it. Invoice text: Northfield Paper Supplies. Invoice number NP-20417. Issued on the 3rd of February 2026. Amount due: EUR 1,284.60 including 19% VAT. VAT ID DE811907. Please pay within 14 days of the issue date. Thank you very much for your order, we really appreciate your business.",
+      "facts": [
+        "invoice_number",
+        "issue_date",
+        "total_due",
+        "vat_id",
+        "YYYY-MM-DD",
+        "null",
+        "NP-20417",
+        "1,284.60",
+        "DE811907"
+      ]
+    },
+    {
+      "id": "handbook",
+      "kind": "RAG document",
+      "text": "This section of the employee handbook describes how annual leave works at the company. Every full-time employee is entitled to 27 days of paid annual leave in each calendar year, and this is in addition to the public holidays. Employees who work part-time receive an amount of leave that is proportional to the number of hours that they work. If you would like to take leave, you should send a request to your manager at least 3 weeks in advance by using the PeopleDesk system. Managers are expected to respond to a request within 5 working days. It is possible to carry over up to 8 unused days into the next year, but these days have to be used before the 31 March, otherwise they will be lost. If you become ill during your annual leave, then the days on which you were ill will be given back to you, provided that you send a medical certificate to hr@example.com. For any questions which are not answered in this section, please feel free to get in touch with the People team.",
+      "facts": [
+        "27 days",
+        "3 weeks",
+        "PeopleDesk",
+        "5 working days",
+        "8 unused days",
+        "31 March",
+        "medical certificate",
+        "hr@example.com"
+      ]
+    }
+  ]
+}
