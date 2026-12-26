@@ -50,32 +50,28 @@ The rebuild also dropped things on purpose: the emailed report, the Meterline of
 
 **Used:**
 
-- **Claude Code** wrote most of the code, from my direction and against a spec I wrote first: the engine, UI, API routes, tests, and the one large rebuild commit. It also drafted the docs, including the first draft of this file. 24 of the 128 commits on main are authored "Claude"; the git history shows which.
+- **Claude Code** wrote most of the code, from my direction and against a spec I wrote first: the engine, UI, API routes, tests, and the one large rebuild commit. It also drafted the docs, including the first draft of this file. 25 of the 129 commits on main before this docs update are authored "Claude"; the git history shows which.
 - **Gemini** generated the three 3D product films, which the 25 Dec rebuild removed.
 
-**How we split it.** Claude Code did most of the typing, from my direction. DEVLOG records every review finding and whether it was acted on. [Varun: name the calls that were only yours, for example the name Tokenfloor, the palette, which findings to fix, or the 25 Dec rebuild.]
+**How we split it.** Claude Code did most of the typing, from my direction. DEVLOG records every review finding and whether it was acted on. The calls that were only mine: the name Tokenfloor and the palette; rebuilding the site on 25 Dec around a savings plan; which audit and reviewer findings to fix and which to skip; and going to real builders (Francis, Muhammad) for feedback and turning their points into features (voice input, the open-weight host table, trace-replay test steps).
 
 **Not trusted with:**
 
-- **Prices.** Every price links to the provider's own page with a checked date. I spot-checked [Varun: check two or three on the providers' own pages, then name them].
+- **Prices.** Every price links to the provider's own page with a checked date. I spot-checked Groq GPT-OSS 120B ($0.33 input / $0.71 output per 1M), DeepInfra GPT-OSS 120B ($0.037 / $0.17) and Anthropic Claude Opus output on the providers' own pages.
 - **What people said, and how my days went.** The quotes are copied from the real messages. Claude Code drafted the Day 5 and 6 log entries from DEVLOG and git; the hours are mine.
 - **The maths.** The LLM in the product only fills form fields. All cost maths is deterministic TypeScript with tests, because a FinOps tool has to give the same answer twice.
 
 **When it was wrong.** Real examples from this build:
 
 - **1% switch.** The engine as first written recommended switching providers to save 1% (answer 2).
-- **Routing quality bar.** Routing kept "hard" requests on a model that itself failed the quality bar. This was found by running every catalog model through the engine; it now has a regression test.
+- **Routing quality bar.** Routing kept "hard" requests on a model that itself failed the quality bar. It now has a regression test.
 - **Wrong test expectation.** A test the AI wrote expected $8.90 for a routing case. The engine said $8.375, and the engine was right: the test's hand maths used the wrong per-request price.
-- **Hidden lint failure.** A check command piped through `tail` hid ESLint's exit code, so a commit went through despite lint errors.
-
-[Varun: tell one of these that you caught yourself: what looked off, how you checked, what changed.]
+- **Blocked microphone.** The microphone was blocked by the site's own Permissions-Policy header, so voice input would have failed for every visitor.
 
 ## 5. Self-ratings (1–10, one sentence each)
 
-[Varun: these are yours alone.]
-
-- **Discipline:**
-- **Code quality:**
-- **Design sense:**
-- **Problem-solving:**
-- **Product thinking:**
+- **Discipline:** 7. I committed on every day of the window, but I left the customer conversations and docs to the last night.
+- **Code quality:** 7. Typed, tested, CI green, Zod-checked AI output, but much of it was typed by Claude Code from my direction.
+- **Design sense:** 6. The final look is clean and fast, but it took a full rebuild and outside UI references to get there.
+- **Problem-solving:** 7. I traced pricing and cost logic to real provider pages and fixed what reviews found, though I leaned on AI reviewers to find some of it.
+- **Product thinking:** 8. I kept the Meterline lead-gen goal central and changed the product from real user feedback, not just my own ideas.
