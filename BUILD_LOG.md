@@ -82,3 +82,21 @@
 **Learned:** [Varun: …]
 **Stuck on:** [Varun: …]
 **Tomorrow:** [Varun: …]
+
+## Day 6 — 2026-12-26
+
+**Hours worked:** [Varun: …]
+**Shipped today:**
+
+- feat: rebuild the site around a savings plan you can check (committed late on 25 Dec, after the Day 5 entry)
+- feat(plan): charge redone calls on every model change and show the break-even redo rate
+- feat(cache): show the hit rate behind every caching saving and let users enter their own
+- feat(plan): test steps that replay real traces and check schema pass rates
+- docs(methodology): what the estimate leaves out, and a data-location note on provider switches
+- docs(customers): conversation 3 and what it changed
+- docs(customers): say what replaced the features the rebuild removed
+- docs: match the docs to the rebuilt site
+
+**Learned:** [Varun: …]
+**Stuck on:** [Varun: …]
+**Tomorrow:** Submit.
