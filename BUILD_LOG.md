@@ -90,6 +90,12 @@
 - Checked the new site against the assignment and put back what the rebuild had dropped: the emailed report, the Meterline call offer, price-drop alerts, the FAQ and quotes labelled as mocked
 - Committed capacity on its own line, routing apart from model changes, and the top three models for each workload
 - Brought the docs in line with the site
+- The plan leads with what you could save, and says why the cheapest model isn't always picked
+- Two open models compared across five hosts, with cached and batch prices
+- Speak your workload instead of typing it, in browsers that support it
+- Share a report by email, WhatsApp, LinkedIn or X
+- Restyled the plan and report: three headline figures, a darker Meterline panel, numbered steps with a side index, model cards with logos, and light motion
+- Recorded the polish pass in the docs
 
 **Learned:** [Varun: …]
 **Stuck on:** [Varun: …]
