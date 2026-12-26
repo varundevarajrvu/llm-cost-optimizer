@@ -11,7 +11,7 @@ import { Card } from "../ui";
 import { Waterfall } from "../workspace/Waterfall";
 import { PriceAgeNote } from "./PriceAgeNote";
 import { ShareBar } from "./ShareBar";
-import { TopModels } from "./TopModels";
+import { TopModels, TopModelsIntro } from "./TopModels";
 
 const int = (n: number) => n.toLocaleString("en-US");
 
@@ -111,10 +111,7 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
 
       <Card className="p-5 sm:p-6">
         <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
-        <p className="mt-1 mb-5 text-[15px] text-muted">
-          Each meets the workload’s quality bar. Costs are for the whole workload, with caching and
-          batch where they help. None has been tested on real prompts.
-        </p>
+        <TopModelsIntro />
         <TopModels lines={report.result.lines} />
       </Card>
 

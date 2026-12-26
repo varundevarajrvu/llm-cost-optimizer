@@ -12,6 +12,27 @@ function listPrice(modelId: string): string | null {
   return m ? `${usd(m.inputPer1M)} in, ${usd(m.outputPer1M)} out per 1M tokens` : null;
 }
 
+/**
+ * The engine only lists models the quality bar allows (`eligibleModels`), so "one tier lower" is
+ * always lower than today's model, never below the bar. The second paragraph is `autoPickable`.
+ */
+export function TopModelsIntro() {
+  return (
+    <div className="mt-1 mb-5 flex max-w-[75ch] flex-col gap-2 text-[15px] text-muted">
+      <p>
+        The three cheapest models this quality bar allows. Some are rated lower than the model in
+        use today, and say so. Costs are for the whole workload, with caching and batch where they
+        help. None has been tested on real prompts.
+      </p>
+      <p>
+        The cheapest one is not always in the plan. Models still in preview are listed here but
+        never picked automatically. Models without a public benchmark score are only picked when the
+        bar is “Cheapest that works”.
+      </p>
+    </div>
+  );
+}
+
 /** The three cheapest models that meet each workload's quality bar, with what each one costs you. */
 export function TopModels({ lines }: { lines: LineResult[] }) {
   return (

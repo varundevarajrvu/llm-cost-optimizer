@@ -6,13 +6,13 @@ import {
   buildPlan,
   type LinePlan,
   NO_WHAT_IF,
-  type Plan,
   type PlanSettings,
   type WhatIf,
 } from "@/engine/plan";
 import { actionsFor, breakEvenText, rankActions, REDO_LABEL } from "@/lib/actions";
 import { dataLocationNote } from "@/lib/data-location";
-import { TopModels } from "../results/TopModels";
+import { planHeadline, planUsd as usd } from "@/lib/plan-headline";
+import { TopModels, TopModelsIntro } from "../results/TopModels";
 import { Button, Card, cx, Field, NumberInput } from "../ui";
 import { ActionRow } from "./ActionRow";
 import { ExportBar } from "./ExportBar";
@@ -33,8 +33,6 @@ const SCENARIOS = [
     body: "Needs your own testing",
   },
 ] as const;
-
-const usd = (n: number) => formatUsd(n, { cents: Math.abs(n) < 1e9 });
 
 function Slider({
   label,
@@ -71,17 +69,6 @@ function Slider({
       />
     </label>
   );
-}
-
-function headline(plan: Plan): string {
-  if (plan.savedMicros > 0) {
-    // Same precision on both sides; cents only when whole dollars would hide the change.
-    const cents = plan.plannedMicros < 100e6 || plan.savedMicros < 1e6;
-    const show = (n: number) => formatUsd(n, { cents });
-    return `Pay ${show(plan.plannedMicros)} instead of ${show(plan.currentMicros)}`;
-  }
-  if (plan.savedMicros < 0) return `This plan costs ${usd(-plan.savedMicros)} more than today`;
-  return `Stay at ${usd(plan.currentMicros)} a month`;
 }
 
 /** What to know about a line's model change, under it, so it is printed with the plan. */
@@ -141,6 +128,8 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
     ...buckets.map((b) => plan.currentMicros - b.monthly),
   );
 
+  const headline = planHeadline(plan, bestMicros);
+
   const actions = rankActions(
     plan.lines.flatMap((l) => actionsFor(l.result, l.line, l.levers, ws.settings)),
   );
@@ -189,7 +178,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="font-display text-4xl sm:text-5xl" aria-live="polite">
-          {headline(plan)}
+          {headline.title}
         </h2>
         {plan.savedMicros > 0 && (
           <p className="num font-display mt-2 text-3xl text-save sm:text-4xl">
@@ -206,10 +195,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
               , if volume and prices hold.{" "}
             </>
           )}
-          {plan.savedMicros === 0 &&
-            (actions.some((a) => a.aloneMicros > 0)
-              ? "Nothing is switched on. The changes below would lower it."
-              : "At today’s prices we found nothing cheaper that meets your quality bar. No change needed.")}
+          {headline.note && `${headline.note} `}
           {changed > 0 &&
             (tested === changed
               ? "The model changes passed your own tests."
@@ -458,10 +444,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
 
       <Card className="p-5 sm:p-6">
         <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
-        <p className="mt-1 mb-5 max-w-[75ch] text-[15px] text-muted">
-          Each meets the quality bar you set. Costs are for the whole workload, with caching and
-          batch where they help. We haven’t tested any of them on your prompts.
-        </p>
+        <TopModelsIntro />
         <TopModels lines={plan.lines.map((l) => l.result)} />
       </Card>
 
