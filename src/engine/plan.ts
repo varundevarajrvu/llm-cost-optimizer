@@ -1,3 +1,4 @@
+import { COMMITTED_DISCOUNT } from "@/data/assumptions";
 import { type Catalog, DEFAULT_CATALOG, findModel } from "./catalog";
 import {
   billedOutputTokens,
@@ -85,6 +86,8 @@ export interface LinePlan {
   savings: Record<PlanLever, number>;
   currentMicros: number;
   plannedMicros: number;
+  /** Meterline's assumed discount on what this line still pays for models. Never in `savings`. */
+  committedSavingsMicros: number;
   /** Requests a month that still reach a model. */
   modelRequests: number;
   /** Set when the user's own pass rate rules the model change out. */
@@ -98,9 +101,18 @@ export interface Plan {
   /** Today, then the whole workload after each lever, fixed cache cost included. */
   stages: number[];
   savings: Record<PlanLever, number>;
+  /** savings.model in its two forms: whole lines moved, and only easy requests moved. */
+  modelSplit: ModelSplit;
   currentMicros: number;
   plannedMicros: number;
   savedMicros: number;
+  /** What Meterline committed capacity would take off on top. Reported apart from savedMicros. */
+  committedSavingsMicros: number;
+}
+
+export interface ModelSplit {
+  switch: number;
+  route: number;
 }
 
 /** Remove tokens from the changing part first; only then from the repeated prefix. */
@@ -205,6 +217,7 @@ export function planLine(
     savings,
     currentMicros: current,
     plannedMicros: afterBatch,
+    committedSavingsMicros: Math.round((afterBatch - lookup) * COMMITTED_DISCOUNT),
     modelRequests: missed.requestsPerMonth,
     rejected,
     costPerSuccess: q
@@ -227,13 +240,22 @@ export function buildPlan(
     PLAN_LEVERS.map((k, i) => [k, stages[i] - stages[i + 1]]),
   ) as Record<PlanLever, number>;
   const plannedMicros = stages.at(-1)!;
+  const routed = lines.reduce(
+    (sum, l) => sum + (l.strategy.kind === "route" ? l.savings.model : 0),
+    0,
+  );
   return {
     lines,
     stages,
     savings,
+    modelSplit: {
+      switch: savings.model - routed,
+      route: routed,
+    },
     currentMicros: stages[0],
     plannedMicros,
     savedMicros: stages[0] - plannedMicros,
+    committedSavingsMicros: lines.reduce((sum, l) => sum + l.committedSavingsMicros, 0),
   };
 }
 

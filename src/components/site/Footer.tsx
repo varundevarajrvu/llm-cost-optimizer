@@ -19,7 +19,8 @@ export function Footer() {
           <Wordmark />
           <p className="mt-3">
             A free, open-source planning tool. Prices checked {formatDate(PRICING_VERSION)}. Not
-            affiliated with the providers or projects it mentions.
+            affiliated with the providers or projects it mentions. {BRAND.partner} is a fictional
+            company from the assignment this was built for.
           </p>
         </div>
         <nav aria-label="Footer">

@@ -3,6 +3,8 @@ import { POST as leadPost } from "@/app/api/lead/route";
 import { POST as alertPost } from "@/app/api/alerts/route";
 import { GET as unsubscribeGet } from "@/app/api/unsubscribe/route";
 import { HERO_WORKLOAD } from "@/content/examples";
+import { PRESETS } from "@/content/presets";
+import { formatUsd } from "@/engine/money";
 import { leadOutcome } from "@/lib/leads";
 import { demoReport } from "@/server/demo-report";
 import { alertConfirmationEmail, reportEmail, sendReportEmail } from "@/server/email";
@@ -40,12 +42,30 @@ afterEach(() => {
 describe("report email", () => {
   it("has the yearly saving in the subject, the headline numbers, one line per workload and the link", () => {
     const m = reportEmail(opts.report, opts.reportUrl);
-    expect(m.subject).toBe("Your Tokenfloor report: save $12,125/yr");
-    expect(m.text).toContain("Today: $1,058/mo");
-    expect(m.text).toContain("- Support bot: $338/mo →");
-    expect(m.text).toContain("- Nightly ticket tagging: $720/mo →");
+    expect(m.subject).toBe("Your Tokenfloor report: save $7,885 a year");
+    expect(m.text).toContain("Today: $1,058 a month");
+    expect(m.text).toContain("- Support bot: $338 to ");
+    expect(m.text).toContain("- Nightly ticket tagging: $720 to ");
     expect(m.html).toContain(opts.reportUrl);
     expect(m.text).toContain(`Open your report: ${opts.reportUrl}`);
+  });
+
+  it("quotes the same scenarios as the report page it links to", () => {
+    const { buckets } = opts.report.result.totals;
+    const m = reportEmail(opts.report, opts.reportUrl);
+    for (const [title, b] of [
+      ["Keep the models", buckets.safe],
+      ["Same provider", buckets.lowRisk],
+      ["Open to anything", buckets.needsTesting],
+    ] as const)
+      expect(m.text).toContain(`${title}: ${formatUsd(b.monthlyMicros, { cents: false })} a month`);
+  });
+
+  it("says a lean setup is efficient instead of quoting a saving", () => {
+    const lean = buildReport(PRESETS.find((p) => p.id === "lean")!.lines);
+    expect(reportEmail(lean, opts.reportUrl).subject).toBe(
+      "Your Tokenfloor report: your setup is already efficient",
+    );
   });
 
   it("returns Resend's message id when it sends", async () => {
@@ -107,6 +127,41 @@ describe("lead capture when the email fails", () => {
     expect(
       store.leads.some((l) => l.email === "lead@example.com" && l.reportId === report.id),
     ).toBe(true);
+  });
+
+  it("keeps a call request from someone who already saved the same report", async () => {
+    const store = getStore() as MemoryStore;
+    const report = buildReport(HERO_WORKLOAD);
+    await store.saveReport(report);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ id: "msg_1" })),
+    );
+    const lead = { reportId: report.id, email: "again@example.com" };
+    await leadPost(post({ ...lead, wantsCall: false }, "10.0.0.3"));
+    const res = await leadPost(post({ ...lead, wantsCall: true }, "10.0.0.3"));
+    expect(await res.json()).toMatchObject({ ok: true, duplicate: true });
+    const saved = store.leads.filter((l) => l.reportId === report.id);
+    expect(saved).toHaveLength(1);
+    expect(saved[0].wantsCall).toBe(true);
+  });
+
+  it("stores nothing for a bot that fills the hidden field, and stops at five an hour", async () => {
+    const store = getStore() as MemoryStore;
+    const report = buildReport(HERO_WORKLOAD);
+    await store.saveReport(report);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ id: "msg_1" })),
+    );
+    const send = (n: number, extra = {}) =>
+      leadPost(post({ reportId: report.id, email: `p${n}@example.com`, ...extra }, "10.0.0.4"));
+    const bot = await send(0, { website: "spam" });
+    expect(bot.status).toBe(200);
+    expect(store.leads.some((l) => l.reportId === report.id)).toBe(false);
+    const codes = [];
+    for (let n = 1; n <= 6; n++) codes.push((await send(n)).status);
+    expect(codes).toEqual([200, 200, 200, 200, 200, 429]);
   });
 
   it("tells the user exactly what happened", () => {

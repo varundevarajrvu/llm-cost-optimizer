@@ -1,5 +1,6 @@
 import { formatUsd } from "@/engine/money";
 import { BRAND } from "@/lib/brand";
+import { at, describe, LEVELS } from "@/lib/report-levels";
 import type { PublicReport } from "./reports";
 
 export type EmailResult =
@@ -71,43 +72,59 @@ export async function sendEmail(kind: "report" | "alert", msg: Message): Promise
   }
 }
 
-/** The report email: headline numbers, the top recommendation for each line, and the link. */
+/**
+ * The report email. Its headline is the same-provider scenario, like the report page it links to,
+ * so the two never quote different savings.
+ */
 export function reportEmail(report: PublicReport, reportUrl: string): Omit<Message, "to"> {
   const { totals } = report.result;
-  const saving = totals.annualSavingsMicros > 0;
-  const subject = saving
-    ? `Your ${BRAND.name} report: save ${usd(totals.annualSavingsMicros)}/yr`
-    : `Your ${BRAND.name} report: your setup is already efficient`;
-  const lines = report.result.lines.map((l) => ({
-    label: l.label,
-    from: usd(l.stages.current),
-    to: usd(l.stages.afterBatch),
-    reason: l.reason,
-  }));
+  const { lowRisk, needsTesting } = totals.buckets;
+  const yearly = usd(lowRisk.savingsMicros * 12);
+  const subject =
+    lowRisk.savingsMicros > 0
+      ? `Your ${BRAND.name} report: save ${yearly} a year`
+      : needsTesting.savingsMicros > 0
+        ? `Your ${BRAND.name} report: up to ${usd(needsTesting.savingsMicros * 12)} a year, if tests pass`
+        : `Your ${BRAND.name} report: your setup is already efficient`;
+  const headline: [string, string][] = [
+    ["Today", `${usd(totals.currentMicros)} a month`],
+    ...LEVELS.map((l): [string, string] => [
+      l.title,
+      `${usd(totals.buckets[l.key].monthlyMicros)} a month`,
+    ]),
+    ["Same provider saves", `${yearly} a year`],
+  ];
+  const lines = report.result.lines.map((l) => {
+    const b = at(l.buckets, "lowRisk");
+    return `${l.label}: ${usd(l.stages.current)} to ${usd(b.monthlyMicros)} a month. ${describe(b, l.currentModelId)}.`;
+  });
+  const note =
+    "Estimated at list prices. Quality is not tested, so check a model before you switch.";
   const url = escapeHtml(reportUrl);
 
-  const html = `<div style="font-family:system-ui,sans-serif;max-width:560px;color:#10211d">
-<p style="font-size:13px;color:#5e6b66;margin:0 0 16px">${BRAND.name}</p>
+  const html = `<div style="font-family:system-ui,sans-serif;max-width:560px;color:#122846">
+<p style="font-size:14px;color:#56677f;margin:0 0 16px">${BRAND.name}</p>
 <h1 style="font-size:22px;margin:0 0 12px">Your LLM cost report</h1>
 <table style="border-collapse:collapse;margin:0 0 20px;font-size:15px">
-<tr><td style="padding:2px 16px 2px 0;color:#5e6b66">Today</td><td><strong>${usd(totals.currentMicros)}/mo</strong></td></tr>
-<tr><td style="padding:2px 16px 2px 0;color:#5e6b66">Optimised</td><td><strong>${usd(totals.optimisedMicros)}/mo</strong></td></tr>
-<tr><td style="padding:2px 16px 2px 0;color:#5e6b66">You could save</td><td><strong style="color:#0e7a56">${usd(totals.annualSavingsMicros)}/yr</strong></td></tr>
+${headline.map(([k, v]) => `<tr><td style="padding:2px 16px 2px 0;color:#56677f">${k}</td><td><strong>${v}</strong></td></tr>`).join("\n")}
 </table>
-<h2 style="font-size:15px;margin:0 0 8px">Line by line</h2>
-<ul style="font-size:14px;padding-left:18px;margin:0 0 24px">
-${lines.map((l) => `<li style="margin:0 0 8px"><strong>${escapeHtml(l.label)}</strong>: ${l.from}/mo → ${l.to}/mo. ${escapeHtml(l.reason)}</li>`).join("\n")}
+<h2 style="font-size:16px;margin:0 0 8px">What to change with the same providers</h2>
+<ul style="font-size:15px;padding-left:18px;margin:0 0 20px">
+${lines.map((l) => `<li style="margin:0 0 8px">${escapeHtml(l)}</li>`).join("\n")}
 </ul>
-<p style="margin:0 0 24px"><a href="${url}" style="background:#0e7a56;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none">Open your report</a></p>
-<p style="font-size:13px;color:#5e6b66">Or paste this link: ${url}<br>Prices change often; re-run your numbers any time.</p>
+<p style="font-size:14px;color:#56677f;margin:0 0 24px">${note}</p>
+<p style="margin:0 0 24px"><a href="${url}" style="background:#154b97;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none">Open your report</a></p>
+<p style="font-size:14px;color:#56677f">Or paste this link: ${url}</p>
 </div>`;
 
   const text = [
     "Your LLM cost report",
-    `Today: ${usd(totals.currentMicros)}/mo · Optimised: ${usd(totals.optimisedMicros)}/mo · You could save ${usd(totals.annualSavingsMicros)}/yr`,
+    ...headline.map(([k, v]) => `${k}: ${v}`),
     "",
-    ...lines.map((l) => `- ${l.label}: ${l.from}/mo → ${l.to}/mo. ${l.reason}`),
+    "What to change with the same providers",
+    ...lines.map((l) => `- ${l}`),
     "",
+    note,
     `Open your report: ${reportUrl}`,
   ].join("\n");
 
@@ -123,10 +140,10 @@ export function alertConfirmationEmail(
   const url = escapeHtml(unsubscribeUrl);
   return {
     subject: `${BRAND.name}: we'll tell you when your LLM prices drop`,
-    html: `<div style="font-family:system-ui,sans-serif;max-width:520px;color:#10211d">
-<p style="font-size:13px;color:#5e6b66;margin:0 0 16px">${BRAND.name}</p>
+    html: `<div style="font-family:system-ui,sans-serif;max-width:520px;color:#122846">
+<p style="font-size:13px;color:#56677f;margin:0 0 16px">${BRAND.name}</p>
 <p style="font-size:15px;margin:0 0 16px">You're signed up. We'll email you when a price drops for ${escapeHtml(stack)}, and nothing else.</p>
-<p style="font-size:13px;color:#5e6b66">Changed your mind? <a href="${url}">Unsubscribe</a> in one click.</p>
+<p style="font-size:13px;color:#56677f">Changed your mind? <a href="${url}">Unsubscribe</a> in one click.</p>
 </div>`,
     text: `You're signed up. We'll email you when a price drops for ${stack}, and nothing else.\n\nUnsubscribe in one click: ${unsubscribeUrl}`,
     // Lets mail clients show their own one-click unsubscribe button (RFC 8058).

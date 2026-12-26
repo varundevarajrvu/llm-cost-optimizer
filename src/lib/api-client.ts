@@ -1,4 +1,5 @@
 import type { WorkloadLine } from "@/engine/types";
+import { ReportLinker } from "./report-link";
 import type { DraftLine } from "./workload-draft";
 
 /** Browser-side wrappers for our API routes. Every call resolves; failures carry a message. */
@@ -47,3 +48,6 @@ export const api = {
   alert: (body: { email: string; modelIds: string[]; website: string }) =>
     post<{ ok: true; duplicate?: boolean; emailed?: boolean }>("/api/alerts", body),
 };
+
+/** One linker for the page, so sharing and emailing the same workload reuse one report. */
+export const reportLinker = new ReportLinker(api.report);

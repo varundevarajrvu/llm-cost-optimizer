@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import {
+  COMMITTED_DISCOUNT,
   MAX_CACHE_HIT_RATE,
   MAX_INDEX_DROP,
   MIN_MODEL_CHANGE_SAVING,
@@ -39,6 +40,10 @@ const STEPS = [
     "Recalculated for the new model and shorter prompt, and used only if it lowers the bill.",
   ],
   ["Batch", "The share that can wait, at that provider’s own discount and stacking rule."],
+  [
+    "Meterline",
+    `Last, and kept apart from your saving: an assumed flat ${COMMITTED_DISCOUNT * 100}% off list price for committed capacity, taken from what you would still pay for models.`,
+  ],
 ];
 
 /** The brief's worked scenario; the same numbers are asserted in tests/engine/plan.test.ts. */
@@ -101,7 +106,7 @@ const NOT_MODELLED = [
   "A multi-step workflow as one unit. Enter its steps as separate calls.",
   "Embeddings and vector search.",
   "Human review time.",
-  "Negotiated or committed-use discounts.",
+  "Discounts you have negotiated with a provider. Meterline’s committed capacity is shown on its own line.",
 ];
 
 function Section({

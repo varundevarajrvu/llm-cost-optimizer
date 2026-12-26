@@ -362,7 +362,8 @@ function cheaperThanKeep(
     .sort((a, b) => a.bestMicros - b.bestMicros)[0];
 }
 
-const ctxText = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : `${Math.round(n / 1000)}k`);
+const ctxText = (n: number) =>
+  n >= 1_000_000 ? `${Math.round(n / 100_000) / 10}M` : `${Math.round(n / 1000)}k`;
 
 function toOption(
   o: PricedStrategy,
@@ -385,7 +386,8 @@ function toOption(
     tradeOffs.push("New provider: new SDK and keys, and token counts can differ 10–30%");
     tradeOffs.push("Check where it processes your data before sending customer content");
   }
-  if (model.contextWindow < cur.contextWindow) {
+  // 1,000,000 against 1,048,576 is rounding between providers, not something you give up.
+  if (model.contextWindow < cur.contextWindow * 0.9) {
     tradeOffs.push(
       `Smaller context window (${ctxText(model.contextWindow)} vs ${ctxText(cur.contextWindow)})`,
     );

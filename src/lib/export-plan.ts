@@ -125,6 +125,11 @@ export function planJson(plan: Plan, settings: PlanSettings, pricingVersion: str
         plannedUsd: plan.plannedMicros / 1e6,
         savedUsd: plan.savedMicros / 1e6,
         savingsByLeverUsd: Object.fromEntries(PLAN_LEVERS.map((k) => [k, plan.savings[k] / 1e6])),
+        modelSavingUsd: {
+          cheaperModel: plan.modelSplit.switch / 1e6,
+          routing: plan.modelSplit.route / 1e6,
+        },
+        withMeterlineCommittedUsd: (plan.plannedMicros - plan.committedSavingsMicros) / 1e6,
       },
       settings,
       lines: plan.lines.map((p) => ({

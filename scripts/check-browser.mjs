@@ -2,6 +2,7 @@
  * Walks the real site in Chromium: the main flows, four widths, keyboard, reduced motion and no
  * WebGL. Needs Playwright (`npx playwright install chromium`) and a running production build:
  *
+ *   export SUPABASE_URL=http://localhost:9 SUPABASE_SERVICE_ROLE_KEY=x   # shows the email forms
  *   npm run build && npm start &
  *   BASE=http://localhost:3000 node scripts/check-browser.mjs [screenshot folder]
  */
@@ -11,6 +12,7 @@ import { readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const SHOTS = process.argv[2];
+/** Sharing and email are on when the build had a database. Their API calls are faked below. */
 const PAGES = ["/", "/optimize", "/models", "/methodology", "/privacy", "/r/demo"];
 
 const results = [];
@@ -170,6 +172,105 @@ const flows = [
         .getByText("50% of repeated tokens are read from cache, the rate you entered.")
         .isVisible(),
     );
+  }),
+
+  flow("what to do next", {}, async (page) => {
+    const leads = [];
+    const json = (body) => ({ contentType: "application/json", body: JSON.stringify(body) });
+    const url = "https://example.test/r/abcdefghjkmn";
+    await page.route("**/api/report", (r) =>
+      r.fulfill(json({ ok: true, id: "abcdefghjkmn", url })),
+    );
+    await page.route("**/api/lead", (r) => {
+      leads.push(r.request().postDataJSON());
+      return r.fulfill(json({ ok: true, emailed: true, reportUrl: url }));
+    });
+    await page.route("**/api/alerts", (r) => r.fulfill(json({ ok: true, emailed: true })));
+
+    await page.goto(`${BASE}/optimize?start=sample`);
+    await page.getByRole("heading", { name: /^Pay / }).waitFor();
+    await page.getByRole("button", { name: /Same provider/ }).click();
+    const text = await page.locator("main").innerText();
+    check("annual saving is a headline", /Saves \$7,885 a year/.test(text));
+    check("every lever has its own row", /Cheaper model/.test(text) && /Routing/.test(text));
+    check(
+      "committed capacity is after the total",
+      /With Meterline[\s\S]{0,120}\$320\.45/.test(text),
+    );
+    check(
+      "three models with trade-offs for each workload",
+      (await page.locator('ol[aria-label^="Three cheapest models for"]').count()) === 2 &&
+        (await page.getByRole("list", { name: "Trade-offs" }).count()) === 6,
+    );
+    const call = page.getByRole("button", { name: "Ask Meterline for a call" });
+    check("a large saving offers a Meterline call", await call.isVisible());
+    await call.click();
+    check(
+      "an empty email is explained",
+      await page.getByText("Please enter a valid email.").isVisible(),
+    );
+    await page.getByLabel("Work email").fill("someone@example.com");
+    await page.getByLabel("Monthly LLM spend (optional)").selectOption("$1k–$5k");
+    if (SHOTS)
+      await page.screenshot({
+        path: `${SHOTS}/next.jpg`,
+        fullPage: true,
+        quality: 80,
+        type: "jpeg",
+      });
+    await page.getByRole("button", { name: "Only email me the report" }).click();
+    await page.getByText("Report sent to someone@example.com.").waitFor();
+    check(
+      "the report is emailed without a call request",
+      leads.length === 1 && leads[0].wantsCall === false && leads[0].spendBand === "$1k–$5k",
+      JSON.stringify(leads),
+    );
+    await page.reload();
+    await page.getByLabel("Work email").fill("someone@example.com");
+    await call.click();
+    await page.getByText(/Meterline will be in touch/).waitFor();
+    check("a call request is sent as one", leads[1]?.wantsCall === true);
+
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`${BASE}/optimize`);
+    await page.getByRole("button", { name: /^Enter it/ }).click();
+    await page.getByLabel("Requests per month").fill("100");
+    await page.getByLabel("Avg input tokens").fill("500");
+    await page.getByLabel("Avg output tokens").fill("50");
+    await page.getByRole("button", { name: "Compare scenarios" }).click();
+    await page.getByRole("heading", { name: "Your setup is already lean" }).waitFor();
+    check("a lean setup gets no call offer", (await call.count()) === 0);
+    await page.getByLabel("Email for price-drop alerts").fill("someone@example.com");
+    if (SHOTS)
+      await page.screenshot({
+        path: `${SHOTS}/lean.jpg`,
+        fullPage: true,
+        quality: 80,
+        type: "jpeg",
+      });
+    await page.getByRole("button", { name: "Tell me when prices drop" }).click();
+    await page.getByText(/^Done\. /).waitFor();
+    check("price-drop signup works", true);
+  }),
+
+  flow("landing proof and questions", {}, async (page) => {
+    await page.goto(`${BASE}/`);
+    check(
+      "the quotes are labelled as mocked",
+      await page.getByText("Mocked for this prototype: not real customers").isVisible(),
+    );
+    check("five questions", (await page.locator("#faq details").count()) === 5);
+    const q = page.getByText("How accurate is this?");
+    await q.focus().catch(() => {});
+    await q.click();
+    check("a question opens", await page.getByText(/confirm them on your invoice/).isVisible());
+    if (SHOTS)
+      await page.screenshot({
+        path: `${SHOTS}/home-full.jpg`,
+        fullPage: true,
+        quality: 80,
+        type: "jpeg",
+      });
   }),
 
   flow("manual entry", {}, async (page) => {

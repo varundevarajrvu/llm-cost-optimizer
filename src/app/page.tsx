@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { Hero, type HeroScenario } from "@/components/scene/Hero";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { Waterfall } from "@/components/workspace/Waterfall";
 import { HERO_WORKLOAD } from "@/content/examples";
+import { FAQ, SOCIAL_PROOF } from "@/content/landing";
+import { ENDPOINTS } from "@/data/endpoints";
 import { MODELS, PRICING_VERSION } from "@/data/pricing";
 import { formatUsd } from "@/engine/money";
 import { buildPlan, type ModelChoice, NO_CHANGES } from "@/engine/plan";
@@ -71,7 +74,7 @@ const SCENARIOS: HeroScenario[] = [
 const FACTS = [
   [
     `${MODELS.length} models`,
-    `priced from each provider’s own page, last on ${formatDate(PRICING_VERSION)}`,
+    `to plan with, and ${ENDPOINTS.length} more prices to compare. Checked ${formatDate(PRICING_VERSION)}`,
   ],
   ["Adds up", "every saving is recalculated on what the last one left"],
   ["Stays with you", "calculations, files and prompts are handled in your browser"],
@@ -155,7 +158,7 @@ export default function Home() {
           </div>
           <div className="panel rounded-panel border border-line bg-surface p-5 shadow-soft sm:p-8">
             <Waterfall
-              plan={{ stages: LOW.stages, savings: LOW.savings }}
+              plan={LOW}
               caption="Example, per month at list prices. Model quality not tested."
             />
           </div>
@@ -187,6 +190,58 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section className="page section">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+            <h2 className="font-display text-4xl sm:text-[42px] sm:leading-[1.1]">
+              What teams could say
+            </h2>
+            <p className="rounded-full bg-gold-soft px-3 py-1 text-sm font-medium text-warn">
+              {SOCIAL_PROOF.label}
+            </p>
+          </div>
+          <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-16">
+            {SOCIAL_PROOF.quotes.map((q) => (
+              <figure key={q.who} className="border-t border-line pt-6">
+                <blockquote className="font-display text-2xl">“{q.quote}”</blockquote>
+                <figcaption className="mt-4 text-muted">{q.who}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section id="faq" className="border-t border-line bg-surface">
+          <div className="page section grid gap-8 lg:grid-cols-[1fr_1.9fr] lg:gap-16">
+            <h2 className="font-display text-4xl sm:text-[42px] sm:leading-[1.1]">
+              Before you trust it
+            </h2>
+            <div className="border-b border-line">
+              {FAQ.map((f, i) => (
+                <details key={f.q} open={i === 0} className="group border-t border-line">
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
+                    {f.q}
+                    <ChevronDown
+                      aria-hidden
+                      size={20}
+                      className="shrink-0 text-muted transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <p className="max-w-[65ch] pb-6 text-ink/80">
+                    {f.a}
+                    {f.link && (
+                      <>
+                        {" "}
+                        <Link href={f.link.href} className="link">
+                          {f.link.label}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
       </main>

@@ -24,7 +24,10 @@ export interface Store {
   readonly kind: "supabase" | "memory";
   saveReport(report: StoredReport): Promise<void>;
   getReport(id: string): Promise<StoredReport | null>;
-  /** Returns duplicate=true if this email already saved this report. */
+  /**
+   * Returns duplicate=true if this email already saved this report. A repeat that asks for a call
+   * still records the request.
+   */
   saveLead(lead: LeadRecord): Promise<{ duplicate: boolean }>;
   saveAlert(email: string, modelIds: string[]): Promise<{ duplicate: boolean }>;
   /** One-click unsubscribe. Quietly does nothing if the address isn't signed up. */
@@ -60,11 +63,10 @@ export class MemoryStore implements Store {
     return r ? structuredClone(r) : null;
   }
   async saveLead(lead: LeadRecord) {
-    const duplicate = this.leads.some(
-      (l) => l.email === lead.email && l.reportId === lead.reportId,
-    );
-    if (!duplicate) this.leads.push(lead);
-    return { duplicate };
+    const known = this.leads.find((l) => l.email === lead.email && l.reportId === lead.reportId);
+    if (!known) this.leads.push({ ...lead });
+    else if (lead.wantsCall) known.wantsCall = true;
+    return { duplicate: known !== undefined };
   }
   async saveAlert(email: string, modelIds: string[]) {
     const duplicate = this.alerts.has(email);
@@ -135,7 +137,17 @@ export class SupabaseStore implements Store {
       wants_call: lead.wantsCall,
       monthly_savings_micros: lead.monthlySavingsMicros ?? null,
     });
-    if (error?.code === "23505") return { duplicate: true };
+    if (error?.code === "23505") {
+      if (lead.wantsCall) {
+        const { error: failed } = await this.db
+          .from("leads")
+          .update({ wants_call: true })
+          .eq("email", lead.email)
+          .eq("report_id", lead.reportId);
+        if (failed) throw new Error(`saveLead: ${failed.message}`);
+      }
+      return { duplicate: true };
+    }
     if (error) throw new Error(`saveLead: ${error.message}`);
     return { duplicate: false };
   }
