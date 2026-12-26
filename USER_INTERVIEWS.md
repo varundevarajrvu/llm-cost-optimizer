@@ -1,31 +1,31 @@
 # User interviews
 
-_Notes from 3 real conversations with people who pay for LLM APIs, one write-up per conversation._
+_The same notes as CUSTOMER_CONVERSATIONS.md, kept under both names. Notes from 3 real conversations. All three were in writing or voice notes, not live calls. The first two were shorter than 10 minutes: a chat exchange, and three voice notes that total 26 seconds._
 
 ## Conversation 1: a classmate (anonymous)
 
-**Async chat conversation (WhatsApp), 24 Dec 2026**
+**Async chat (WhatsApp)**
 
 [Varun: add one line on what this classmate builds with LLMs.]
 
-- **Role:** classmate who uses LLM APIs in his own projects
+- **Role:** classmate who uses LLM APIs in their own projects
 - **Company stage:** [Varun: …]
 - **Monthly LLM spend:** [Varun: …]
 - **Date and length:** 2026-12-24, WhatsApp chat, 6:34–6:35 PM IST
 
 **Opening reaction:** "crazzzyy stuff broo, mad website also."
 
-**What he said** (copied as written):
+**What they said** (copied as written):
 
-Asked in chat: [Varun: paste the exact question]
+Asked: [Varun: paste the exact question]
 
 > "The last time I swapped models, the first thing I checked was time to first token and overall intelligence on pre-existing tasks my previous model was tackling."
 
-Asked in chat: [Varun: paste the exact question]
+Asked: [Varun: paste the exact question]
 
 > "I would check it against API billing costs, but it still would just be a ball park figure."
 
-Asked in chat: [Varun: paste the exact question]
+Asked: [Varun: paste the exact question]
 
 > "Honestly cached tokens, speculative decoding plan costs, several user setup, model routing costs."
 
@@ -41,20 +41,17 @@ Also in the chat:
 
 **What we learned**
 
-- When he switches models he checks speed (time to first token) and quality on his existing tasks, but Tokenfloor shows neither speed nor task-level checks.
-- He sees our number as a ballpark next to his real bill, so the "confirm on your invoice" framing fits.
-- He wants costs we don't model yet: speculative decoding, setups with several users, and the cost of routing itself.
+- Speed and quality on existing tasks decide a switch. We show neither.
+- Our number is a ballpark, so we say to confirm on the invoice.
 
 **What we changed**
 
-- Commit `a333e5f`, "feat(results): watch the bill come down, step by step, with the real maths", built in direct response to the last three quotes above.
-- Replaced in the 25 Dec rebuild by the "How it adds up" waterfall on the savings plan, which starts at today's bill and takes off one change at a time, and by opening any saving to see its formula. The scroll effect he described is gone; the total now changes as you switch changes on and off.
+- Commit `a333e5f` showed the bill coming down step by step.
+- The 25 Dec rebuild replaced it with the "How it adds up" waterfall. The scroll effect is gone.
 
 **Not changed yet (backlog)**
 
-- A time-to-first-token or latency column.
-- Multi-tenant setups.
-- The routing gateway's own cost.
+- Latency, multi-user setups, routing cost.
 
 ## Conversation 2: anonymous
 
@@ -82,20 +79,17 @@ Asked: [Varun: paste what you asked]
 
 **What we learned**
 
-- The page assumed the visitor already knows what an LLM bill is. Someone outside that group couldn't tell what the tool is for.
-- Nothing said what each part of the page does.
-- A serif, a sans and a monospace read as too many fonts.
+- The page assumed visitors know what an LLM bill is, and didn't say what each part does.
+- Three typefaces were too many.
 
 **What we changed**
 
-- Commit `2e98364`, "style: one typeface across the site".
-- Commit `e527098`, "feat(onboarding): a plain-English guide and one line saying what each section is for".
-- Replaced in the 25 Dec rebuild by a plain-words line under the headline, a short line under most section titles, and `/methodology`, where `/guide` now redirects. `/methodology` explains how the numbers are made, not what each section is for.
-- The rebuild uses two typefaces, one for headings and one for everything else, so the single typeface from `2e98364` is no longer exact. The animations with their own lettering are gone.
+- Commits `2e98364` (one typeface) and `e527098` (a guide page).
+- The 25 Dec rebuild uses two typefaces and replaced the guide with short lines under the titles and an FAQ.
 
 **Not changed yet (backlog)**
 
-- A page or walkthrough saying what each section does. The rebuild removed the guide page, and only short help text is left.
+- A walkthrough of what each section does.
 
 ## Conversation 3: an AI product engineer (anonymous)
 

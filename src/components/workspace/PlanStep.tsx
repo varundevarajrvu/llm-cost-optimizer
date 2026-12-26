@@ -12,9 +12,11 @@ import {
 } from "@/engine/plan";
 import { actionsFor, breakEvenText, rankActions, REDO_LABEL } from "@/lib/actions";
 import { dataLocationNote } from "@/lib/data-location";
+import { TopModels } from "../results/TopModels";
 import { Button, Card, cx, Field, NumberInput } from "../ui";
 import { ActionRow } from "./ActionRow";
 import { ExportBar } from "./ExportBar";
+import { NextStep } from "./NextStep";
 import { SCENARIO_LEVERS, scenarioOf, type Workspace } from "./state";
 import { Waterfall } from "./Waterfall";
 
@@ -134,6 +136,11 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
     ).plannedMicros,
   }));
 
+  const bestMicros = Math.max(
+    plan.savedMicros,
+    ...buckets.map((b) => plan.currentMicros - b.monthly),
+  );
+
   const actions = rankActions(
     plan.lines.flatMap((l) => actionsFor(l.result, l.line, l.levers, ws.settings)),
   );
@@ -184,6 +191,11 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
         <h2 className="font-display text-4xl sm:text-5xl" aria-live="polite">
           {headline(plan)}
         </h2>
+        {plan.savedMicros > 0 && (
+          <p className="num font-display mt-2 text-3xl text-save sm:text-4xl">
+            Saves {formatUsd(plan.savedMicros * 12, { cents: false })} a year
+          </p>
+        )}
         <p className="mt-3 max-w-[70ch] text-lg text-muted">
           {plan.savedMicros > 0 && (
             <>
@@ -191,8 +203,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
               <strong className="num font-semibold text-save">
                 {usd(plan.savedMicros)} a month
               </strong>
-              , or {formatUsd(plan.savedMicros * 12, { cents: false })} a year if volume and prices
-              hold.{" "}
+              , if volume and prices hold.{" "}
             </>
           )}
           {plan.savedMicros === 0 &&
@@ -244,7 +255,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
         ))}
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[auto_1fr]">
         <Card className="p-5 sm:p-6">
           <h2 className="font-display text-2xl">What to do this week</h2>
           <p className="mt-1 text-[15px] text-muted">
@@ -289,75 +300,75 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
           </div>
         </Card>
 
-        <div className="flex flex-col gap-6 lg:sticky lg:top-24">
-          <Card className="p-5 sm:p-6">
-            <h2 className="font-display mb-2 text-2xl">How it adds up</h2>
-            <Waterfall plan={plan} />
-            <p className="mt-3 text-sm text-muted">
-              Applied in this order, each on what the last one left. That is why a saving here can
-              be smaller than on its own.
-            </p>
-          </Card>
-          <Card className="no-print p-5 sm:p-6">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-2xl">What if</h2>
-              {scaled && (
-                <button
-                  type="button"
-                  className="link text-sm"
-                  onClick={() => ws.setWhatIf(NO_WHAT_IF)}
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-            <div className="mt-3 flex flex-col gap-3">
-              <Slider
-                label="Volume"
-                value={whatIf.volumePct}
-                min={10}
-                max={400}
-                step={10}
-                format={per}
-                onChange={(n) => setWhat({ volumePct: n })}
-              />
-              <Slider
-                label="Prompt length"
-                value={whatIf.inputPct}
-                min={25}
-                max={300}
-                format={per}
-                onChange={(n) => setWhat({ inputPct: n })}
-              />
-              <Slider
-                label="Answer length"
-                value={whatIf.outputPct}
-                min={25}
-                max={300}
-                format={per}
-                onChange={(n) => setWhat({ outputPct: n })}
-              />
-              {changed > 0 && (
-                <div>
-                  <Slider
-                    label={REDO_LABEL}
-                    value={escalation}
-                    min={0}
-                    max={100}
-                    step={1}
-                    format={(n) => `${n}%`}
-                    onChange={(n) => ws.setAll({ escalationPct: n })}
-                  />
-                  <p className="mt-1 text-sm text-muted">
-                    Malformed JSON, schema failures, low-confidence answers sent to a stronger
-                    model. Measure it on a sample of your own traffic; 0% means none are redone.
-                  </p>
-                </div>
-              )}
-            </div>
-          </Card>
-        </div>
+        <Card className="p-5 sm:p-6 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <h2 className="font-display mb-2 text-2xl">How it adds up</h2>
+          <Waterfall plan={plan} />
+          <p className="mt-3 text-sm text-muted">
+            Applied in this order, each on what the last one left. That is why a saving here can be
+            smaller than on its own. The Meterline line is an assumption, never part of your saving.
+          </p>
+        </Card>
+        <Card className="no-print p-5 sm:p-6">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-display text-2xl">What if</h2>
+            {scaled && (
+              <button
+                type="button"
+                className="link text-sm"
+                onClick={() => ws.setWhatIf(NO_WHAT_IF)}
+              >
+                Reset
+              </button>
+            )}
+          </div>
+          <div className="mt-3 flex flex-col gap-3">
+            <Slider
+              label="Volume"
+              value={whatIf.volumePct}
+              min={10}
+              max={400}
+              step={10}
+              format={per}
+              onChange={(n) => setWhat({ volumePct: n })}
+            />
+            <Slider
+              label="Prompt length"
+              value={whatIf.inputPct}
+              min={25}
+              max={300}
+              format={per}
+              onChange={(n) => setWhat({ inputPct: n })}
+            />
+            <Slider
+              label="Answer length"
+              value={whatIf.outputPct}
+              min={25}
+              max={300}
+              format={per}
+              onChange={(n) => setWhat({ outputPct: n })}
+            />
+            {changed > 0 && (
+              <div>
+                <Slider
+                  label={REDO_LABEL}
+                  value={escalation}
+                  min={0}
+                  max={100}
+                  step={1}
+                  format={(n) => `${n}%`}
+                  onChange={(n) => ws.setAll({ escalationPct: n })}
+                />
+                <p className="mt-1 text-sm text-muted">
+                  Malformed JSON, schema failures, low-confidence answers sent to a stronger model.
+                  Measure it on a sample of your own traffic; 0% means none are redone.
+                </p>
+              </div>
+            )}
+          </div>
+        </Card>
       </div>
+
+      {sharingEnabled && <NextStep plan={plan} bestMicros={bestMicros} lines={ws.lines} />}
 
       <Card className="p-5 sm:p-6">
         <h2 className="font-display text-2xl">By workload</h2>
@@ -443,6 +454,15 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
             </tbody>
           </table>
         </div>
+      </Card>
+
+      <Card className="p-5 sm:p-6">
+        <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
+        <p className="mt-1 mb-5 max-w-[75ch] text-[15px] text-muted">
+          Each meets the quality bar you set. Costs are for the whole workload, with caching and
+          batch where they help. We haven’t tested any of them on your prompts.
+        </p>
+        <TopModels lines={plan.lines.map((l) => l.result)} />
       </Card>
 
       <ExportBar

@@ -55,6 +55,17 @@ for (const doc of DOCS) {
   }
 }
 
+// Placeholders mean an unfinished answer. DEVLOG.md is a dated record and may mention them.
+const PLACEHOLDER = /\[Varun\b|\bVIDEO_URL\b|\bTODO|\bDRAFT\b/g;
+for (const { file } of DOCS) {
+  if (file === "DEVLOG.md" || !existsSync(file)) continue;
+  const found = readFileSync(file, "utf8").match(PLACEHOLDER);
+  if (found) {
+    const msg = `${file}: ${found.length} unfinished (${[...new Set(found)].join(", ")})`;
+    (strict ? errors : warnings).push(msg);
+  }
+}
+
 if (!existsSync(".github/workflows/ci.yml")) errors.push(".github/workflows/ci.yml is missing");
 
 // The generated docs must cover every model the engine prices; a stale doc fails CI.

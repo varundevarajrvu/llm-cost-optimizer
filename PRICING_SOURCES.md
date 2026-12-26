@@ -4,7 +4,9 @@
 
 Pricing version: **2026-12-24**. All prices in USD per 1M tokens, standard (non-priority) tier, as published on the linked page on the checked date. Saved reports keep the pricing version they were calculated with.
 
-Values a provider does not publish are marked as such (or TODO_VERIFY) instead of guessed.
+Where a provider does not publish a value, the note says so and states what the engine assumes instead.
+
+These 27 models are the ones a plan can use. The site's /models page also lists 22 endpoints from other hosts (src/data/endpoints.ts) for comparison only, 49 prices in all; those never enter a plan.
 
 ## OpenAI
 
@@ -23,11 +25,11 @@ Values a provider does not publish are marked as such (or TODO_VERIFY) instead o
 - gpt-4o (legacy: selectable as current, never recommended): input $2.5 / output $10 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-21
 - Prompt caching (gpt-4o): write $2.5 (input rate) / read $1.25 per 1M tokens (automatic, min not published, TTL not published) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-21
 - Batch (gpt-4o): 50% off input and output (does not stack with caching) — https://developers.openai.com/api/docs/pricing — checked 2026-12-21
-  - Note: Minimum cacheable length for pre-GPT-5.6 models 'varies by request settings' per OpenAI; not modelled (TODO_VERIFY).
+  - Note: Minimum cacheable length for pre-GPT-5.6 models 'varies by request settings' per OpenAI. Assumed: no minimum, so any repeated prefix can be cached.
 - gpt-4o-mini (legacy: selectable as current, never recommended): input $0.15 / output $0.6 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-21
 - Prompt caching (gpt-4o-mini): write $0.15 (input rate) / read $0.075 per 1M tokens (automatic, min not published, TTL not published) — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-21
 - Batch (gpt-4o-mini): 50% off input and output (does not stack with caching) — https://developers.openai.com/api/docs/pricing — checked 2026-12-21
-  - Note: Minimum cacheable length for pre-GPT-5.6 models 'varies by request settings' per OpenAI; not modelled (TODO_VERIFY).
+  - Note: Minimum cacheable length for pre-GPT-5.6 models 'varies by request settings' per OpenAI. Assumed: no minimum, so any repeated prefix can be cached.
 
 ## Anthropic
 
@@ -76,24 +78,24 @@ Values a provider does not publish are marked as such (or TODO_VERIFY) instead o
 - Prompt caching (gemini-3.5-flash-lite): write $0.3 (input rate) / read $0.03 per 1M tokens (opt-in, min not published, TTL not published, storage $1 per 1M tokens per hour) — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-21
 - Batch (gemini-3.5-flash-lite): 50% off input and output (stacks with caching) — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-21
   - Note: Not in Google's implicit-caching table; explicit caching with $1.00 per 1M tokens per hour storage.
-  - Note: Explicit-cache minimum length not stated on the caching page (TODO_VERIFY).
+  - Note: Minimum length for explicit caching not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.
 
 ## Mistral
 
 - mistral-large-4: input $0.7 / output $2.1 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-21
 - Prompt caching (mistral-large-4): write $0.7 (input rate) / read $0.07 per 1M tokens (opt-in, min not published, TTL not published) — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-21
 - Batch (mistral-large-4): 50% off input and output (does not stack with caching) — https://docs.mistral.ai/inference/batch-processing — checked 2026-12-21
-  - Note: Minimum cacheable length and cache TTL not published (TODO_VERIFY).
+  - Note: Minimum cacheable length and cache lifetime not published by the provider. Assumed: no minimum, and 5 minutes.
 - mistral-5-flash: input $0.21 / output $0.6 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-24
 - Prompt caching (mistral-5-flash): write $0.21 (input rate) / read $0.025 per 1M tokens (opt-in, min not published, TTL not published) — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-24
 - Batch (mistral-5-flash): 50% off input and output (does not stack with caching) — https://docs.mistral.ai/inference/batch-processing — checked 2026-12-24
   - Note: Public Preview on Mistral's model page (released 17 Dec 2026): listed as an option, never the default pick.
-  - Note: Minimum cacheable length and cache TTL not published (TODO_VERIFY).
+  - Note: Minimum cacheable length and cache lifetime not published by the provider. Assumed: no minimum, and 5 minutes.
 - mistral-5-nano: input $0.105 / output $0.3 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-24
 - Prompt caching (mistral-5-nano): write $0.105 (input rate) / read $0.0125 per 1M tokens (opt-in, min not published, TTL not published) — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-24
 - Batch (mistral-5-nano): 50% off input and output (does not stack with caching) — https://docs.mistral.ai/inference/batch-processing — checked 2026-12-24
   - Note: Public Preview on Mistral's model page (released 17 Dec 2026): listed as an option, never the default pick.
-  - Note: Minimum cacheable length and cache TTL not published (TODO_VERIFY).
+  - Note: Minimum cacheable length and cache lifetime not published by the provider. Assumed: no minimum, and 5 minutes.
 
 ## DeepSeek
 
@@ -102,13 +104,13 @@ Values a provider does not publish are marked as such (or TODO_VERIFY) instead o
 - Batch (deepseek-v4-pro): not available
   - Note: Peak price. Off-peak is half ($0.66 / $1.98, cache hit $0.022).
   - Note: Thinking mode is the default.
-  - Note: Minimum cacheable length not published (TODO_VERIFY).
+  - Note: Minimum cacheable length not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.
 - deepseek-flash: input $0.3 / output $1.2 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-24
 - Prompt caching (deepseek-flash): write $0.3 (input rate) / read $0.006 per 1M tokens (automatic, min not published, TTL not published) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-24
 - Batch (deepseek-flash): not available
   - Note: Peak price. Off-peak is half ($0.15 / $0.60, cache hit $0.003).
   - Note: API name deepseek-flash currently serves DeepSeek-V4.1-Flash-1214. Thinking mode is the default.
-  - Note: Minimum cacheable length not published (TODO_VERIFY).
+  - Note: Minimum cacheable length not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.
 
 ## Groq
 
@@ -116,12 +118,12 @@ Values a provider does not publish are marked as such (or TODO_VERIFY) instead o
 - Prompt caching (openai/gpt-oss-120b): write $0.33 (input rate) / read $0.165 per 1M tokens (automatic, min not published, TTL not published) — https://console.groq.com/docs/prompt-caching — checked 2026-12-21
 - Batch (openai/gpt-oss-120b): 50% off input and output (does not stack with caching) — https://console.groq.com/docs/batch — checked 2026-12-21
   - Note: Cached input price derived from Groq's stated 50% discount on cached input tokens.
-  - Note: Minimum cacheable length not published (TODO_VERIFY).
+  - Note: Minimum cacheable length not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.
 - openai/gpt-oss-20b: input $0.17 / output $0.36 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-21
 - Prompt caching (openai/gpt-oss-20b): write $0.17 (input rate) / read $0.085 per 1M tokens (automatic, min not published, TTL not published) — https://console.groq.com/docs/prompt-caching — checked 2026-12-21
 - Batch (openai/gpt-oss-20b): 50% off input and output (does not stack with caching) — https://console.groq.com/docs/batch — checked 2026-12-21
   - Note: Cached input price derived from Groq's stated 50% discount on cached input tokens.
-  - Note: Minimum cacheable length not published (TODO_VERIFY).
+  - Note: Minimum cacheable length not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.
 
 ## Together AI
 

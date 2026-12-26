@@ -151,7 +151,7 @@ export const MODELS: ModelPricing[] = [
     batchSourceUrl: OPENAI_PRICING,
     checkedAt: CHECKED,
     notes: [
-      "Minimum cacheable length for pre-GPT-5.6 models 'varies by request settings' per OpenAI; not modelled (TODO_VERIFY).",
+      "Minimum cacheable length for pre-GPT-5.6 models 'varies by request settings' per OpenAI. Assumed: no minimum, so any repeated prefix can be cached.",
     ],
   },
   {
@@ -174,7 +174,7 @@ export const MODELS: ModelPricing[] = [
     batchSourceUrl: OPENAI_PRICING,
     checkedAt: CHECKED,
     notes: [
-      "Minimum cacheable length for pre-GPT-5.6 models 'varies by request settings' per OpenAI; not modelled (TODO_VERIFY).",
+      "Minimum cacheable length for pre-GPT-5.6 models 'varies by request settings' per OpenAI. Assumed: no minimum, so any repeated prefix can be cached.",
     ],
   },
 
@@ -474,7 +474,7 @@ export const MODELS: ModelPricing[] = [
     checkedAt: CHECKED,
     notes: [
       "Not in Google's implicit-caching table; explicit caching with $1.00 per 1M tokens per hour storage.",
-      "Explicit-cache minimum length not stated on the caching page (TODO_VERIFY).",
+      "Minimum length for explicit caching not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.",
     ],
   },
 
@@ -501,7 +501,9 @@ export const MODELS: ModelPricing[] = [
     cacheSourceUrl: MISTRAL_CACHE,
     batchSourceUrl: MISTRAL_BATCH,
     checkedAt: CHECKED,
-    notes: ["Minimum cacheable length and cache TTL not published (TODO_VERIFY)."],
+    notes: [
+      "Minimum cacheable length and cache lifetime not published by the provider. Assumed: no minimum, and 5 minutes.",
+    ],
   },
   {
     provider: "mistral",
@@ -524,7 +526,7 @@ export const MODELS: ModelPricing[] = [
     checkedAt: CHECKED_24,
     notes: [
       "Public Preview on Mistral's model page (released 17 Dec 2026): listed as an option, never the default pick.",
-      "Minimum cacheable length and cache TTL not published (TODO_VERIFY).",
+      "Minimum cacheable length and cache lifetime not published by the provider. Assumed: no minimum, and 5 minutes.",
     ],
   },
   {
@@ -548,7 +550,7 @@ export const MODELS: ModelPricing[] = [
     checkedAt: CHECKED_24,
     notes: [
       "Public Preview on Mistral's model page (released 17 Dec 2026): listed as an option, never the default pick.",
-      "Minimum cacheable length and cache TTL not published (TODO_VERIFY).",
+      "Minimum cacheable length and cache lifetime not published by the provider. Assumed: no minimum, and 5 minutes.",
     ],
   },
 
@@ -577,7 +579,7 @@ export const MODELS: ModelPricing[] = [
     notes: [
       "Peak price. Off-peak is half ($0.66 / $1.98, cache hit $0.022).",
       "Thinking mode is the default.",
-      "Minimum cacheable length not published (TODO_VERIFY).",
+      "Minimum cacheable length not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.",
     ],
   },
   {
@@ -600,7 +602,7 @@ export const MODELS: ModelPricing[] = [
     notes: [
       "Peak price. Off-peak is half ($0.15 / $0.60, cache hit $0.003).",
       "API name deepseek-flash currently serves DeepSeek-V4.1-Flash-1214. Thinking mode is the default.",
-      "Minimum cacheable length not published (TODO_VERIFY).",
+      "Minimum cacheable length not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.",
     ],
   },
 
@@ -629,7 +631,7 @@ export const MODELS: ModelPricing[] = [
     checkedAt: CHECKED,
     notes: [
       "Cached input price derived from Groq's stated 50% discount on cached input tokens.",
-      "Minimum cacheable length not published (TODO_VERIFY).",
+      "Minimum cacheable length not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.",
     ],
   },
   {
@@ -653,7 +655,7 @@ export const MODELS: ModelPricing[] = [
     checkedAt: CHECKED,
     notes: [
       "Cached input price derived from Groq's stated 50% discount on cached input tokens.",
-      "Minimum cacheable length not published (TODO_VERIFY).",
+      "Minimum cacheable length not published by the provider. Assumed: no minimum, so any repeated prefix can be cached.",
     ],
   },
 

@@ -1,14 +1,13 @@
 "use client";
 
 import { Download, Link2, Printer } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { PRICING_VERSION } from "@/data/pricing";
 import type { Plan, PlanSettings } from "@/engine/plan";
 import type { WorkloadLine } from "@/engine/types";
 import { litellmConfig } from "@/lib/actions";
-import { api } from "@/lib/api-client";
+import { reportLinker } from "@/lib/api-client";
 import { planCsv, planJson } from "@/lib/export-plan";
-import { ReportLinker } from "@/lib/report-link";
 import { ShareBar } from "../results/ShareBar";
 import { Button, Card } from "../ui";
 
@@ -32,7 +31,6 @@ export function ExportBar({
   lines: WorkloadLine[];
   sharingEnabled: boolean;
 }) {
-  const linker = useMemo(() => new ReportLinker(api.report), []);
   const [sharing, setSharing] = useState(false);
   const [hideNames, setHideNames] = useState(true);
   const [status, setStatus] = useState<string>();
@@ -104,7 +102,7 @@ export function ExportBar({
             url={null}
             getUrl={async () => {
               setStatus(undefined);
-              const r = await linker.ensure(lines, hideNames);
+              const r = await reportLinker.ensure(lines, hideNames);
               if (!r.ok) {
                 setStatus(r.message);
                 return null;

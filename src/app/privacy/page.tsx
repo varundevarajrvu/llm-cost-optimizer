@@ -33,15 +33,29 @@ const SECTIONS: { title: string; points: string[] }[] = [
     points: [
       "Your workload and its results are stored in our database (Supabase), and anyone with the link can open them. Workload names are replaced before upload unless you choose to show them.",
       "Your switches, test results and imported files are not included.",
-      "Shared reports don’t expire, and there is no self-service deletion yet.",
+      "Shared and emailed reports don’t expire, and there is no self-service deletion yet.",
+    ],
+  },
+  {
+    title: "When you email yourself a report or ask for a call",
+    points: [
+      "Your email, and the company, role and spend band if you fill them in, are stored in our database next to the report. They never appear on the public report page.",
+      "The email itself is sent by Resend. The report link in it opens for anyone who has it, with workload names hidden.",
+      "Meterline is a fictional company from the assignment this site was built for. Call requests go to the person who made the site, not to a sales team.",
+    ],
+  },
+  {
+    title: "When you ask about price drops",
+    points: [
+      "Your email and the names of the models you use are stored, and nothing about your workload.",
+      "The confirmation email has a one-click unsubscribe link, which deletes your sign-up.",
     ],
   },
   {
     title: "Behind the scenes",
     points: [
       "The site is hosted on Vercel, which keeps standard request logs.",
-      "To limit abuse of the AI and sharing features, we store a salted hash of your IP address, not the address itself.",
-      "An earlier version offered emailed reports and price alerts. Addresses given then are still stored, and the unsubscribe link in those emails still works.",
+      "To limit abuse of the AI, sharing and email features, we store a salted hash of your IP address, not the address itself.",
     ],
   },
 ];

@@ -59,7 +59,7 @@
 - RETRO Q3 rewritten around the real intake failure
 
 **Learned:** Cost advice is only as good as the benchmark behind it. A cheaper model that drops 15 points on coding isn't a saving, it's a bug report waiting to happen.
-**Stuck on:** Zero customer conversations so far. The product is honest now, but I haven't heard from anyone who'd actually pay for it.
+**Stuck on:** Zero customer conversations so far. The product is honest now, but I haven't heard from anyone who'd actually pay for it. (Written that afternoon; conversation 1 came in the same evening.)
 **Tomorrow:** Book the 3 customer conversations, review the full diff and merge fix/review-2026-12-23 into main, then start the demo video with the new hero numbers.
 
 ## Day 5 — 2026-12-25
@@ -67,17 +67,13 @@
 **Hours worked:** [Varun: …]
 **Shipped today:**
 
-- docs(customers): conversation 1, quoted verbatim, and what it changed
-- fix(landing): hero numbers match today's prices, one source of truth
-- fix(ui): keep the header inside a phone screen
-- docs(readme): demo video link
-- fix(engine): don't auto-pick unscored models, and keep 'low risk' within 8 points
-- feat(results): show what each switch rests on, and how to test it
-- feat(privacy): a page saying what is kept and which services handle it
-- docs(readme): retake the screenshots
-- style: one typeface across the site
-- feat(onboarding): a plain-English guide and one line saying what each section is for
-- docs(customers): conversation 2, from voice notes
+- Wrote up customer conversation 1 and what it changed
+- Hero numbers now come from the pricing data, so they can't drift from it
+- Models with no benchmark score are listed but never picked, and "low risk" means at most 8 points lower
+- Every suggested switch shows what it rests on and how to test it
+- A privacy page saying what is kept and which services handle it
+- One typeface, a plain-English guide and a line on what each section is for, after the voice notes in conversation 2
+- Fixed the header running off phone screens; new README screenshots and a slot for the demo video link
 
 **Learned:** [Varun: …]
 **Stuck on:** [Varun: …]
@@ -88,14 +84,12 @@
 **Hours worked:** [Varun: …]
 **Shipped today:**
 
-- feat: rebuild the site around a savings plan you can check (committed late on 25 Dec, after the Day 5 entry)
-- feat(plan): charge redone calls on every model change and show the break-even redo rate
-- feat(cache): show the hit rate behind every caching saving and let users enter their own
-- feat(plan): test steps that replay real traces and check schema pass rates
-- docs(methodology): what the estimate leaves out, and a data-location note on provider switches
-- docs(customers): conversation 3 and what it changed
-- docs(customers): say what replaced the features the rebuild removed
-- docs: match the docs to the rebuilt site
+- Replaced the whole site with one built around a savings plan you can check. It is a single commit, `4e746f9` (141 files, about 15,500 lines), made late on 25 December after the Day 5 entry: a deliberate change of direction, not a day's normal work. RETRO answer 2 says why
+- After conversation 3: redone calls are charged on every model change, the cache hit rate is shown and editable, and test steps replay real traces
+- The method page says what the estimate leaves out
+- Checked the new site against the assignment and put back what the rebuild had dropped: the emailed report, the Meterline call offer, price-drop alerts, the FAQ and quotes labelled as mocked
+- Committed capacity on its own line, routing apart from model changes, and the top three models for each workload
+- Brought the docs in line with the site
 
 **Learned:** [Varun: …]
 **Stuck on:** [Varun: …]

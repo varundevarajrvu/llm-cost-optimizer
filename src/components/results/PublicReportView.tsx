@@ -1,65 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { MODELS } from "@/data/pricing";
 import { formatUsd } from "@/engine/money";
-import type { Bucket, LineBuckets, WorkloadResult } from "@/engine/types";
 import { dataLocationNote } from "@/lib/data-location";
 import { formatDate } from "@/lib/format";
+import { at, describe, LEVELS, nameOf, stagesAt } from "@/lib/report-levels";
 import type { PublicReport } from "@/server/reports";
 import { QUALITY_LABEL, TASK_LABEL } from "../calculator/labels";
 import { Card } from "../ui";
 import { Waterfall } from "../workspace/Waterfall";
 import { PriceAgeNote } from "./PriceAgeNote";
 import { ShareBar } from "./ShareBar";
+import { TopModels } from "./TopModels";
 
-const nameOf = (id: string) => MODELS.find((m) => m.modelId === id)?.displayName ?? id;
 const int = (n: number) => n.toLocaleString("en-US");
-
-const LEVELS: { key: keyof LineBuckets; title: string; note: string }[] = [
-  { key: "safe", title: "Keep the models", note: "Caching and batch only" },
-  { key: "lowRisk", title: "Same provider", note: "A cheaper model, scored close" },
-  { key: "needsTesting", title: "Open to anything", note: "Needs testing first" },
-];
-
-/** A line without its own option at a level uses the next safer one. */
-const at = (b: LineBuckets, key: keyof LineBuckets): Bucket =>
-  b[key] ?? (key === "needsTesting" ? b.lowRisk : null) ?? b.safe;
-
-/** What one option changes, in words. */
-function describe(b: Bucket, currentId: string): string {
-  const s = b.strategy;
-  const parts: string[] = [];
-  if (s.kind === "route") {
-    const easy = s.slices.find((x) => x.modelId !== currentId) ?? s.slices[0];
-    parts.push(`send the easy ${Math.round(easy.share * 100)}% to ${nameOf(easy.modelId)}`);
-  } else if (s.kind === "switch") parts.push(`move to ${nameOf(s.slices[0].modelId)}`);
-  if (b.byLever.caching > 0) parts.push("cache the fixed part of the prompt");
-  if (b.byLever.batch > 0) parts.push("batch what can wait");
-  const text = parts.length === 0 ? "no change" : parts.join(", then ");
-  return `${text[0].toUpperCase()}${text.slice(1)}`;
-}
-
-/** The saved result, stage by stage, at one level of risk. Uses the report's own prices. */
-function stagesAt(result: WorkloadResult, key: keyof LineBuckets) {
-  const sum = (f: (b: Bucket) => number) =>
-    result.lines.reduce((s, l) => s + f(at(l.buckets, key)), 0);
-  const today = result.totals.currentMicros;
-  const model = sum((b) => b.byLever.model);
-  const prefixCache = sum((b) => b.byLever.caching);
-  const batch = sum((b) => b.byLever.batch);
-  return {
-    stages: [
-      today,
-      today,
-      today,
-      today - model,
-      today - model - prefixCache,
-      today - model - prefixCache - batch,
-    ],
-    savings: { responseCache: 0, trim: 0, model, prefixCache, batch },
-  };
-}
 
 /** The public, shareable report: no email, no company, only the workload and its numbers. */
 export function PublicReportView({ report, url }: { report: PublicReport; url: string }) {
@@ -76,6 +30,11 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
               ? `${formatUsd(totals.currentMicros)} a month, with room to test`
               : `${formatUsd(totals.currentMicros)} a month, already lean`}
         </h1>
+        {best.savingsMicros > 0 && (
+          <p className="num font-display mt-2 text-3xl text-save sm:text-4xl">
+            Saves {formatUsd(best.savingsMicros * 12, { cents: false })} a year
+          </p>
+        )}
         <p className="mt-3 max-w-[65ch] text-lg text-muted">
           {isExample
             ? `An example: a support bot and nightly ticket tagging, at prices checked ${formatDate(report.pricingVersion)}.`
@@ -149,6 +108,15 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
           <Waterfall plan={stagesAt(report.result, "lowRisk")} />
         </Card>
       </div>
+
+      <Card className="p-5 sm:p-6">
+        <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
+        <p className="mt-1 mb-5 text-[15px] text-muted">
+          Each meets the workload’s quality bar. Costs are for the whole workload, with caching and
+          batch where they help. None has been tested on real prompts.
+        </p>
+        <TopModels lines={report.result.lines} />
+      </Card>
 
       <div className="no-print flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
         <Link
