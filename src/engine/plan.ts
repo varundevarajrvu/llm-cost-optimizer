@@ -289,7 +289,7 @@ export function splitCost(line: WorkloadLine, catalog: Catalog = DEFAULT_CATALOG
   return { freshInput: fresh, cachedInput: total - output - fresh, output };
 }
 
-/** The cache-hit share the baseline assumes, when the provider caches on its own. */
+/** The cache-hit share in today's bill (the user's, or our estimate), when the provider caches on its own. */
 export function assumedHitRate(
   line: WorkloadLine,
   catalog: Catalog = DEFAULT_CATALOG,
@@ -297,7 +297,7 @@ export function assumedHitRate(
   const model = findModel(catalog, line.modelId);
   if (model.caching !== "automatic") return null;
   if (cacheEligibility(model, prefixTokens(line)) !== "ok") return null;
-  return cacheHitRate(model, line.requestsPerMonth);
+  return cacheHitRate(model, line.requestsPerMonth, line.cacheHitPct);
 }
 
 // ── What-if ─────────────────────────────────────────────────────────────────────────────────

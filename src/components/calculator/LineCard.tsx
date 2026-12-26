@@ -7,6 +7,7 @@ import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
 import { PROVIDERS, type WorkloadLine } from "@/engine/types";
 import type { DraftLine, FieldErrors } from "@/lib/workload-draft";
 import { Button, Field, NumberInput, PercentInput, Select, TextInput } from "../ui";
+import { HitRateField } from "./HitRateField";
 import { formatPrice as price } from "@/lib/format";
 import { QUALITY_OPTIONS, TASK_LABEL, TASK_OPTIONS } from "./labels";
 
@@ -273,6 +274,12 @@ export function LineCard({
               onChange={(v) => onChange({ prefixPct: v })}
             />
           </Field>
+
+          <HitRateField
+            id={id("cacheHitPct")}
+            line={line}
+            onChange={(v) => onChange({ cacheHitPct: v })}
+          />
 
           <Field
             label="Can wait up to 24h"

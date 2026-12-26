@@ -28,6 +28,8 @@ export const WorkloadLineSchema = z.object({
   batchPct: pct,
   // Some requests are always hard, and 0 simply means "don't route this line".
   easySharePct: z.number().min(0).max(90).optional(),
+  // Accepted a little above the engine's own ceiling, which then applies.
+  cacheHitPct: z.number().min(0).max(95).optional(),
 });
 
 export const WorkloadSchema = z.object({

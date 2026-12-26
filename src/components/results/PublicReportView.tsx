@@ -128,6 +128,8 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
                     {nameOf(l.modelId)}, {TASK_LABEL[l.taskType].toLowerCase()},{" "}
                     {QUALITY_LABEL[l.quality].toLowerCase()}. {int(l.requestsPerMonth)} requests a
                     month, {int(l.avgInputTokens)} tokens in and {int(l.avgOutputTokens)} out.
+                    {l.cacheHitPct !== undefined &&
+                      ` Cache hit rate entered by the author: ${l.cacheHitPct}%.`}
                   </p>
                 </li>
               );

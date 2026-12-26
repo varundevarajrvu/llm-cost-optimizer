@@ -1,5 +1,6 @@
 import { DEFAULT_CATALOG, findModel } from "@/engine/catalog";
-import { cacheEligibility, prefixTokens } from "@/engine/cost";
+import { MAX_CACHE_HIT_RATE } from "@/data/assumptions";
+import { cacheEligibility, cacheHitRate, prefixTokens } from "@/engine/cost";
 import {
   breakEvenRedoPct,
   buildPlan,
@@ -209,6 +210,24 @@ const LITELLM_KEY: Record<string, string> = {
 /** The what-if slider's name, quoted wherever the copy sends people to it. */
 export const REDO_LABEL = "Calls that fail checks and are redone on today’s model";
 
+/** The hit rate a caching saving rests on, and whether it is ours or the user's. */
+function hitRateNotes(line: WorkloadLine): string[] {
+  const model = findModel(DEFAULT_CATALOG, line.modelId);
+  const used = Math.round(cacheHitRate(model, line.requestsPerMonth, line.cacheHitPct) * 100);
+  const cap = Math.round(MAX_CACHE_HIT_RATE * 100);
+  if (line.cacheHitPct !== undefined)
+    return [
+      line.cacheHitPct > cap
+        ? `${used}% of repeated tokens are read from cache. You entered ${line.cacheHitPct}%, and we never count on more than ${cap}%.`
+        : `${used}% of repeated tokens are read from cache, the rate you entered.`,
+    ];
+  return [
+    `${used}% of repeated tokens are read from cache. We assumed that from your volume; enter your own under More settings on the Workload tab.`,
+    "Requests arrive evenly through the month. Bursty traffic hits the cache more, sparse traffic less.",
+    `We never assume more than ${cap}% of reads hit the cache.`,
+  ];
+}
+
 /** YAML double-quoted string: safe for any label the user typed. */
 const yaml = (s: string) => JSON.stringify(s);
 const alias = (s: string, i: number) =>
@@ -278,8 +297,7 @@ export function detailFor(
           `Cached tokens are read at $${today.cacheReadPer1M}/M instead of $${today.inputPer1M}/M. First use in each window is written at $${today.cacheWritePer1M ?? today.inputPer1M}/M.`,
         ],
         assumptions: [
-          "Requests arrive evenly through the month. Bursty traffic hits the cache more, sparse traffic less.",
-          "We never assume more than 90% of reads hit the cache.",
+          ...hitRateNotes(line),
           `${line.prefixPct}% of your prompt is identical every time and comes first.`,
         ],
         test: [

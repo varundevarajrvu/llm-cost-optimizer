@@ -39,9 +39,16 @@ export function prefixTokens(line: WorkloadLine): number {
  * cache; later ones in the window read it. With uniform traffic that's
  * 1 − windows/requests, capped at MAX_CACHE_HIT_RATE because real caches miss.
  * Explicit caches that are paid for by the hour don't expire, so they get the cap directly.
+ * A rate the user measured (`measuredPct`, 0–100) replaces the estimate, under the same cap.
  */
-export function cacheHitRate(model: ModelPricing, requestsPerMonth: number): number {
+export function cacheHitRate(
+  model: ModelPricing,
+  requestsPerMonth: number,
+  measuredPct?: number,
+): number {
   if (requestsPerMonth <= 0) return 0;
+  if (measuredPct !== undefined)
+    return Math.min(MAX_CACHE_HIT_RATE, Math.max(0, measuredPct / 100));
   if (model.cacheStoragePer1MPerHour !== undefined) return MAX_CACHE_HIT_RATE;
   const ttl = model.cacheTtlMinutes ?? DEFAULT_CACHE_TTL_MINUTES;
   const windows = MINUTES_PER_MONTH / ttl;
@@ -102,7 +109,7 @@ export function sliceCostMicros(
   let storage = 0;
   const caching = cachingActive(model, prefix, flags);
   if (caching) {
-    const hit = cacheHitRate(model, requests);
+    const hit = cacheHitRate(model, requests, line.cacheHitPct);
     const read = p.cacheReadPer1M ?? p.inputPer1M;
     const write = p.cacheWritePer1M ?? p.inputPer1M;
     cachedReq =

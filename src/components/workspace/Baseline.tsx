@@ -40,7 +40,7 @@ export function Baseline({
   for (const l of lines) {
     const hit = assumedHitRate(l.line);
     const name = findModel(DEFAULT_CATALOG, l.line.modelId).displayName;
-    if (hit !== null)
+    if (hit !== null && l.line.cacheHitPct === undefined)
       unknowns.push(
         `${l.line.label}: we assume ${Math.round(hit * 100)}% of repeated text is read from ${name}’s automatic cache. Your real hit rate is in the API’s usage field.`,
       );

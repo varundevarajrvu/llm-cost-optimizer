@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { HitRateField } from "@/components/calculator/HitRateField";
 import {
   importUsage,
   linesFromImport,
@@ -46,6 +49,23 @@ describe("sample exports", () => {
     expect(lines.find((l) => l.label === "ticket-tagging")!.taskType).toBe(
       "classification_extraction",
     );
+  });
+});
+
+describe("cache reads in an export", () => {
+  it("are kept as a reference and never turned into a hit rate", () => {
+    const [bot] = linesFromImport(load(sample("langfuse-sample.csv")), 7).filter(
+      (l) => l.label === "support-bot",
+    );
+    expect(bot.exportCachedPct).toBeGreaterThan(50);
+    expect(bot.cacheHitPct).toBeUndefined();
+    const html = renderToStaticMarkup(
+      createElement(HitRateField, { id: "x", line: bot, onChange: () => {} }),
+    );
+    expect(html).toContain(
+      `Your export: ${Math.round(bot.exportCachedPct!)}% of input tokens were read from cache`,
+    );
+    expect(html).toContain("Use my measured rate");
   });
 });
 

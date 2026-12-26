@@ -142,6 +142,21 @@ describe("break-even redo rate in the copy", () => {
   });
 });
 
+describe("the prefix-cache action names its hit rate", () => {
+  const notes = (cacheHitPct?: number) => {
+    const line = { ...HERO_WORKLOAD[0], modelId: "claude-opus-5-5", cacheHitPct };
+    const a = actionsFor(analyzeLine(line), line, all, DEFAULT_SETTINGS).find(
+      (x) => x.lever === "prefixCache",
+    )!;
+    return detailFor(a, line, all, DEFAULT_SETTINGS).assumptions.join(" ");
+  };
+  it("as assumed, entered or capped", () => {
+    expect(notes()).toContain("We assumed that from your volume");
+    expect(notes(50)).toContain("50% of repeated tokens are read from cache, the rate you entered");
+    expect(notes(95)).toContain("You entered 95%, and we never count on more than 90%");
+  });
+});
+
 describe("benchmark numbers quoted in the copy match the receipts", () => {
   const at = (t: number) => gptcache.sweep.find((s) => s.threshold === t)!;
   const sums = (rate: number, keep = false) => {

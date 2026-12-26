@@ -198,7 +198,7 @@ function lineRows(catalog: Catalog, line: WorkloadLine, r: LineResult) {
             modelName: primary.displayName,
             prefixTokens: prefixTokens(line),
             inputTokens: line.avgInputTokens,
-            hitPct: Math.round(cacheHitRate(primary, primaryRequests) * 100),
+            hitPct: Math.round(cacheHitRate(primary, primaryRequests, line.cacheHitPct) * 100),
             inputPer1M: p.inputPer1M,
             readPer1M: p.cacheReadPer1M ?? p.inputPer1M,
             writePer1M: p.cacheWritePer1M ?? p.inputPer1M,

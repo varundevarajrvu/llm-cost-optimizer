@@ -128,6 +128,11 @@ export interface WorkloadLine {
    * type (ROUTING_EASY_SHARE); users who know their traffic can set their own.
    */
   easySharePct?: number;
+  /**
+   * Share of repeated-prefix tokens read from cache, 0–95, measured by the user. Omitted = the
+   * engine works it out from volume. Either way MAX_CACHE_HIT_RATE is the ceiling.
+   */
+  cacheHitPct?: number;
 }
 
 export type StrategyKind = "keep" | "switch" | "route";

@@ -51,6 +51,7 @@ const EXAMPLE = [
 
 const ASSUMPTIONS = [
   `Cache hits are capped at ${pct(MAX_CACHE_HIT_RATE)}, however busy the workload.`,
+  "Until you enter a measured hit rate, we work one out from your volume: the first request in each cache window writes, the rest read.",
   "Traffic is spread evenly over a 30-day month.",
   "If your provider caches automatically, today’s bill already includes it and we claim nothing for it.",
   `A model that reasons by default is charged ${REASONING_OUTPUT_MULTIPLIER}× your output tokens. That is a planning figure, not a measurement.`,

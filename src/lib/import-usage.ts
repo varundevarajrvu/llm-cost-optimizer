@@ -401,6 +401,9 @@ export function linesFromImport(data: UsageImport, days: number, limit = 20): Dr
       taskType: task,
       prefixPct: Math.min(95, Math.round(g.cachedPct ?? 0)),
       batchPct: 0,
+      // Shown beside the hit-rate field, never copied into it: this is a share of all input, and
+      // an export doesn't say how much of each request was the repeated prefix.
+      ...(g.cachedPct === undefined ? {} : { exportCachedPct: g.cachedPct }),
       inferred,
     });
   });
