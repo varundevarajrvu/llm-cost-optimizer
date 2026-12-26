@@ -1,11 +1,17 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useId, useState } from "react";
+import dynamic from "next/dynamic";
+import { useId, useState, useSyncExternalStore } from "react";
 import { MAX_INTAKE_CHARS } from "@/intake/schema";
 import { api } from "@/lib/api-client";
+import { addSpoken, recogniserIn } from "@/lib/speech";
 import type { DraftLine } from "@/lib/workload-draft";
 import { Button } from "../ui";
+
+/** Downloaded only by browsers that can turn speech into text. */
+const VoiceInput = dynamic(() => import("./VoiceInput").then((m) => m.VoiceInput), { ssr: false });
+const never = () => () => {};
 
 const EXAMPLE =
   "We run a support bot on GPT-4o, about 40k chats a month with a long system prompt, and a nightly job that tags 200k tickets.";
@@ -28,6 +34,11 @@ export function IntakePanel({
   const [text, setText] = useState(defaultText);
   const [website, setWebsite] = useState("");
   const [loading, setLoading] = useState(false);
+  const canSpeak = useSyncExternalStore(
+    never,
+    () => recogniserIn(window) !== null,
+    () => false,
+  );
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -76,6 +87,9 @@ export function IntakePanel({
         aria-describedby={`${id}-help`}
         className="w-full resize-y rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted/70"
       />
+      {canSpeak && !loading && (
+        <VoiceInput onUse={(spoken) => setText((t) => addSpoken(t, spoken, MAX_INTAKE_CHARS))} />
+      )}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <input
           tabIndex={-1}

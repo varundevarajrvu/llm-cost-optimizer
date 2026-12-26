@@ -24,6 +24,7 @@ const SECTIONS: { title: string; points: string[] }[] = [
     title: "When you choose “Describe it”",
     points: [
       "Your text is sent to our server, then to an AI model run on Groq, which turns it into form fields. If a backup AI provider is configured, a request may go there when Groq is busy.",
+      "If you speak instead of typing, your browser turns the speech into text. No sound is sent to our server. Some browsers send the audio to their own speech service, and Chrome does. Nothing goes further until you press “Read my workload”.",
       "We don’t save your text or write it to our logs. The form fields read from it can stay in server memory for a short while, so the same text isn’t processed twice.",
       "The AI provider handles the text under its own terms. Leave out keys, customer data and internal names.",
     ],

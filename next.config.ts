@@ -52,7 +52,8 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+            // The microphone is for speaking a workload; the browser still asks the person first.
+            value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=()",
           },
         ],
       },

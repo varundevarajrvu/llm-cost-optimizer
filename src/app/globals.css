@@ -124,6 +124,10 @@ dd {
   border-radius: 6px;
 }
 
+.round:focus-visible {
+  border-radius: 9999px;
+}
+
 /* On the scene, blue on blue would vanish. */
 .on-sky {
   --focus: #ffffff;

@@ -279,6 +279,79 @@ const flows = [
       });
   }),
 
+  flow("speaking a workload", {}, async (page) => {
+    // A stand-in for the browser's recogniser: no microphone or speech service is involved.
+    await page.addInitScript(() => {
+      window.SpeechRecognition = class {
+        start() {
+          const heard = window.refuseMicrophone ? null : "we run a support bot on GPT-4o";
+          setTimeout(() => {
+            if (heard) this.onresult({ results: [[{ transcript: heard }]] });
+            else {
+              this.onerror({ error: "not-allowed" });
+              this.onend();
+            }
+          }, 50);
+        }
+        stop() {
+          this.onend();
+        }
+        abort() {}
+      };
+    });
+    await page.goto(`${BASE}/optimize`);
+    const describe = page.getByRole("button", { name: /^Describe it/ });
+    await page.getByRole("button", { name: /^Enter it/ }).waitFor();
+    if ((await describe.count()) === 0) {
+      console.log("SKIPPED speaking: this build has no AI_INTAKE_ENABLED and LLM_API_KEY");
+      return;
+    }
+    const sent = [];
+    page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
+    await describe.click();
+    const box = page.getByLabel("Describe your LLM usage");
+    await box.fill("Hello.");
+    const mic = page.getByRole("button", { name: "Start speaking" });
+    await mic.click();
+    const stop = page.getByRole("button", { name: "Stop", exact: true });
+    check("the button says it is on", (await stop.getAttribute("aria-pressed")) === "true");
+    await page.getByText("we run a support bot on GPT-4o").waitFor();
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/voice.jpg`, quality: 82, type: "jpeg" });
+    await stop.click();
+    await page.getByRole("button", { name: "Use text" }).click();
+    const typed = await box.inputValue();
+    check(
+      "spoken words join the typed ones",
+      typed === "Hello. we run a support bot on GPT-4o",
+      typed,
+    );
+    check("nothing is sent while speaking", sent.length === 0, sent.join(" "));
+    await page.evaluate(() => (window.refuseMicrophone = true));
+    await mic.click();
+    await page
+      .getByText("Your browser didn’t allow the microphone. You can type it instead.")
+      .waitFor();
+    check("a refused microphone is explained", true);
+  }),
+
+  flow("no speech recognition", {}, async (page) => {
+    await page.addInitScript(() => {
+      delete window.SpeechRecognition;
+      delete window.webkitSpeechRecognition;
+    });
+    await page.goto(`${BASE}/optimize`);
+    await page.getByRole("button", { name: /^Enter it/ }).waitFor();
+    const describe = page.getByRole("button", { name: /^Describe it/ });
+    if ((await describe.count()) === 0) return;
+    await describe.click();
+    await page.getByLabel("Describe your LLM usage").waitFor();
+    await page.waitForTimeout(300);
+    check(
+      "no microphone where the browser can't listen",
+      (await page.getByRole("button", { name: "Start speaking" }).count()) === 0,
+    );
+  }),
+
   flow("manual entry", {}, async (page) => {
     await page.goto(`${BASE}/optimize`);
     await page.getByRole("button", { name: /^Enter it/ }).click();
