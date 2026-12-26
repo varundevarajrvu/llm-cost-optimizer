@@ -4,7 +4,7 @@ A free, no-login LLM cost optimizer. Enter your workload or import a Langfuse or
 
 **Live:** https://llm-cost-optimizer-tau.vercel.app · **[See an example report](https://llm-cost-optimizer-tau.vercel.app/r/demo)**
 
-**Demo video:** [Watch the 3-minute walkthrough](VIDEO_URL)
+**Demo video:** [Watch the 3-minute walkthrough](https://llm-cost-optimizer-tau.vercel.app/demo.mp4)
 
 ![Landing page: a cloud over a golden hill and a small train, with the headline "Run AI for less, without guessing."](docs/screenshots/landing.jpg)
 
