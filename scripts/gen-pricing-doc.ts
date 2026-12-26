@@ -3,7 +3,7 @@
  * disagree. Run: npm run gen:pricing-doc
  */
 import { writeFileSync } from "node:fs";
-import { ENDPOINTS } from "../src/data/endpoints";
+import { ENDPOINTS, OTHER_ENDPOINTS } from "../src/data/endpoints";
 import { MODELS, PRICING_VERSION, PROVIDER_NAMES } from "../src/data/pricing";
 import { PROVIDERS, type ModelPricing } from "../src/engine/types";
 
@@ -66,7 +66,7 @@ const out: string[] = [
   "",
   "Where a provider does not publish a value, the note says so and states what the engine assumes instead.",
   "",
-  `These ${MODELS.length} models are the ones a plan can use. The site's /models page also lists ${ENDPOINTS.length} endpoints from other hosts (src/data/endpoints.ts) for comparison only, ${MODELS.length + ENDPOINTS.length} prices in all; those never enter a plan.`,
+  `These ${MODELS.length} models are the ones a plan can use. The site's /models page also lists ${OTHER_ENDPOINTS.length} endpoints from other hosts (src/data/endpoints.ts) for comparison only, ${MODELS.length + OTHER_ENDPOINTS.length} prices in all; those never enter a plan.`,
   "",
 ];
 
@@ -75,6 +75,28 @@ for (const p of PROVIDERS) {
   for (const m of MODELS.filter((x) => x.provider === p)) out.push(...modelLines(m));
   out.push("");
 }
+
+out.push(
+  "## Other hosts, for comparison only",
+  "",
+  "From src/data/endpoints.ts. Plans never use these. Batch is the host's published discount applied to its own price.",
+  "",
+);
+for (const e of ENDPOINTS) {
+  const name = `${e.model} on ${e.host}`;
+  const from = (url: string) => `${url} — checked ${e.checkedAt}`;
+  out.push(
+    `- ${name}: input ${usd(e.inputPer1M)} / output ${usd(e.outputPer1M)} per 1M tokens — ${from(e.sourceUrl)}`,
+    `- Prompt caching (${name}): ${e.cacheReadPer1M === undefined ? "not published" : `read ${usd(e.cacheReadPer1M)} per 1M tokens — ${from(e.sourceUrl)}`}`,
+  );
+  // Batch was only looked up for the models compared host by host.
+  if (e.batchSourceUrl)
+    out.push(
+      `- Batch (${name}): input ${usd(e.batchInputPer1M!)} / output ${usd(e.batchOutputPer1M!)} per 1M tokens${e.batchInputPer1M === e.inputPer1M ? " (no discount for this model)" : ""} — ${from(e.batchSourceUrl)}`,
+    );
+  else if (e.catalogId) out.push(`- Batch (${name}): not published`);
+}
+out.push("");
 
 writeFileSync("PRICING_SOURCES.md", out.join("\n"));
 console.log(`Wrote PRICING_SOURCES.md (${MODELS.length} models, version ${PRICING_VERSION})`);

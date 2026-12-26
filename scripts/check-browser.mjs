@@ -356,13 +356,27 @@ const flows = [
     await page.goto(`${BASE}/models`);
     await page.getByRole("table").first().waitFor();
     await page.getByPlaceholder("Search models or providers").fill("haiku");
-    const rows = await page.locator("tbody tr").count();
+    const list = page.getByRole("table", { name: "Model prices per million tokens" });
+    const rows = await list.locator("tbody tr").count();
     check("search narrows the list", rows > 0 && rows < 6, rows);
     await page.getByPlaceholder("Search models or providers").fill("");
     const boxes = page.locator("tbody input[type=checkbox]");
     for (let i = 0; i < 4; i++) await boxes.nth(i).check();
     check("compare stops at four", await boxes.nth(5).isDisabled());
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/models.jpg`, quality: 82, type: "jpeg" });
+    const hosts = page.getByRole("table", { name: /^GLM 5\.3/ });
+    check(
+      "one model is compared across four hosts",
+      (await hosts.getByRole("columnheader").count()) === 4,
+    );
+    check(
+      "a price nobody published says so",
+      await hosts.getByText("Not published").first().isVisible(),
+    );
+    if (SHOTS)
+      await page
+        .locator("section[aria-labelledby=hosts]")
+        .screenshot({ path: `${SHOTS}/hosts.jpg`, quality: 82, type: "jpeg" });
   }),
 
   flow("keyboard", {}, async (page) => {

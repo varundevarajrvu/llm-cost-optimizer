@@ -3,14 +3,16 @@
 import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
 import { HERO_WORKLOAD } from "@/content/examples";
-import { ENDPOINTS } from "@/data/endpoints";
+import { OTHER_ENDPOINTS } from "@/data/endpoints";
 import { MODELS, PROVIDER_NAMES } from "@/data/pricing";
 import { getTierPlacement } from "@/data/tiers";
 import { formatUsd } from "@/engine/money";
 import type { WorkloadLine } from "@/engine/types";
 import { formatDate, formatPrice } from "@/lib/format";
+import { HOST_MODELS } from "@/lib/host-prices";
 import { deserializeDrafts, STORAGE_KEY, validateDraft } from "@/lib/workload-draft";
 import { Card, cx, Select, TextInput } from "../ui";
+import { HostMatrix } from "./HostMatrix";
 
 interface Row {
   key: string;
@@ -53,7 +55,7 @@ const ROWS: Row[] = [
     sourceUrl: m.sourceUrl,
     checkedAt: m.checkedAt,
   })),
-  ...ENDPOINTS.map((e): Row => ({
+  ...OTHER_ENDPOINTS.map((e): Row => ({
     key: `${e.host}/${e.model}`,
     name: e.model,
     host: e.host,
@@ -61,6 +63,7 @@ const ROWS: Row[] = [
     output: e.outputPer1M,
     cached: e.cacheReadPer1M,
     context: e.contextWindow,
+    batch: e.batchInputPer1M && Math.round((1 - e.batchInputPer1M / e.inputPer1M) * 100) / 100,
     status: "current",
     tools: null,
     used: false,
@@ -361,6 +364,26 @@ export function ModelsTable() {
         or batch, so rows compare fairly. The index is Artificial Analysis’s general score, not a
         test of your task.
       </p>
+
+      <section aria-labelledby="hosts" className="mt-10">
+        <h2 id="hosts" className="font-display scroll-mt-24 text-3xl">
+          One model, several hosts
+        </h2>
+        <p className="mt-2 mb-8 max-w-[65ch] text-muted">
+          Open models are sold by more than one company. Here are two of them, side by side. Plans
+          don’t use these prices.
+        </p>
+        <div className="flex flex-col gap-12">
+          {HOST_MODELS.map((m) => (
+            <HostMatrix
+              key={m.modelId}
+              model={m}
+              lines={lines}
+              workload={mine ? "Your workload" : "Sample workload"}
+            />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

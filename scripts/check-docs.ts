@@ -4,6 +4,7 @@
  * (run that before submitting): npm run check-docs -- --strict
  */
 import { existsSync, readFileSync } from "node:fs";
+import { ENDPOINTS } from "../src/data/endpoints";
 import { MAX_PRICE_AGE_DAYS, staleRows } from "../src/data/freshness";
 import { MODELS } from "../src/data/pricing";
 
@@ -88,6 +89,16 @@ for (const [doc, isEntry] of COVERAGE) {
   if (missing.length > 0) {
     errors.push(`${doc} is missing ${missing.join(", ")} (run npm run gen:docs)`);
   }
+}
+
+const priceDoc = existsSync("PRICING_SOURCES.md") ? readFileSync("PRICING_SOURCES.md", "utf8") : "";
+for (const e of ENDPOINTS) {
+  if (
+    !priceDoc.includes(
+      `- ${e.model} on ${e.host}: input $${e.inputPer1M} / output $${e.outputPer1M} `,
+    )
+  )
+    errors.push(`PRICING_SOURCES.md is missing ${e.model} on ${e.host} (run npm run gen:docs)`);
 }
 
 // BUILD_LOG entries must use the exact heading and field format.

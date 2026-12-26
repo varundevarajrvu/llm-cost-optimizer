@@ -11,7 +11,9 @@ import {
 } from "@/engine/plan";
 import { actionsFor, breakEvenText, rankActions, REDO_LABEL } from "@/lib/actions";
 import { dataLocationNote } from "@/lib/data-location";
+import { HOST_MODELS } from "@/lib/host-prices";
 import { planHeadline, planUsd as usd } from "@/lib/plan-headline";
+import { HostMatrix } from "../models/HostMatrix";
 import { TopModels, TopModelsIntro } from "../results/TopModels";
 import { Button, Card, cx, Field, NumberInput } from "../ui";
 import { ActionRow } from "./ActionRow";
@@ -446,6 +448,19 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
         <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
         <TopModelsIntro />
         <TopModels lines={plan.lines.map((l) => l.result)} />
+        {HOST_MODELS.map((m) => {
+          const mine = plan.lines.filter((l) => l.line.modelId === m.modelId).map((l) => l.line);
+          return (
+            mine.length > 0 && (
+              <div key={m.modelId} className="mt-8 border-t border-line pt-6">
+                <h3 className="font-display mb-3 text-xl">
+                  You use {m.name}. Other hosts sell it too
+                </h3>
+                <HostMatrix model={m} lines={mine} workload="Your workload" />
+              </div>
+            )
+          );
+        })}
       </Card>
 
       <ExportBar

@@ -7,7 +7,7 @@ import { Header } from "@/components/site/Header";
 import { Waterfall } from "@/components/workspace/Waterfall";
 import { HERO_WORKLOAD } from "@/content/examples";
 import { FAQ, SOCIAL_PROOF } from "@/content/landing";
-import { ENDPOINTS } from "@/data/endpoints";
+import { OTHER_ENDPOINTS } from "@/data/endpoints";
 import { MODELS, PRICING_VERSION } from "@/data/pricing";
 import { formatUsd } from "@/engine/money";
 import { buildPlan, type ModelChoice, NO_CHANGES } from "@/engine/plan";
@@ -74,7 +74,7 @@ const SCENARIOS: HeroScenario[] = [
 const FACTS = [
   [
     `${MODELS.length} models`,
-    `to plan with, and ${ENDPOINTS.length} more prices to compare. Checked ${formatDate(PRICING_VERSION)}`,
+    `to plan with, and ${OTHER_ENDPOINTS.length} more prices to compare. Checked ${formatDate(PRICING_VERSION)}`,
   ],
   ["Adds up", "every saving is recalculated on what the last one left"],
   ["Stays with you", "calculations, files and prompts are handled in your browser"],

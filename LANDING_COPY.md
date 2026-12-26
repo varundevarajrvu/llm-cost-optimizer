@@ -16,7 +16,7 @@ What the live landing page says (source: `src/app/page.tsx`, `src/content/landin
 
 ## Three facts
 
-- **27 models:** to plan with, and 22 more prices to compare. Checked 24 Dec 2026
+- **27 models:** to plan with, and 24 more prices to compare. Checked 24 Dec 2026
 - **Adds up:** every saving is recalculated on what the last one left
 - **Stays with you:** calculations, files and prompts are handled in your browser
 

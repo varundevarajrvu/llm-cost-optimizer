@@ -23,7 +23,7 @@ The cloud's volume is the monthly bill and the train drops wagons as it falls, u
 - **Top three models** for each workload, with price, quality tier and trade-offs.
 - **After the results:** email yourself the report. Above $1,000 a month of savings there's an offer of a Meterline call; under $50 it says you're already lean and offers price-drop alerts.
 - **Labs:** prompt trimming with a line-by-line diff, exact-repeat counting, and a GPU break-even. Each sits next to a recorded run of the real tool.
-- **Models:** 49 prices, sorted by your workload, each with its source and date: the 27 models a plan can use, plus 22 endpoints from other hosts for comparison only.
+- **Models:** 51 prices, sorted by your workload, each with its source and date: the 27 models a plan can use, plus 24 endpoints from other hosts for comparison only.
 
 | Tool      | How it's used                                                                               |
 | --------- | ------------------------------------------------------------------------------------------- |
@@ -83,7 +83,7 @@ Push to `main`: Vercel builds and deploys automatically (the GitHub repo is conn
 - `src/data/pricing.ts`: every price, with source URL and checked date (single source of truth)
 - `src/data/tiers.ts`: quality tier per model per task type
 - `src/data/assumptions.ts`: every non-price number the engine uses, with the reason
-- `src/data/endpoints.ts`: Fireworks, Together, DeepInfra and Hyperbolic prices, for comparison only
+- `src/data/endpoints.ts`: Groq, Fireworks, Together, DeepInfra and Hyperbolic prices, for comparison only
 - `src/engine/`: pure, deterministic cost engine (no I/O, no AI); `plan.ts` builds the savings plan
 - `src/lib/`: usage import, prompt trimming, exact-repeat cache, actions, exports
 - `src/components/scene/`: the three.js landing scene and its still-image fallback
