@@ -191,7 +191,7 @@ const flows = [
     await page.getByRole("heading", { name: /^Pay / }).waitFor();
     await page.getByRole("button", { name: /Same provider/ }).click();
     const text = await page.locator("main").innerText();
-    check("annual saving is a headline", /Saves \$7,885 a year/.test(text));
+    check("annual saving is a headline", /Saved a year\s+\$7,885/.test(text));
     check("every lever has its own row", /Cheaper model/.test(text) && /Routing/.test(text));
     check(
       "committed capacity is after the total",

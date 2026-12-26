@@ -14,6 +14,7 @@ import { dataLocationNote } from "@/lib/data-location";
 import { HOST_MODELS } from "@/lib/host-prices";
 import { planHeadline, planUsd as usd } from "@/lib/plan-headline";
 import { HostMatrix } from "../models/HostMatrix";
+import { StatRow } from "../results/StatRow";
 import { TopModels, TopModelsIntro } from "../results/TopModels";
 import { Button, Card, cx, Field, NumberInput } from "../ui";
 import { ActionRow } from "./ActionRow";
@@ -182,19 +183,15 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
         <h2 className="font-display text-4xl sm:text-5xl" aria-live="polite">
           {headline.title}
         </h2>
-        {plan.savedMicros > 0 && (
-          <p className="num font-display mt-2 text-3xl text-save sm:text-4xl">
-            Saves {formatUsd(plan.savedMicros * 12, { cents: false })} a year
-          </p>
-        )}
-        <p className="mt-3 max-w-[70ch] text-lg text-muted">
+        <StatRow currentMicros={plan.currentMicros} plannedMicros={plan.plannedMicros} />
+        <p className="mt-5 max-w-[70ch] text-lg text-muted">
           {plan.savedMicros > 0 && (
             <>
-              That is{" "}
+              That saves{" "}
               <strong className="num font-semibold text-save">
                 {usd(plan.savedMicros)} a month
               </strong>
-              , if volume and prices hold.{" "}
+              .{" "}
             </>
           )}
           {headline.note && `${headline.note} `}

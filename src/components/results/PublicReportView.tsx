@@ -11,6 +11,7 @@ import { Card } from "../ui";
 import { Waterfall } from "../workspace/Waterfall";
 import { PriceAgeNote } from "./PriceAgeNote";
 import { ShareBar } from "./ShareBar";
+import { StatRow } from "./StatRow";
 import { TopModels, TopModelsIntro } from "./TopModels";
 
 const int = (n: number) => n.toLocaleString("en-US");
@@ -30,12 +31,8 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
               ? `${formatUsd(totals.currentMicros)} a month, with room to test`
               : `${formatUsd(totals.currentMicros)} a month, already lean`}
         </h1>
-        {best.savingsMicros > 0 && (
-          <p className="num font-display mt-2 text-3xl text-save sm:text-4xl">
-            Saves {formatUsd(best.savingsMicros * 12, { cents: false })} a year
-          </p>
-        )}
-        <p className="mt-3 max-w-[65ch] text-lg text-muted">
+        <StatRow currentMicros={totals.currentMicros} plannedMicros={best.monthlyMicros} />
+        <p className="mt-5 max-w-[65ch] text-lg text-muted">
           {isExample
             ? `An example: a support bot and nightly ticket tagging, at prices checked ${formatDate(report.pricingVersion)}.`
             : `Created ${formatDate(report.createdAt)} with prices checked ${formatDate(report.pricingVersion)}. It keeps those prices.`}{" "}
