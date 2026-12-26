@@ -154,14 +154,14 @@ export function Hero({ scenarios, title }: { scenarios: HeroScenario[]; title: s
         <div className="mt-7 flex flex-wrap items-center gap-2 sm:gap-3">
           <Link
             href="/optimize"
-            className="inline-flex min-h-12 items-center rounded-control bg-gold px-4 font-semibold sm:px-6 text-ink hover:bg-gold-hover"
+            className="lift inline-flex min-h-12 items-center rounded-control bg-gold px-4 font-semibold sm:px-6 text-ink hover:bg-gold-hover"
           >
             Start optimizing
           </Link>
           <Link
             href="/optimize?start=sample"
             // Its own dark background: on short windows the grass, not the sky, is behind it.
-            className="inline-flex min-h-12 items-center rounded-control bg-[#0b2c5c] px-3 font-medium text-white hover:bg-[#123d7a] sm:px-6"
+            className="lift inline-flex min-h-12 items-center rounded-control bg-[#0b2c5c] px-3 font-medium text-white hover:bg-[#123d7a] sm:px-6"
           >
             See an example plan
           </Link>

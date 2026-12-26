@@ -281,3 +281,29 @@ The site was rebuilt around one job: enter or import a workload, get a plan you 
 - **Found on the way:** the email quoted the riskiest scenario ($12,125 a year) and linked to a page that said $7,885. Both now use the same-provider figure.
 - **Checked:** both forms were run against the dev server with the in-memory store and no email key. Real delivery through Resend was not tested again.
 - **Not done:** sending the alert when a price changes. Signups are stored; the send is manual.
+
+## 26 Dec: polish pass
+
+- **Top three models:** the list never broke the quality bar, but "one tier lower" (than today's model) sat under "each meets the quality bar" and read like it did. The text now follows the engine's own rules. Nothing about the choice changed.
+- **Headline:** with nothing switched on, the plan leads with what the best scenario would save. Under $50 it still says the setup is lean.
+- **Host prices:** read from each host's own pages. Groq's pricing page has no prices any more, so its model page is used; that page rounds cached input to $0.17 and the caching page says 50% off, so the table says $0.165. Together AI and Hyperbolic don't list GPT-OSS 120B, Groq doesn't list GLM 5.3, and Hyperbolic doesn't publish a batch price. DeepInfra and Fireworks publish batch as a percentage off, so those prices are worked out from it.
+- **Voice input:** the site's own `Permissions-Policy` header blocked the microphone, so this would have failed for everyone. It now allows this site only.
+- **Shared text** quotes the public report's saving, not the switches you have on, because the link opens the public report.
+- **How it adds up** moved from a narrow column to full width, to make room for the numbers and the side index. The what-if card stays in view instead and shows the plan's total.
+- **Print:** sections that fade in on scroll would have printed blank, so print always shows them.
+
+Lighthouse mobile, local production build, three runs each, medians, same machine:
+
+| Page                    | Performance before | Performance after |
+| ----------------------- | ------------------ | ----------------- |
+| Landing, WebGL off      | 100                | 100               |
+| Landing, WebGL on       | 67                 | 68                |
+| Optimize, with a sample | 84                 | 85                |
+| Models                  | 97                 | 97                |
+| Example report          | 97                 | 89                |
+
+- Accessibility and Best Practices are 100 on every page, before and after.
+- **Landing with WebGL on** is under the target of 85 before and after. This machine has no GPU, so the scene is drawn on the processor and blocks the page for the whole test. It hasn't been measured on a real phone or GPU.
+- **Example report:** single runs land near 90 or near 99, before and after, depending on when the first paragraph is painted. After the change more of them land near 90.
+- **Optimize** first fell to 83 with the new motion code. Loading the workload form only when its tab is open brought it to 85, which leaves no room to spare.
+- **Not tested:** a real microphone or speech service, Safari and Firefox, and the share buttons opening each app on a phone.

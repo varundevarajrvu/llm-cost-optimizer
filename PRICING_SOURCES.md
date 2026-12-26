@@ -6,7 +6,7 @@ Pricing version: **2026-12-24**. All prices in USD per 1M tokens, standard (non-
 
 Where a provider does not publish a value, the note says so and states what the engine assumes instead.
 
-These 27 models are the ones a plan can use. The site's /models page also lists 22 endpoints from other hosts (src/data/endpoints.ts) for comparison only, 49 prices in all; those never enter a plan.
+These 27 models are the ones a plan can use. The site's /models page also lists 24 endpoints from other hosts (src/data/endpoints.ts) for comparison only, 51 prices in all; those never enter a plan.
 
 ## OpenAI
 
@@ -139,3 +139,67 @@ These 27 models are the ones a plan can use. The site's /models page also lists 
 - Prompt caching (Qwen/Qwen3.5-9B): not available
 - Batch (Qwen/Qwen3.5-9B): not available
   - Note: No cached-input price listed, so caching is treated as unavailable.
+
+## Other hosts, for comparison only
+
+From src/data/endpoints.ts. Plans never use these. Batch is the host's published discount applied to its own price.
+
+- GPT-OSS 120B on Groq: input $0.33 / output $0.71 per 1M tokens — https://console.groq.com/docs/model/openai/gpt-oss-120b — checked 2026-12-26
+- Prompt caching (GPT-OSS 120B on Groq): read $0.165 per 1M tokens — https://console.groq.com/docs/model/openai/gpt-oss-120b — checked 2026-12-26
+- Batch (GPT-OSS 120B on Groq): input $0.165 / output $0.355 per 1M tokens — https://console.groq.com/docs/batch — checked 2026-12-26
+- GPT-OSS 120B on DeepInfra: input $0.037 / output $0.17 per 1M tokens — https://deepinfra.com/openai/gpt-oss-120b — checked 2026-12-26
+- Prompt caching (GPT-OSS 120B on DeepInfra): read $0.019 per 1M tokens — https://deepinfra.com/openai/gpt-oss-120b — checked 2026-12-26
+- Batch (GPT-OSS 120B on DeepInfra): input $0.0296 / output $0.136 per 1M tokens — https://docs.deepinfra.com/batch — checked 2026-12-26
+- GPT-OSS 120B on Fireworks: input $0.15 / output $0.6 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-26
+- Prompt caching (GPT-OSS 120B on Fireworks): read $0.015 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-26
+- Batch (GPT-OSS 120B on Fireworks): input $0.075 / output $0.3 per 1M tokens — https://docs.fireworks.ai/guides/batch-inference — checked 2026-12-26
+- GLM 5.3 on DeepInfra: input $0.5625 / output $2.5 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-26
+- Prompt caching (GLM 5.3 on DeepInfra): read $0.125 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-26
+- Batch (GLM 5.3 on DeepInfra): input $0.45 / output $2 per 1M tokens — https://docs.deepinfra.com/batch — checked 2026-12-26
+- GLM 5.3 on Fireworks: input $1.4 / output $4.4 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-26
+- Prompt caching (GLM 5.3 on Fireworks): read $0.26 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-26
+- Batch (GLM 5.3 on Fireworks): input $0.7 / output $2.2 per 1M tokens — https://docs.fireworks.ai/guides/batch-inference — checked 2026-12-26
+- GLM 5.3 on Together AI: input $1.26 / output $3.96 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-26
+- Prompt caching (GLM 5.3 on Together AI): read $0.234 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-26
+- Batch (GLM 5.3 on Together AI): input $1.26 / output $3.96 per 1M tokens (no discount for this model) — https://docs.together.ai/docs/batch-inference — checked 2026-12-26
+- GLM 5.3 on Hyperbolic: input $1.4 / output $4.4 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-26
+- Prompt caching (GLM 5.3 on Hyperbolic): read $0.26 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-26
+- Batch (GLM 5.3 on Hyperbolic): not published
+- DeepSeek V4.1 Flash 1214 on DeepInfra: input $0.098 / output $0.294 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Prompt caching (DeepSeek V4.1 Flash 1214 on DeepInfra): read $0.0029 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- DeepSeek V4 Pro 0813 on DeepInfra: input $1.3 / output $2.6 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Prompt caching (DeepSeek V4 Pro 0813 on DeepInfra): read $0.1 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- DeepSeek V4 Flash 0731 on DeepInfra: input $0.06 / output $0.18 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Prompt caching (DeepSeek V4 Flash 0731 on DeepInfra): read $0.015 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- GLM 5.4 on DeepInfra: input $1.19 / output $3.74 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Prompt caching (GLM 5.4 on DeepInfra): read $0.221 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- GLM 5.3 Flash on DeepInfra: input $0.15 / output $0.5 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Prompt caching (GLM 5.3 Flash on DeepInfra): read $0.03 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Kimi K3 on DeepInfra: input $2.85 / output $14.25 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Prompt caching (Kimi K3 on DeepInfra): read $0.285 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Qwen3.8 Flash on DeepInfra: input $0.113 / output $0.382 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Prompt caching (Qwen3.8 Flash on DeepInfra): read $0.0141 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Qwen3.5 9B on DeepInfra: input $0.1 / output $0.15 per 1M tokens — https://deepinfra.com/pricing — checked 2026-12-25
+- Prompt caching (Qwen3.5 9B on DeepInfra): not published
+- GLM 5.3 Flash on Fireworks: input $0.15 / output $0.5 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-25
+- Prompt caching (GLM 5.3 Flash on Fireworks): read $0.03 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-25
+- DeepSeek V4.1 Flash 1214 on Fireworks: input $0.15 / output $0.6 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-25
+- Prompt caching (DeepSeek V4.1 Flash 1214 on Fireworks): read $0.003 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-25
+- Kimi K3.1 Pro on Fireworks: input $2 / output $10 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-25
+- Prompt caching (Kimi K3.1 Pro on Fireworks): read $0.2 per 1M tokens — https://fireworks.ai/pricing — checked 2026-12-25
+- GLM 5.3 Flash on Together AI: input $0.15 / output $0.5 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-25
+- Prompt caching (GLM 5.3 Flash on Together AI): read $0.03 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-25
+- DeepSeek V4.1 Flash 1214 on Together AI: input $0.24 / output $0.96 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-25
+- Prompt caching (DeepSeek V4.1 Flash 1214 on Together AI): read $0.0048 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-25
+- GLM 5.3 Flash on Hyperbolic: input $0.12 / output $0.4 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- Prompt caching (GLM 5.3 Flash on Hyperbolic): read $0.024 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- Kimi K3 on Hyperbolic: input $3 / output $15 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- Prompt caching (Kimi K3 on Hyperbolic): read $0.3 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- MiMo V2.6 Flash on Hyperbolic: input $0.14 / output $0.28 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- Prompt caching (MiMo V2.6 Flash on Hyperbolic): read $0.0028 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- Nemotron 3 Ultra on Hyperbolic: input $0.5 / output $2.2 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- Prompt caching (Nemotron 3 Ultra on Hyperbolic): read $0.1 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- DeepSeek V4 Flash 0731 on Hyperbolic: input $0.06 / output $0.18 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- Prompt caching (DeepSeek V4 Flash 0731 on Hyperbolic): read $0.015 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- MiniMax M3 on Hyperbolic: input $0.3 / output $1.2 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25
+- Prompt caching (MiniMax M3 on Hyperbolic): read $0.06 per 1M tokens — https://www.hyperbolic.ai/inference — checked 2026-12-25

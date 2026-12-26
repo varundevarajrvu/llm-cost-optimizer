@@ -6,17 +6,22 @@ import {
   buildPlan,
   type LinePlan,
   NO_WHAT_IF,
-  type Plan,
   type PlanSettings,
   type WhatIf,
 } from "@/engine/plan";
 import { actionsFor, breakEvenText, rankActions, REDO_LABEL } from "@/lib/actions";
 import { dataLocationNote } from "@/lib/data-location";
-import { TopModels } from "../results/TopModels";
+import { HOST_MODELS } from "@/lib/host-prices";
+import { planHeadline, planUsd as usd } from "@/lib/plan-headline";
+import { HostMatrix } from "../models/HostMatrix";
+import { StatRow } from "../results/StatRow";
+import { Reveal } from "../Reveal";
+import { TopModels, TopModelsIntro } from "../results/TopModels";
 import { Button, Card, cx, Field, NumberInput } from "../ui";
 import { ActionRow } from "./ActionRow";
 import { ExportBar } from "./ExportBar";
 import { NextStep } from "./NextStep";
+import { StepIndex } from "./StepIndex";
 import { SCENARIO_LEVERS, scenarioOf, type Workspace } from "./state";
 import { Waterfall } from "./Waterfall";
 
@@ -33,8 +38,6 @@ const SCENARIOS = [
     body: "Needs your own testing",
   },
 ] as const;
-
-const usd = (n: number) => formatUsd(n, { cents: Math.abs(n) < 1e9 });
 
 function Slider({
   label,
@@ -71,17 +74,6 @@ function Slider({
       />
     </label>
   );
-}
-
-function headline(plan: Plan): string {
-  if (plan.savedMicros > 0) {
-    // Same precision on both sides; cents only when whole dollars would hide the change.
-    const cents = plan.plannedMicros < 100e6 || plan.savedMicros < 1e6;
-    const show = (n: number) => formatUsd(n, { cents });
-    return `Pay ${show(plan.plannedMicros)} instead of ${show(plan.currentMicros)}`;
-  }
-  if (plan.savedMicros < 0) return `This plan costs ${usd(-plan.savedMicros)} more than today`;
-  return `Stay at ${usd(plan.currentMicros)} a month`;
 }
 
 /** What to know about a line's model change, under it, so it is printed with the plan. */
@@ -141,6 +133,8 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
     ...buckets.map((b) => plan.currentMicros - b.monthly),
   );
 
+  const headline = planHeadline(plan, bestMicros);
+
   const actions = rankActions(
     plan.lines.flatMap((l) => actionsFor(l.result, l.line, l.levers, ws.settings)),
   );
@@ -189,27 +183,24 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="font-display text-4xl sm:text-5xl" aria-live="polite">
-          {headline(plan)}
+          {headline.title}
         </h2>
-        {plan.savedMicros > 0 && (
-          <p className="num font-display mt-2 text-3xl text-save sm:text-4xl">
-            Saves {formatUsd(plan.savedMicros * 12, { cents: false })} a year
-          </p>
-        )}
-        <p className="mt-3 max-w-[70ch] text-lg text-muted">
+        <StatRow
+          key={scenario}
+          currentMicros={plan.currentMicros}
+          plannedMicros={plan.plannedMicros}
+        />
+        <p className="mt-5 max-w-[70ch] text-lg text-muted">
           {plan.savedMicros > 0 && (
             <>
-              That is{" "}
+              That saves{" "}
               <strong className="num font-semibold text-save">
                 {usd(plan.savedMicros)} a month
               </strong>
-              , if volume and prices hold.{" "}
+              .{" "}
             </>
           )}
-          {plan.savedMicros === 0 &&
-            (actions.some((a) => a.aloneMicros > 0)
-              ? "Nothing is switched on. The changes below would lower it."
-              : "At today’s prices we found nothing cheaper that meets your quality bar. No change needed.")}
+          {headline.note && `${headline.note} `}
           {changed > 0 &&
             (tested === changed
               ? "The model changes passed your own tests."
@@ -237,7 +228,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
             aria-pressed={scenario === s.id}
             onClick={() => ws.setAll(pick(s.id))}
             className={cx(
-              "flex items-center justify-between gap-3 rounded-control border bg-surface px-4 py-3 text-left sm:flex-col sm:items-start",
+              "lift flex items-center justify-between gap-3 rounded-control border bg-surface px-4 py-3 text-left sm:flex-col sm:items-start",
               scenario === s.id
                 ? "border-accent ring-1 ring-accent"
                 : "border-line hover:border-accent/60",
@@ -255,7 +246,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
         ))}
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[auto_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Card className="p-5 sm:p-6">
           <h2 className="font-display text-2xl">What to do this week</h2>
           <p className="mt-1 text-[15px] text-muted">
@@ -300,15 +291,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
           </div>
         </Card>
 
-        <Card className="p-5 sm:p-6 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <h2 className="font-display mb-2 text-2xl">How it adds up</h2>
-          <Waterfall plan={plan} />
-          <p className="mt-3 text-sm text-muted">
-            Applied in this order, each on what the last one left. That is why a saving here can be
-            smaller than on its own. The Meterline line is an assumption, never part of your saving.
-          </p>
-        </Card>
-        <Card className="no-print p-5 sm:p-6">
+        <Card className="no-print p-5 sm:p-6 lg:sticky lg:top-24">
           <div className="flex items-baseline justify-between">
             <h2 className="font-display text-2xl">What if</h2>
             {scaled && (
@@ -321,7 +304,12 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
               </button>
             )}
           </div>
-          <div className="mt-3 flex flex-col gap-3">
+          {/* Stays in sight while you flip the switches beside it. */}
+          <p className="num mt-1 text-[15px] text-muted">
+            This plan: <strong className="font-semibold text-ink">{usd(plan.plannedMicros)}</strong>{" "}
+            a month, {usd(plan.currentMicros)} today
+          </p>
+          <div className="mt-4 flex flex-col gap-3">
             <Slider
               label="Volume"
               value={whatIf.volumePct}
@@ -368,109 +356,143 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
         </Card>
       </div>
 
-      {sharingEnabled && <NextStep plan={plan} bestMicros={bestMicros} lines={ws.lines} />}
+      <Reveal>
+        <Card className="p-5 sm:p-6">
+          <h2 className="font-display text-2xl">How it adds up</h2>
+          <p className="mt-1 max-w-[75ch] text-[15px] text-muted">
+            Applied in this order, each on what the last one left. That is why a saving here can be
+            smaller than on its own. The Meterline line is an assumption, never part of your saving.
+          </p>
+          <div className="mt-4 grid gap-10 lg:grid-cols-[170px_minmax(0,1fr)]">
+            <StepIndex />
+            <Waterfall plan={plan} numbered />
+          </div>
+        </Card>
+      </Reveal>
 
-      <Card className="p-5 sm:p-6">
-        <h2 className="font-display text-2xl">By workload</h2>
-        <div className="mt-3 relative overflow-x-auto">
-          <table className="num w-full min-w-[720px] text-[15px]">
-            <caption className="sr-only">Today and planned cost for each workload</caption>
-            <thead className="border-b border-line text-left text-sm text-muted">
-              <tr>
-                {[
-                  "Workload",
-                  "Today",
-                  "With this plan",
-                  "Saves",
-                  "Cost per 1,000 requests",
-                  "Per good answer",
-                ].map((h, i) => (
-                  <th
-                    key={h}
-                    scope="col"
-                    className={cx("py-2 pl-4 font-medium first:pl-0", i > 0 && "text-right")}
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {plan.lines.map((l) => {
-                const saved = l.currentMicros - l.plannedMicros;
-                return (
-                  <tr key={l.line.id} className="border-b border-line/70 align-top last:border-0">
-                    <th scope="row" className="py-3 text-left font-medium">
-                      {l.line.label}
-                      <span className="block text-sm font-normal text-muted">
-                        {findModel(DEFAULT_CATALOG, l.line.modelId).displayName}
-                        {l.strategy.kind !== "keep" &&
-                          ` → ${l.strategy.slices
-                            .map((s) =>
-                              l.strategy.kind === "route"
-                                ? `${Math.round(s.share * 100)}% ${findModel(DEFAULT_CATALOG, s.modelId).displayName}`
-                                : findModel(DEFAULT_CATALOG, s.modelId).displayName,
-                            )
-                            .join(" + ")}`}
-                      </span>
-                      <ModelChangeNotes plan={l} settings={ws.settings} />
-                      {l.result.warnings.map((w) => (
-                        <span
-                          key={w}
-                          className="mt-1 block max-w-[52ch] text-sm font-normal text-warn"
-                        >
-                          {w}
-                        </span>
-                      ))}
-                    </th>
-                    <td className="py-3 pl-4 text-right">
-                      {formatUsd(l.currentMicros, { cents: true })}
-                    </td>
-                    <td className="py-3 pl-4 text-right">
-                      {formatUsd(l.plannedMicros, { cents: true })}
-                    </td>
-                    <td
-                      className={cx(
-                        "py-3 pl-4 text-right",
-                        saved > 0 && "text-save",
-                        saved < 0 && "text-danger",
-                      )}
+      {sharingEnabled && (
+        <Reveal className="flex flex-col gap-6">
+          <NextStep plan={plan} bestMicros={bestMicros} lines={ws.lines} />
+        </Reveal>
+      )}
+
+      <Reveal>
+        <Card className="p-5 sm:p-6">
+          <h2 className="font-display text-2xl">By workload</h2>
+          <div className="mt-3 relative overflow-x-auto">
+            <table className="num w-full min-w-[720px] text-[15px]">
+              <caption className="sr-only">Today and planned cost for each workload</caption>
+              <thead className="border-b border-line text-left text-sm text-muted">
+                <tr>
+                  {[
+                    "Workload",
+                    "Today",
+                    "With this plan",
+                    "Saves",
+                    "Cost per 1,000 requests",
+                    "Per good answer",
+                  ].map((h, i) => (
+                    <th
+                      key={h}
+                      scope="col"
+                      className={cx("py-2 pl-4 font-medium first:pl-0", i > 0 && "text-right")}
                     >
-                      {formatUsd(saved, { cents: true })}
-                    </td>
-                    <td className="py-3 pl-4 text-right">
-                      {formatUsd((l.plannedMicros / l.line.requestsPerMonth) * 1000, {
-                        cents: true,
-                      })}
-                    </td>
-                    <td className="py-3 pl-4 text-right text-muted">
-                      {l.costPerSuccess?.planned !== undefined
-                        ? `$${(l.costPerSuccess.planned / 1e6).toPrecision(3)}`
-                        : "Not tested"}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {plan.lines.map((l) => {
+                  const saved = l.currentMicros - l.plannedMicros;
+                  return (
+                    <tr key={l.line.id} className="border-b border-line/70 align-top last:border-0">
+                      <th scope="row" className="py-3 text-left font-medium">
+                        {l.line.label}
+                        <span className="block text-sm font-normal text-muted">
+                          {findModel(DEFAULT_CATALOG, l.line.modelId).displayName}
+                          {l.strategy.kind !== "keep" &&
+                            ` → ${l.strategy.slices
+                              .map((s) =>
+                                l.strategy.kind === "route"
+                                  ? `${Math.round(s.share * 100)}% ${findModel(DEFAULT_CATALOG, s.modelId).displayName}`
+                                  : findModel(DEFAULT_CATALOG, s.modelId).displayName,
+                              )
+                              .join(" + ")}`}
+                        </span>
+                        <ModelChangeNotes plan={l} settings={ws.settings} />
+                        {l.result.warnings.map((w) => (
+                          <span
+                            key={w}
+                            className="mt-1 block max-w-[52ch] text-sm font-normal text-warn"
+                          >
+                            {w}
+                          </span>
+                        ))}
+                      </th>
+                      <td className="py-3 pl-4 text-right">
+                        {formatUsd(l.currentMicros, { cents: true })}
+                      </td>
+                      <td className="py-3 pl-4 text-right">
+                        {formatUsd(l.plannedMicros, { cents: true })}
+                      </td>
+                      <td
+                        className={cx(
+                          "py-3 pl-4 text-right",
+                          saved > 0 && "text-save",
+                          saved < 0 && "text-danger",
+                        )}
+                      >
+                        {formatUsd(saved, { cents: true })}
+                      </td>
+                      <td className="py-3 pl-4 text-right">
+                        {formatUsd((l.plannedMicros / l.line.requestsPerMonth) * 1000, {
+                          cents: true,
+                        })}
+                      </td>
+                      <td className="py-3 pl-4 text-right text-muted">
+                        {l.costPerSuccess?.planned !== undefined
+                          ? `$${(l.costPerSuccess.planned / 1e6).toPrecision(3)}`
+                          : "Not tested"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </Reveal>
 
-      <Card className="p-5 sm:p-6">
-        <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
-        <p className="mt-1 mb-5 max-w-[75ch] text-[15px] text-muted">
-          Each meets the quality bar you set. Costs are for the whole workload, with caching and
-          batch where they help. We haven’t tested any of them on your prompts.
-        </p>
-        <TopModels lines={plan.lines.map((l) => l.result)} />
-      </Card>
+      <Reveal>
+        <Card className="p-5 sm:p-6">
+          <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
+          <TopModelsIntro />
+          <TopModels lines={plan.lines.map((l) => l.result)} />
+          {HOST_MODELS.map((m) => {
+            const mine = plan.lines.filter((l) => l.line.modelId === m.modelId).map((l) => l.line);
+            return (
+              mine.length > 0 && (
+                <div key={m.modelId} className="mt-8 border-t border-line pt-6">
+                  <h3 className="font-display mb-3 text-xl">
+                    You use {m.name}. Other hosts sell it too
+                  </h3>
+                  <HostMatrix model={m} lines={mine} workload="Your workload" />
+                </div>
+              )
+            );
+          })}
+        </Card>
+      </Reveal>
 
-      <ExportBar
-        plan={plan}
-        settings={ws.settings}
-        lines={ws.lines}
-        sharingEnabled={sharingEnabled}
-      />
+      <Reveal>
+        <ExportBar
+          plan={plan}
+          settings={ws.settings}
+          lines={ws.lines}
+          sharingEnabled={sharingEnabled}
+        />
+      </Reveal>
     </div>
   );
 }

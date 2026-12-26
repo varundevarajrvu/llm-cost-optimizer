@@ -9,9 +9,11 @@ import type { PublicReport } from "@/server/reports";
 import { QUALITY_LABEL, TASK_LABEL } from "../calculator/labels";
 import { Card } from "../ui";
 import { Waterfall } from "../workspace/Waterfall";
+import { Reveal } from "../Reveal";
 import { PriceAgeNote } from "./PriceAgeNote";
 import { ShareBar } from "./ShareBar";
-import { TopModels } from "./TopModels";
+import { StatRow } from "./StatRow";
+import { TopModels, TopModelsIntro } from "./TopModels";
 
 const int = (n: number) => n.toLocaleString("en-US");
 
@@ -30,12 +32,8 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
               ? `${formatUsd(totals.currentMicros)} a month, with room to test`
               : `${formatUsd(totals.currentMicros)} a month, already lean`}
         </h1>
-        {best.savingsMicros > 0 && (
-          <p className="num font-display mt-2 text-3xl text-save sm:text-4xl">
-            Saves {formatUsd(best.savingsMicros * 12, { cents: false })} a year
-          </p>
-        )}
-        <p className="mt-3 max-w-[65ch] text-lg text-muted">
+        <StatRow currentMicros={totals.currentMicros} plannedMicros={best.monthlyMicros} />
+        <p className="mt-5 max-w-[65ch] text-lg text-muted">
           {isExample
             ? `An example: a support bot and nightly ticket tagging, at prices checked ${formatDate(report.pricingVersion)}.`
             : `Created ${formatDate(report.createdAt)} with prices checked ${formatDate(report.pricingVersion)}. It keeps those prices.`}{" "}
@@ -109,19 +107,18 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
         </Card>
       </div>
 
-      <Card className="p-5 sm:p-6">
-        <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
-        <p className="mt-1 mb-5 text-[15px] text-muted">
-          Each meets the workload’s quality bar. Costs are for the whole workload, with caching and
-          batch where they help. None has been tested on real prompts.
-        </p>
-        <TopModels lines={report.result.lines} />
-      </Card>
+      <Reveal>
+        <Card className="p-5 sm:p-6">
+          <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
+          <TopModelsIntro />
+          <TopModels lines={report.result.lines} />
+        </Card>
+      </Reveal>
 
       <div className="no-print flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
         <Link
           href="/optimize"
-          className="inline-flex min-h-12 items-center rounded-control bg-gold px-6 font-semibold text-ink hover:bg-gold-hover"
+          className="lift inline-flex min-h-12 items-center rounded-control bg-gold px-6 font-semibold text-ink hover:bg-gold-hover"
         >
           Check your own bill
         </Link>

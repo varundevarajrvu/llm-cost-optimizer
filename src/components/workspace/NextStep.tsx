@@ -31,28 +31,39 @@ export function NextStep({
     return (
       <section
         aria-labelledby="next-step"
-        className="on-sky no-print grid gap-8 rounded-panel bg-[#0b2c5c] p-5 text-white sm:p-8 lg:grid-cols-[1fr_1.3fr] lg:gap-12"
+        className="on-sky no-print relative isolate grid gap-8 overflow-hidden rounded-panel bg-[#071d3d] p-5 text-white sm:p-10 lg:grid-cols-[1fr_1.2fr] lg:gap-14"
       >
+        <span
+          aria-hidden
+          className="font-display pointer-events-none absolute -bottom-[0.22em] -left-[0.04em] -z-10 select-none whitespace-nowrap text-[clamp(66px,16.5vw,236px)] leading-none text-white/[0.05]"
+        >
+          {BRAND.partner}
+        </span>
         <div>
           <h2 id="next-step" className="font-display text-3xl">
             Take more off with {BRAND.partner}
           </h2>
-          <p className="mt-3 text-lg text-white/90">
-            Your biggest scenario saves {formatUsd(bestMicros, { cents: false })} a month. At that
-            size, committed capacity is worth a conversation too.
+          <p className="mt-6">
+            <strong className="num font-display block text-7xl font-medium leading-none text-gold sm:text-8xl">
+              {COMMITTED_DISCOUNT * 100}%
+            </strong>
+            <span className="mt-3 block text-lg">
+              off list price, assumed. The plan above would go from{" "}
+              {formatUsd(plan.plannedMicros, { cents: true })} to {formatUsd(left, { cents: true })}{" "}
+              a month.
+            </span>
           </p>
-          <p className="mt-3 text-white/85">
-            At an assumed flat {COMMITTED_DISCOUNT * 100}% off list price, the plan above would go
-            from {formatUsd(plan.plannedMicros, { cents: true })} to{" "}
-            {formatUsd(left, { cents: true })} a month. Everything else in the plan works without
-            it.
+          <p className="mt-4 text-white/85">
+            Your biggest scenario saves {formatUsd(bestMicros, { cents: false })} a month. At that
+            size, committed capacity is worth a conversation too. Everything else in the plan works
+            without it.
           </p>
           <p className="mt-6 text-sm text-white/75">
             {BRAND.partner} is the fictional company this project was built for, so call requests go
             to the person who made this site.
           </p>
         </div>
-        <div className="rounded-control bg-surface p-5 text-ink [--focus:var(--accent)] sm:p-6">
+        <div className="self-start rounded-control bg-surface p-5 text-ink [--focus:var(--accent)] sm:p-6">
           <LeadForm getReport={getReport} offerCall />
         </div>
       </section>

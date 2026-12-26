@@ -191,8 +191,17 @@ const flows = [
     await page.getByRole("heading", { name: /^Pay / }).waitFor();
     await page.getByRole("button", { name: /Same provider/ }).click();
     const text = await page.locator("main").innerText();
-    check("annual saving is a headline", /Saves \$7,885 a year/.test(text));
+    check("annual saving is a headline", /Saved a year\s+\$7,885/.test(text));
     check("every lever has its own row", /Cheaper model/.test(text) && /Routing/.test(text));
+    const index = page.getByRole("navigation", { name: "Steps" });
+    await index.getByRole("button", { name: /Batch/ }).click();
+    await page.waitForTimeout(300);
+    check(
+      "six numbered steps, and the side index follows the one in view",
+      (await page.locator("tr[data-step]").count()) === 8 &&
+        /Batch/.test(await index.locator("[aria-current=step]").innerText()),
+      await index.locator("[aria-current=step]").innerText(),
+    );
     check(
       "committed capacity is after the total",
       /With Meterline[\s\S]{0,120}\$320\.45/.test(text),
@@ -259,6 +268,54 @@ const flows = [
     check("price-drop signup works", true);
   }),
 
+  flow("sharing", {}, async (page) => {
+    const made = [];
+    const url = "https://example.test/r/abcdefghjkmn";
+    await page.route("**/api/report", (r) => {
+      made.push(r.request().postDataJSON());
+      return r.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true, id: "abcdefghjkmn", url }),
+      });
+    });
+    await page.goto(`${BASE}/r/demo`);
+    const bar = page.getByRole("group", { name: "Share this report" });
+    await bar.waitFor();
+    const links = await bar.getByRole("link").evaluateAll((a) => a.map((x) => x.href));
+    check(
+      "email, WhatsApp, LinkedIn and X on a report",
+      [
+        "mailto:?subject=",
+        "https://wa.me/?text=",
+        "https://www.linkedin.com/",
+        "https://x.com/",
+      ].every((s, i) => links[i]?.startsWith(s)) && links.every((l) => l.includes("%2Fr%2Fdemo")),
+      links.join(" "),
+    );
+    if (SHOTS) {
+      await bar.getByRole("link", { name: "Share on LinkedIn" }).focus();
+      await page.screenshot({ path: `${SHOTS}/share.jpg`, quality: 82, type: "jpeg" });
+    }
+    await page.goto(`${BASE}/optimize?start=sample`);
+    await page.getByRole("heading", { name: /^Pay / }).waitFor();
+    const share = page.getByRole("button", { name: "Share a link" });
+    if ((await share.count()) === 0) return;
+    await share.click();
+    check("opening the share box stores nothing", made.length === 0);
+    await page.evaluate(() => {
+      window.open = () => ({ location: { assign: (u) => (window.wentTo = u) }, close() {} });
+    });
+    await bar.getByRole("button", { name: /^Share on WhatsApp/ }).click();
+    await page.waitForFunction(() => window.wentTo);
+    const to = decodeURIComponent(await page.evaluate(() => window.wentTo));
+    check(
+      "the message quotes the public report and its link",
+      to === `https://wa.me/?text=This LLM bill could drop by $657 a month. ${url}`,
+      to,
+    );
+    check("sharing makes one report", made.length === 1, made.length);
+  }),
+
   flow("landing proof and questions", {}, async (page) => {
     await page.goto(`${BASE}/`);
     check(
@@ -277,6 +334,79 @@ const flows = [
         quality: 80,
         type: "jpeg",
       });
+  }),
+
+  flow("speaking a workload", {}, async (page) => {
+    // A stand-in for the browser's recogniser: no microphone or speech service is involved.
+    await page.addInitScript(() => {
+      window.SpeechRecognition = class {
+        start() {
+          const heard = window.refuseMicrophone ? null : "we run a support bot on GPT-4o";
+          setTimeout(() => {
+            if (heard) this.onresult({ results: [[{ transcript: heard }]] });
+            else {
+              this.onerror({ error: "not-allowed" });
+              this.onend();
+            }
+          }, 50);
+        }
+        stop() {
+          this.onend();
+        }
+        abort() {}
+      };
+    });
+    await page.goto(`${BASE}/optimize`);
+    const describe = page.getByRole("button", { name: /^Describe it/ });
+    await page.getByRole("button", { name: /^Enter it/ }).waitFor();
+    if ((await describe.count()) === 0) {
+      console.log("SKIPPED speaking: this build has no AI_INTAKE_ENABLED and LLM_API_KEY");
+      return;
+    }
+    const sent = [];
+    page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
+    await describe.click();
+    const box = page.getByLabel("Describe your LLM usage");
+    await box.fill("Hello.");
+    const mic = page.getByRole("button", { name: "Start speaking" });
+    await mic.click();
+    const stop = page.getByRole("button", { name: "Stop", exact: true });
+    check("the button says it is on", (await stop.getAttribute("aria-pressed")) === "true");
+    await page.getByText("we run a support bot on GPT-4o").waitFor();
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/voice.jpg`, quality: 82, type: "jpeg" });
+    await stop.click();
+    await page.getByRole("button", { name: "Use text" }).click();
+    const typed = await box.inputValue();
+    check(
+      "spoken words join the typed ones",
+      typed === "Hello. we run a support bot on GPT-4o",
+      typed,
+    );
+    check("nothing is sent while speaking", sent.length === 0, sent.join(" "));
+    await page.evaluate(() => (window.refuseMicrophone = true));
+    await mic.click();
+    await page
+      .getByText("Your browser didn’t allow the microphone. You can type it instead.")
+      .waitFor();
+    check("a refused microphone is explained", true);
+  }),
+
+  flow("no speech recognition", {}, async (page) => {
+    await page.addInitScript(() => {
+      delete window.SpeechRecognition;
+      delete window.webkitSpeechRecognition;
+    });
+    await page.goto(`${BASE}/optimize`);
+    await page.getByRole("button", { name: /^Enter it/ }).waitFor();
+    const describe = page.getByRole("button", { name: /^Describe it/ });
+    if ((await describe.count()) === 0) return;
+    await describe.click();
+    await page.getByLabel("Describe your LLM usage").waitFor();
+    await page.waitForTimeout(300);
+    check(
+      "no microphone where the browser can't listen",
+      (await page.getByRole("button", { name: "Start speaking" }).count()) === 0,
+    );
   }),
 
   flow("manual entry", {}, async (page) => {
@@ -356,13 +486,27 @@ const flows = [
     await page.goto(`${BASE}/models`);
     await page.getByRole("table").first().waitFor();
     await page.getByPlaceholder("Search models or providers").fill("haiku");
-    const rows = await page.locator("tbody tr").count();
+    const list = page.getByRole("table", { name: "Model prices per million tokens" });
+    const rows = await list.locator("tbody tr").count();
     check("search narrows the list", rows > 0 && rows < 6, rows);
     await page.getByPlaceholder("Search models or providers").fill("");
     const boxes = page.locator("tbody input[type=checkbox]");
     for (let i = 0; i < 4; i++) await boxes.nth(i).check();
     check("compare stops at four", await boxes.nth(5).isDisabled());
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/models.jpg`, quality: 82, type: "jpeg" });
+    const hosts = page.getByRole("table", { name: /^GLM 5\.3/ });
+    check(
+      "one model is compared across four hosts",
+      (await hosts.getByRole("columnheader").count()) === 4,
+    );
+    check(
+      "a price nobody published says so",
+      await hosts.getByText("Not published").first().isVisible(),
+    );
+    if (SHOTS)
+      await page
+        .locator("section[aria-labelledby=hosts]")
+        .screenshot({ path: `${SHOTS}/hosts.jpg`, quality: 82, type: "jpeg" });
   }),
 
   flow("keyboard", {}, async (page) => {
@@ -399,7 +543,42 @@ const flows = [
       "the still is shown",
       await page.locator("picture img").evaluate((i) => i.naturalWidth > 0),
     );
+    const hidden = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("[data-reveal]")].filter(
+          (e) => getComputedStyle(e).opacity !== "1",
+        ).length,
+    );
+    check("reduced motion hides nothing until scrolled to", hidden === 0, hidden);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/landing.jpg`, quality: 84, type: "jpeg" });
+  }),
+
+  flow("entry motion", { reducedMotion: "no-preference" }, async (page) => {
+    const opacity = () =>
+      page
+        .locator("[data-reveal]")
+        .evaluateAll((all) => all.map((e) => getComputedStyle(e).opacity));
+    await page.goto(`${BASE}/optimize?start=sample`);
+    await page.getByRole("heading", { name: /^Pay / }).waitFor();
+    await page.locator("[data-reveal]").last().waitFor({ state: "attached" });
+    const start = await opacity();
+    check("sections below wait to fade in", Number(start.at(-1)) < 0.05, start.join());
+    await page.emulateMedia({ media: "print" });
+    check(
+      "print shows every section",
+      (await opacity()).every((o) => o === "1"),
+    );
+    await page.emulateMedia({ media: "screen" });
+    for (const e of await page.locator("[data-reveal]").all()) {
+      await e.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(120);
+    }
+    await page.waitForTimeout(500);
+    check(
+      "every section is shown once scrolled to",
+      (await opacity()).every((o) => o === "1"),
+      (await opacity()).join(),
+    );
   }),
 
   flow("no WebGL", { reducedMotion: "no-preference" }, async (page) => {

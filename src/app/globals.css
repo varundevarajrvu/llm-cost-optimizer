@@ -124,6 +124,63 @@ dd {
   border-radius: 6px;
 }
 
+.round:focus-visible {
+  border-radius: 9999px;
+}
+
+/* Only opacity, and instant under reduced motion (see the rule at the end). */
+.fade-in {
+  animation: fade-in 300ms ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Buttons and cards you can act on rise a little. The shadow is drawn once and only faded in. */
+.lift {
+  position: relative;
+  transition: transform 150ms ease-out;
+}
+.lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 10px 24px -12px rgb(18 40 70 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+.lift:not(:disabled):is(:hover, :focus-visible, :has(:focus-visible)) {
+  transform: translateY(-2px);
+}
+.lift:not(:disabled):is(:hover, :focus-visible, :has(:focus-visible))::after {
+  opacity: 1;
+}
+
+/* Share buttons: the one under the pointer grows a little, in the app's own colour. */
+.dock-button {
+  transition: transform 150ms ease-out;
+}
+.dock-button:hover,
+.dock-button:focus-visible {
+  color: var(--brand, var(--accent));
+  transform: scale(1.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-button:hover,
+  .dock-button:focus-visible,
+  .lift:not(:disabled):is(:hover, :focus-visible, :has(:focus-visible)) {
+    transform: none;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* On the scene, blue on blue would vanish. */
 .on-sky {
   --focus: #ffffff;
@@ -151,6 +208,14 @@ dd {
   footer,
   .no-print {
     display: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .print-open::details-content {
+    content-visibility: visible;
+    block-size: auto;
   }
   body {
     background: #fff;

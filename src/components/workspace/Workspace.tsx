@@ -1,11 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import { PlanStep } from "./PlanStep";
 import { TABS, useWorkspace } from "./state";
-import { WorkloadStep } from "./WorkloadStep";
 
 const loading = () => <p className="py-12 text-muted">Loading…</p>;
+// Its form, importers and AI input are a third of the workspace, and the plan needs none of them.
+const WorkloadStep = dynamic(() => import("./WorkloadStep").then((m) => m.WorkloadStep), {
+  loading,
+});
 const CompressionLab = dynamic(
   () => import("../labs/CompressionLab").then((m) => m.CompressionLab),
   { loading },
@@ -21,6 +25,13 @@ export function Workspace({
   sharingEnabled: boolean;
 }) {
   const ws = useWorkspace();
+  // Tabs fade in when you change them, not on the first one, which would only delay the page.
+  const [shown, setShown] = useState(ws.tab);
+  const [moved, setMoved] = useState(false);
+  if (shown !== ws.tab) {
+    setShown(ws.tab);
+    setMoved(true);
+  }
   return (
     <>
       <nav
@@ -53,11 +64,13 @@ export function Workspace({
           </button>
         </p>
       )}
-      {ws.tab === "workload" && <WorkloadStep ws={ws} aiEnabled={aiEnabled} />}
-      {ws.tab === "plan" && <PlanStep ws={ws} sharingEnabled={sharingEnabled} />}
-      {ws.tab === "compress" && <CompressionLab ws={ws} />}
-      {ws.tab === "cache" && <CacheLab ws={ws} />}
-      {ws.tab === "gpu" && <GpuLab ws={ws} />}
+      <div key={ws.tab} className={moved ? "fade-in" : undefined}>
+        {ws.tab === "workload" && <WorkloadStep ws={ws} aiEnabled={aiEnabled} />}
+        {ws.tab === "plan" && <PlanStep ws={ws} sharingEnabled={sharingEnabled} />}
+        {ws.tab === "compress" && <CompressionLab ws={ws} />}
+        {ws.tab === "cache" && <CacheLab ws={ws} />}
+        {ws.tab === "gpu" && <GpuLab ws={ws} />}
+      </div>
     </>
   );
 }

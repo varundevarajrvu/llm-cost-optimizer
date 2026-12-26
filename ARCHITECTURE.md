@@ -44,6 +44,10 @@ flowchart LR
 7. **Email the report** (`/api/lead`, optional, after results): honeypot → 5 an hour per IP → Zod. The lead goes to its own table, linked to the report id, and the public page never reads it. A repeat submission that now asks for a call updates the first one. Resend sends the report; if it can't, the lead is still saved and the page shows the link.
 8. **Price-drop signup** (`/api/alerts`, offered when no scenario saves $50 a month): stores the email and model names, and sends a confirmation with a signed one-click unsubscribe link. Nothing yet sends the alert itself when a price changes.
 
+### Speaking a workload
+
+The microphone beside the description box uses the browser's own Web Speech API (`src/lib/speech.ts`). Our server gets nothing while you speak and there is no extra cost: the words land in the text box, you edit them, and they go through the same button, character limit, rate limit and spend cap as typed text. Some browsers send the audio to their own speech service, Chrome included, and the privacy page says so. Where the API is missing the button isn't shown and its code isn't downloaded. The `Permissions-Policy` header allows the microphone for this site only.
+
 ## The cost engine
 
 Pure functions in `src/engine/`, no I/O. Money is integer micro-dollars: `tokens × USD-per-1M` is exactly µ$, each traffic slice is rounded once, and everything after is integer maths.
@@ -60,6 +64,10 @@ Pure functions in `src/engine/`, no I/O. Money is integer micro-dollars: `tokens
 `src/engine/plan.ts` wraps the same pricing code with two levers the model comparison doesn't have, and always applies five in this order: response cache, shorter prompts, model, prefix caching, batch. Each stage reprices the whole bill, so savings can't be counted twice. Cache running costs are added back, calls that fail checks and are redone on today's model are charged on every switch and route, and a model whose recorded pass rate is below your requirement is rejected at any price. With the first two off, the plan matches the saved report's scenarios exactly (tested).
 
 The model stage is shown as two rows, "Cheaper model" and "Routing", which sum to it. Meterline's committed capacity comes after the total: 20% (`COMMITTED_DISCOUNT`, an assumption) of what would still be paid for models, excluding cache hosting. It is never added to the saving (tested).
+
+### Prices on other hosts
+
+`src/data/endpoints.ts` holds prices from other hosts, and `src/lib/host-prices.ts` lines up two open models host by host. They are for comparison only and never enter a plan: we haven't reviewed each host's cache rules, quality or limits, and the same model can behave differently between them. The monthly figure reuses the engine's cost formula at plain input and output prices. A test fails if an engine file ever imports them.
 
 ## The landing scene
 

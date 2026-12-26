@@ -18,12 +18,14 @@ The cloud's volume is the monthly bill and the train drops wagons as it falls, u
 
 ## What it does
 
-- **Workload:** type it, describe it (when AI intake is on), or import Langfuse, Helicone or plain CSV/JSON. Files are read in the browser.
+- **Workload:** type it, describe it (when AI intake is on), say it out loud where the browser can turn speech into text, or import Langfuse, Helicone or plain CSV/JSON. Files are read in the browser.
 - **Savings plan:** response cache, shorter prompts, a cheaper model or routing, prefix caching and batch, applied in that order and recalculated each time. The total is followed by what Meterline's committed capacity would make it. Export as PDF, CSV, JSON or a LiteLLM config.
 - **Top three models** for each workload, with price, quality tier and trade-offs.
 - **After the results:** email yourself the report. Above $1,000 a month of savings there's an offer of a Meterline call; under $50 it says you're already lean and offers price-drop alerts.
 - **Labs:** prompt trimming with a line-by-line diff, exact-repeat counting, and a GPU break-even. Each sits next to a recorded run of the real tool.
-- **Models:** 49 prices, sorted by your workload, each with its source and date: the 27 models a plan can use, plus 22 endpoints from other hosts for comparison only.
+- **Models:** 51 prices, sorted by your workload, each with its source and date: the 27 models a plan can use, plus 24 endpoints from other hosts for comparison only.
+- **Host prices:** GPT-OSS 120B on three hosts and GLM 5.3 on four, side by side, with cached and batch prices and what your workload would cost on each.
+- **Sharing:** copy a link, or send it by email, WhatsApp, LinkedIn or X, or through your device's own share menu.
 
 | Tool      | How it's used                                                                               |
 | --------- | ------------------------------------------------------------------------------------------- |
@@ -83,7 +85,7 @@ Push to `main`: Vercel builds and deploys automatically (the GitHub repo is conn
 - `src/data/pricing.ts`: every price, with source URL and checked date (single source of truth)
 - `src/data/tiers.ts`: quality tier per model per task type
 - `src/data/assumptions.ts`: every non-price number the engine uses, with the reason
-- `src/data/endpoints.ts`: Fireworks, Together, DeepInfra and Hyperbolic prices, for comparison only
+- `src/data/endpoints.ts`: Groq, Fireworks, Together, DeepInfra and Hyperbolic prices, for comparison only
 - `src/engine/`: pure, deterministic cost engine (no I/O, no AI); `plan.ts` builds the savings plan
 - `src/lib/`: usage import, prompt trimming, exact-repeat cache, actions, exports
 - `src/components/scene/`: the three.js landing scene and its still-image fallback
@@ -116,9 +118,14 @@ Largest Contentful Paint and layout shift, local production build, headless Chro
 
 These are lab numbers from one machine, not field data. The scene's frame rate hasn't been measured on a real GPU or phone.
 
+## Icons
+
+The WhatsApp, LinkedIn, X and provider logos are single paths copied from [Simple Icons](https://simpleicons.org) (CC0) into `src/content/brand-icons.ts`, so the package isn't installed.
+
 ## Limits
 
 - Savings are estimates at list prices, and no answer quality is tested. The plan says so on every model change.
+- Voice input depends on the browser. It has only been tested with a stand-in recogniser in Chromium, not with a real microphone.
 - Models outside the catalog can't be planned. The comparison-only endpoints never enter a plan.
 - A share link shows the standard scenarios, not your switches or test results.
 - Benchmark workloads and sample exports are small and made up.

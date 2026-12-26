@@ -55,7 +55,7 @@ export function WorkloadStep({ ws, aiEnabled }: { ws: Workspace; aiEnabled: bool
           type="button"
           onClick={() => choose(w.id)}
           aria-pressed={way === w.id}
-          className="flex items-start gap-3 rounded-control border border-line bg-surface p-4 text-left hover:border-accent/60 aria-pressed:border-accent aria-pressed:bg-accent-soft"
+          className="lift flex items-start gap-3 rounded-control border border-line bg-surface p-4 text-left hover:border-accent/60 aria-pressed:border-accent aria-pressed:bg-accent-soft"
         >
           <w.icon aria-hidden size={20} className="mt-0.5 shrink-0 text-accent" />
           <span>
