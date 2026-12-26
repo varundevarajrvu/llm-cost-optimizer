@@ -16,7 +16,8 @@ export function Button({ variant = "primary", className, ...props }: ButtonProps
     <button
       {...props}
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 text-base font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 text-base font-medium disabled:cursor-not-allowed disabled:opacity-50",
+        variant !== "ghost" && "lift",
         variant === "primary" && "bg-accent text-white hover:bg-accent-hover",
         variant === "gold" && "bg-gold font-semibold text-ink hover:bg-gold-hover",
         variant === "secondary" && "border border-line bg-surface text-ink hover:bg-bg",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { Hero, type HeroScenario } from "@/components/scene/Hero";
+import { Reveal } from "@/components/Reveal";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { Waterfall } from "@/components/workspace/Waterfall";
@@ -136,32 +137,36 @@ export default function Home() {
         </div>
 
         <section className="page section grid items-center gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
-          <div>
-            <h2 className="font-display text-4xl sm:text-[42px] sm:leading-[1.1]">
-              Every dollar has a line you can check
-            </h2>
-            <p className="mt-4 max-w-[48ch] text-lg text-muted">
-              Two workloads: a support bot on GPT-4o and nightly ticket tagging on Claude Opus 5.5.
-              Stay with the same providers and the bill goes from {usd(LOW.currentMicros)} to{" "}
-              {usd(LOW.plannedMicros)} a month.
-            </p>
-            <p className="mt-4 max-w-[48ch] text-muted">
-              Open a saving to see its formula, what it assumes, how to test it and the code to ship
-              it.
-            </p>
-            <Link
-              href="/optimize?start=sample"
-              className="link mt-6 inline-flex min-h-11 items-center"
-            >
-              Open this plan
-            </Link>
-          </div>
-          <div className="panel rounded-panel border border-line bg-surface p-5 shadow-soft sm:p-8">
-            <Waterfall
-              plan={LOW}
-              caption="Example, per month at list prices. Model quality not tested."
-            />
-          </div>
+          <Reveal>
+            <div>
+              <h2 className="font-display text-4xl sm:text-[42px] sm:leading-[1.1]">
+                Every dollar has a line you can check
+              </h2>
+              <p className="mt-4 max-w-[48ch] text-lg text-muted">
+                Two workloads: a support bot on GPT-4o and nightly ticket tagging on Claude Opus
+                5.5. Stay with the same providers and the bill goes from {usd(LOW.currentMicros)} to{" "}
+                {usd(LOW.plannedMicros)} a month.
+              </p>
+              <p className="mt-4 max-w-[48ch] text-muted">
+                Open a saving to see its formula, what it assumes, how to test it and the code to
+                ship it.
+              </p>
+              <Link
+                href="/optimize?start=sample"
+                className="link mt-6 inline-flex min-h-11 items-center"
+              >
+                Open this plan
+              </Link>
+            </div>
+          </Reveal>
+          <Reveal delay={0.06}>
+            <div className="panel rounded-panel border border-line bg-surface p-5 shadow-soft sm:p-8">
+              <Waterfall
+                plan={LOW}
+                caption="Example, per month at list prices. Model quality not tested."
+              />
+            </div>
+          </Reveal>
         </section>
 
         <section className="border-t border-line bg-surface">
@@ -171,22 +176,21 @@ export default function Home() {
             </h2>
             <ul className="mt-10">
               {WORKFLOWS.map((w) => (
-                <li
-                  key={w.title}
-                  className="grid gap-5 border-t border-line py-8 md:grid-cols-[1.4fr_1fr] md:items-center md:gap-16"
-                >
-                  <div>
-                    <h3 className="font-display text-2xl">{w.title}</h3>
-                    <p className="mt-2 max-w-[58ch] text-muted">{w.body}</p>
-                    <Link href={w.href} className="link mt-2 inline-flex min-h-11 items-center">
-                      {w.cta}
-                    </Link>
-                  </div>
-                  <div className="num">
-                    <p className="font-display text-xl text-muted sm:text-2xl">{w.figure[0]}</p>
-                    <p className="font-display text-3xl text-accent sm:text-4xl">{w.figure[1]}</p>
-                    <p className="mt-2 text-sm text-muted">{w.caption}</p>
-                  </div>
+                <li key={w.title}>
+                  <Reveal className="grid gap-5 border-t border-line py-8 md:grid-cols-[1.4fr_1fr] md:items-center md:gap-16">
+                    <div>
+                      <h3 className="font-display text-2xl">{w.title}</h3>
+                      <p className="mt-2 max-w-[58ch] text-muted">{w.body}</p>
+                      <Link href={w.href} className="link mt-2 inline-flex min-h-11 items-center">
+                        {w.cta}
+                      </Link>
+                    </div>
+                    <div className="num">
+                      <p className="font-display text-xl text-muted sm:text-2xl">{w.figure[0]}</p>
+                      <p className="font-display text-3xl text-accent sm:text-4xl">{w.figure[1]}</p>
+                      <p className="mt-2 text-sm text-muted">{w.caption}</p>
+                    </div>
+                  </Reveal>
                 </li>
               ))}
             </ul>
@@ -203,11 +207,13 @@ export default function Home() {
             </p>
           </div>
           <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-16">
-            {SOCIAL_PROOF.quotes.map((q) => (
-              <figure key={q.who} className="border-t border-line pt-6">
-                <blockquote className="font-display text-2xl">“{q.quote}”</blockquote>
-                <figcaption className="mt-4 text-muted">{q.who}</figcaption>
-              </figure>
+            {SOCIAL_PROOF.quotes.map((q, i) => (
+              <Reveal key={q.who} delay={i * 0.06}>
+                <figure className="border-t border-line pt-6">
+                  <blockquote className="font-display text-2xl">“{q.quote}”</blockquote>
+                  <figcaption className="mt-4 text-muted">{q.who}</figcaption>
+                </figure>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -217,31 +223,33 @@ export default function Home() {
             <h2 className="font-display text-4xl sm:text-[42px] sm:leading-[1.1]">
               Before you trust it
             </h2>
-            <div className="border-b border-line">
-              {FAQ.map((f, i) => (
-                <details key={f.q} open={i === 0} className="group border-t border-line">
-                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
-                    {f.q}
-                    <ChevronDown
-                      aria-hidden
-                      size={20}
-                      className="shrink-0 text-muted transition-transform group-open:rotate-180"
-                    />
-                  </summary>
-                  <p className="max-w-[65ch] pb-6 text-ink/80">
-                    {f.a}
-                    {f.link && (
-                      <>
-                        {" "}
-                        <Link href={f.link.href} className="link">
-                          {f.link.label}
-                        </Link>
-                      </>
-                    )}
-                  </p>
-                </details>
-              ))}
-            </div>
+            <Reveal>
+              <div className="border-b border-line">
+                {FAQ.map((f, i) => (
+                  <details key={f.q} open={i === 0} className="group border-t border-line">
+                    <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
+                      {f.q}
+                      <ChevronDown
+                        aria-hidden
+                        size={20}
+                        className="shrink-0 text-muted transition-transform group-open:rotate-180"
+                      />
+                    </summary>
+                    <p className="max-w-[65ch] pb-6 text-ink/80">
+                      {f.a}
+                      {f.link && (
+                        <>
+                          {" "}
+                          <Link href={f.link.href} className="link">
+                            {f.link.label}
+                          </Link>
+                        </>
+                      )}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </Reveal>
           </div>
         </section>
       </main>

@@ -15,6 +15,7 @@ import { HOST_MODELS } from "@/lib/host-prices";
 import { planHeadline, planUsd as usd } from "@/lib/plan-headline";
 import { HostMatrix } from "../models/HostMatrix";
 import { StatRow } from "../results/StatRow";
+import { Reveal } from "../Reveal";
 import { TopModels, TopModelsIntro } from "../results/TopModels";
 import { Button, Card, cx, Field, NumberInput } from "../ui";
 import { ActionRow } from "./ActionRow";
@@ -184,7 +185,11 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
         <h2 className="font-display text-4xl sm:text-5xl" aria-live="polite">
           {headline.title}
         </h2>
-        <StatRow currentMicros={plan.currentMicros} plannedMicros={plan.plannedMicros} />
+        <StatRow
+          key={scenario}
+          currentMicros={plan.currentMicros}
+          plannedMicros={plan.plannedMicros}
+        />
         <p className="mt-5 max-w-[70ch] text-lg text-muted">
           {plan.savedMicros > 0 && (
             <>
@@ -223,7 +228,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
             aria-pressed={scenario === s.id}
             onClick={() => ws.setAll(pick(s.id))}
             className={cx(
-              "flex items-center justify-between gap-3 rounded-control border bg-surface px-4 py-3 text-left sm:flex-col sm:items-start",
+              "lift flex items-center justify-between gap-3 rounded-control border bg-surface px-4 py-3 text-left sm:flex-col sm:items-start",
               scenario === s.id
                 ? "border-accent ring-1 ring-accent"
                 : "border-line hover:border-accent/60",
@@ -351,131 +356,143 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
         </Card>
       </div>
 
-      <Card className="p-5 sm:p-6">
-        <h2 className="font-display text-2xl">How it adds up</h2>
-        <p className="mt-1 max-w-[75ch] text-[15px] text-muted">
-          Applied in this order, each on what the last one left. That is why a saving here can be
-          smaller than on its own. The Meterline line is an assumption, never part of your saving.
-        </p>
-        <div className="mt-4 grid gap-10 lg:grid-cols-[170px_minmax(0,1fr)]">
-          <StepIndex />
-          <Waterfall plan={plan} numbered />
-        </div>
-      </Card>
+      <Reveal>
+        <Card className="p-5 sm:p-6">
+          <h2 className="font-display text-2xl">How it adds up</h2>
+          <p className="mt-1 max-w-[75ch] text-[15px] text-muted">
+            Applied in this order, each on what the last one left. That is why a saving here can be
+            smaller than on its own. The Meterline line is an assumption, never part of your saving.
+          </p>
+          <div className="mt-4 grid gap-10 lg:grid-cols-[170px_minmax(0,1fr)]">
+            <StepIndex />
+            <Waterfall plan={plan} numbered />
+          </div>
+        </Card>
+      </Reveal>
 
-      {sharingEnabled && <NextStep plan={plan} bestMicros={bestMicros} lines={ws.lines} />}
+      {sharingEnabled && (
+        <Reveal className="flex flex-col gap-6">
+          <NextStep plan={plan} bestMicros={bestMicros} lines={ws.lines} />
+        </Reveal>
+      )}
 
-      <Card className="p-5 sm:p-6">
-        <h2 className="font-display text-2xl">By workload</h2>
-        <div className="mt-3 relative overflow-x-auto">
-          <table className="num w-full min-w-[720px] text-[15px]">
-            <caption className="sr-only">Today and planned cost for each workload</caption>
-            <thead className="border-b border-line text-left text-sm text-muted">
-              <tr>
-                {[
-                  "Workload",
-                  "Today",
-                  "With this plan",
-                  "Saves",
-                  "Cost per 1,000 requests",
-                  "Per good answer",
-                ].map((h, i) => (
-                  <th
-                    key={h}
-                    scope="col"
-                    className={cx("py-2 pl-4 font-medium first:pl-0", i > 0 && "text-right")}
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {plan.lines.map((l) => {
-                const saved = l.currentMicros - l.plannedMicros;
-                return (
-                  <tr key={l.line.id} className="border-b border-line/70 align-top last:border-0">
-                    <th scope="row" className="py-3 text-left font-medium">
-                      {l.line.label}
-                      <span className="block text-sm font-normal text-muted">
-                        {findModel(DEFAULT_CATALOG, l.line.modelId).displayName}
-                        {l.strategy.kind !== "keep" &&
-                          ` → ${l.strategy.slices
-                            .map((s) =>
-                              l.strategy.kind === "route"
-                                ? `${Math.round(s.share * 100)}% ${findModel(DEFAULT_CATALOG, s.modelId).displayName}`
-                                : findModel(DEFAULT_CATALOG, s.modelId).displayName,
-                            )
-                            .join(" + ")}`}
-                      </span>
-                      <ModelChangeNotes plan={l} settings={ws.settings} />
-                      {l.result.warnings.map((w) => (
-                        <span
-                          key={w}
-                          className="mt-1 block max-w-[52ch] text-sm font-normal text-warn"
-                        >
-                          {w}
-                        </span>
-                      ))}
-                    </th>
-                    <td className="py-3 pl-4 text-right">
-                      {formatUsd(l.currentMicros, { cents: true })}
-                    </td>
-                    <td className="py-3 pl-4 text-right">
-                      {formatUsd(l.plannedMicros, { cents: true })}
-                    </td>
-                    <td
-                      className={cx(
-                        "py-3 pl-4 text-right",
-                        saved > 0 && "text-save",
-                        saved < 0 && "text-danger",
-                      )}
+      <Reveal>
+        <Card className="p-5 sm:p-6">
+          <h2 className="font-display text-2xl">By workload</h2>
+          <div className="mt-3 relative overflow-x-auto">
+            <table className="num w-full min-w-[720px] text-[15px]">
+              <caption className="sr-only">Today and planned cost for each workload</caption>
+              <thead className="border-b border-line text-left text-sm text-muted">
+                <tr>
+                  {[
+                    "Workload",
+                    "Today",
+                    "With this plan",
+                    "Saves",
+                    "Cost per 1,000 requests",
+                    "Per good answer",
+                  ].map((h, i) => (
+                    <th
+                      key={h}
+                      scope="col"
+                      className={cx("py-2 pl-4 font-medium first:pl-0", i > 0 && "text-right")}
                     >
-                      {formatUsd(saved, { cents: true })}
-                    </td>
-                    <td className="py-3 pl-4 text-right">
-                      {formatUsd((l.plannedMicros / l.line.requestsPerMonth) * 1000, {
-                        cents: true,
-                      })}
-                    </td>
-                    <td className="py-3 pl-4 text-right text-muted">
-                      {l.costPerSuccess?.planned !== undefined
-                        ? `$${(l.costPerSuccess.planned / 1e6).toPrecision(3)}`
-                        : "Not tested"}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {plan.lines.map((l) => {
+                  const saved = l.currentMicros - l.plannedMicros;
+                  return (
+                    <tr key={l.line.id} className="border-b border-line/70 align-top last:border-0">
+                      <th scope="row" className="py-3 text-left font-medium">
+                        {l.line.label}
+                        <span className="block text-sm font-normal text-muted">
+                          {findModel(DEFAULT_CATALOG, l.line.modelId).displayName}
+                          {l.strategy.kind !== "keep" &&
+                            ` → ${l.strategy.slices
+                              .map((s) =>
+                                l.strategy.kind === "route"
+                                  ? `${Math.round(s.share * 100)}% ${findModel(DEFAULT_CATALOG, s.modelId).displayName}`
+                                  : findModel(DEFAULT_CATALOG, s.modelId).displayName,
+                              )
+                              .join(" + ")}`}
+                        </span>
+                        <ModelChangeNotes plan={l} settings={ws.settings} />
+                        {l.result.warnings.map((w) => (
+                          <span
+                            key={w}
+                            className="mt-1 block max-w-[52ch] text-sm font-normal text-warn"
+                          >
+                            {w}
+                          </span>
+                        ))}
+                      </th>
+                      <td className="py-3 pl-4 text-right">
+                        {formatUsd(l.currentMicros, { cents: true })}
+                      </td>
+                      <td className="py-3 pl-4 text-right">
+                        {formatUsd(l.plannedMicros, { cents: true })}
+                      </td>
+                      <td
+                        className={cx(
+                          "py-3 pl-4 text-right",
+                          saved > 0 && "text-save",
+                          saved < 0 && "text-danger",
+                        )}
+                      >
+                        {formatUsd(saved, { cents: true })}
+                      </td>
+                      <td className="py-3 pl-4 text-right">
+                        {formatUsd((l.plannedMicros / l.line.requestsPerMonth) * 1000, {
+                          cents: true,
+                        })}
+                      </td>
+                      <td className="py-3 pl-4 text-right text-muted">
+                        {l.costPerSuccess?.planned !== undefined
+                          ? `$${(l.costPerSuccess.planned / 1e6).toPrecision(3)}`
+                          : "Not tested"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </Reveal>
 
-      <Card className="p-5 sm:p-6">
-        <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
-        <TopModelsIntro />
-        <TopModels lines={plan.lines.map((l) => l.result)} />
-        {HOST_MODELS.map((m) => {
-          const mine = plan.lines.filter((l) => l.line.modelId === m.modelId).map((l) => l.line);
-          return (
-            mine.length > 0 && (
-              <div key={m.modelId} className="mt-8 border-t border-line pt-6">
-                <h3 className="font-display mb-3 text-xl">
-                  You use {m.name}. Other hosts sell it too
-                </h3>
-                <HostMatrix model={m} lines={mine} workload="Your workload" />
-              </div>
-            )
-          );
-        })}
-      </Card>
+      <Reveal>
+        <Card className="p-5 sm:p-6">
+          <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
+          <TopModelsIntro />
+          <TopModels lines={plan.lines.map((l) => l.result)} />
+          {HOST_MODELS.map((m) => {
+            const mine = plan.lines.filter((l) => l.line.modelId === m.modelId).map((l) => l.line);
+            return (
+              mine.length > 0 && (
+                <div key={m.modelId} className="mt-8 border-t border-line pt-6">
+                  <h3 className="font-display mb-3 text-xl">
+                    You use {m.name}. Other hosts sell it too
+                  </h3>
+                  <HostMatrix model={m} lines={mine} workload="Your workload" />
+                </div>
+              )
+            );
+          })}
+        </Card>
+      </Reveal>
 
-      <ExportBar
-        plan={plan}
-        settings={ws.settings}
-        lines={ws.lines}
-        sharingEnabled={sharingEnabled}
-      />
+      <Reveal>
+        <ExportBar
+          plan={plan}
+          settings={ws.settings}
+          lines={ws.lines}
+          sharingEnabled={sharingEnabled}
+        />
+      </Reveal>
     </div>
   );
 }

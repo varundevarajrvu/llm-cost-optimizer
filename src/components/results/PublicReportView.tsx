@@ -9,6 +9,7 @@ import type { PublicReport } from "@/server/reports";
 import { QUALITY_LABEL, TASK_LABEL } from "../calculator/labels";
 import { Card } from "../ui";
 import { Waterfall } from "../workspace/Waterfall";
+import { Reveal } from "../Reveal";
 import { PriceAgeNote } from "./PriceAgeNote";
 import { ShareBar } from "./ShareBar";
 import { StatRow } from "./StatRow";
@@ -106,16 +107,18 @@ export function PublicReportView({ report, url }: { report: PublicReport; url: s
         </Card>
       </div>
 
-      <Card className="p-5 sm:p-6">
-        <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
-        <TopModelsIntro />
-        <TopModels lines={report.result.lines} />
-      </Card>
+      <Reveal>
+        <Card className="p-5 sm:p-6">
+          <h2 className="font-display text-2xl">Three cheapest models for each workload</h2>
+          <TopModelsIntro />
+          <TopModels lines={report.result.lines} />
+        </Card>
+      </Reveal>
 
       <div className="no-print flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
         <Link
           href="/optimize"
-          className="inline-flex min-h-12 items-center rounded-control bg-gold px-6 font-semibold text-ink hover:bg-gold-hover"
+          className="lift inline-flex min-h-12 items-center rounded-control bg-gold px-6 font-semibold text-ink hover:bg-gold-hover"
         >
           Check your own bill
         </Link>

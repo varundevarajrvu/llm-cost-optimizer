@@ -138,6 +138,28 @@ dd {
   }
 }
 
+/* Buttons and cards you can act on rise a little. The shadow is drawn once and only faded in. */
+.lift {
+  position: relative;
+  transition: transform 150ms ease-out;
+}
+.lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 10px 24px -12px rgb(18 40 70 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+.lift:not(:disabled):is(:hover, :focus-visible, :has(:focus-visible)) {
+  transform: translateY(-2px);
+}
+.lift:not(:disabled):is(:hover, :focus-visible, :has(:focus-visible))::after {
+  opacity: 1;
+}
+
 /* Share buttons: the one under the pointer grows a little, in the app's own colour. */
 .dock-button {
   transition: transform 150ms ease-out;
@@ -149,8 +171,13 @@ dd {
 }
 @media (prefers-reduced-motion: reduce) {
   .dock-button:hover,
-  .dock-button:focus-visible {
+  .dock-button:focus-visible,
+  .lift:not(:disabled):is(:hover, :focus-visible, :has(:focus-visible)) {
     transform: none;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -181,6 +208,10 @@ dd {
   footer,
   .no-print {
     display: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
   .print-open::details-content {
     content-visibility: visible;

@@ -543,7 +543,42 @@ const flows = [
       "the still is shown",
       await page.locator("picture img").evaluate((i) => i.naturalWidth > 0),
     );
+    const hidden = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("[data-reveal]")].filter(
+          (e) => getComputedStyle(e).opacity !== "1",
+        ).length,
+    );
+    check("reduced motion hides nothing until scrolled to", hidden === 0, hidden);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/landing.jpg`, quality: 84, type: "jpeg" });
+  }),
+
+  flow("entry motion", { reducedMotion: "no-preference" }, async (page) => {
+    const opacity = () =>
+      page
+        .locator("[data-reveal]")
+        .evaluateAll((all) => all.map((e) => getComputedStyle(e).opacity));
+    await page.goto(`${BASE}/optimize?start=sample`);
+    await page.getByRole("heading", { name: /^Pay / }).waitFor();
+    await page.locator("[data-reveal]").last().waitFor({ state: "attached" });
+    const start = await opacity();
+    check("sections below wait to fade in", Number(start.at(-1)) < 0.05, start.join());
+    await page.emulateMedia({ media: "print" });
+    check(
+      "print shows every section",
+      (await opacity()).every((o) => o === "1"),
+    );
+    await page.emulateMedia({ media: "screen" });
+    for (const e of await page.locator("[data-reveal]").all()) {
+      await e.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(120);
+    }
+    await page.waitForTimeout(500);
+    check(
+      "every section is shown once scrolled to",
+      (await opacity()).every((o) => o === "1"),
+      (await opacity()).join(),
+    );
   }),
 
   flow("no WebGL", { reducedMotion: "no-preference" }, async (page) => {

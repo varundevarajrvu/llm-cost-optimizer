@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import dynamic from "next/dynamic";
 import { useId, useState, useSyncExternalStore } from "react";
 import { MAX_INTAKE_CHARS } from "@/intake/schema";
@@ -66,7 +66,7 @@ export function IntakePanel({
           className="absolute inset-x-0 -top-px h-0.5 overflow-hidden rounded-full bg-line"
           aria-hidden
         >
-          <motion.div
+          <m.div
             className="h-full w-1/3 bg-accent"
             initial={{ x: "-100%" }}
             animate={{ x: "300%" }}

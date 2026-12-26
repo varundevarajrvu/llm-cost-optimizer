@@ -1,7 +1,8 @@
 "use client";
 
 import { Mic, Square } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useRef, useState } from "react";
 import { clock, listen, recogniserIn, speechLanguages } from "@/lib/speech";
 import { Button, cx } from "../ui";
@@ -65,7 +66,7 @@ export function VoiceInput({ onUse }: { onUse: (text: string) => void }) {
           aria-pressed={listening}
           onClick={() => (listening ? session.current?.stop() : start())}
           className={cx(
-            "round flex size-12 shrink-0 items-center justify-center rounded-full border transition-colors",
+            "round flex size-12 shrink-0 items-center justify-center rounded-full border",
             listening
               ? "border-accent bg-accent text-white"
               : "border-line bg-surface text-accent hover:bg-accent-soft",
@@ -86,7 +87,7 @@ export function VoiceInput({ onUse }: { onUse: (text: string) => void }) {
             ) : (
               <span className="flex h-6 items-center gap-1">
                 {BARS.map((peak, i) => (
-                  <motion.span
+                  <m.span
                     key={i}
                     className="h-6 w-1 rounded-full bg-accent"
                     initial={{ scaleY: 0.2 }}

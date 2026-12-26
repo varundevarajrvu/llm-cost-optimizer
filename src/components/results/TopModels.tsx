@@ -84,7 +84,7 @@ export function TopModels({ lines }: { lines: LineResult[] }) {
               {l.options.map((o) => (
                 <li
                   key={o.modelId}
-                  className="flex flex-col gap-3 rounded-control border border-line bg-surface p-4"
+                  className="lift flex flex-col gap-3 rounded-control border border-line bg-surface p-4"
                 >
                   <div className="flex items-center gap-3">
                     <ProviderLogo provider={o.provider} />
