@@ -77,6 +77,101 @@ const flows = [
     );
   }),
 
+  flow("redone calls and new providers", {}, async (page) => {
+    const slider = page.getByRole("slider", { name: /^Calls that fail checks/ });
+    const limit = page.getByText(/still saves money until [\d.]+% of calls have to be redone on/);
+    await page.goto(`${BASE}/optimize?start=sample`);
+    await page.getByRole("heading", { name: /^Pay / }).waitFor();
+    check("no redo slider while the models stay", (await slider.count()) === 0);
+    await page.getByRole("button", { name: /Same provider/ }).click();
+    await slider.waitFor();
+    check("redo slider appears with a model change", true);
+    check("break-even redo rate on both changed workloads", (await limit.count()) === 2);
+    check(
+      "same-provider changes carry no data note",
+      !/processed by/.test(await page.getByRole("table").last().innerText()),
+    );
+    const before = await heading(page);
+    await slider.fill("20");
+    check("redone calls raise the plan's cost", (await heading(page)) !== before, before);
+    if (SHOTS)
+      await page.screenshot({
+        path: `${SHOTS}/redo.jpg`,
+        fullPage: true,
+        quality: 70,
+        type: "jpeg",
+      });
+    await slider.fill("100");
+    const losses = page.getByRole("button", { name: /^Move from .*\+\$/ });
+    check("a losing model change is shown, not hidden", (await losses.count()) === 2);
+    if (SHOTS)
+      await page.screenshot({
+        path: `${SHOTS}/loss.jpg`,
+        fullPage: true,
+        quality: 70,
+        type: "jpeg",
+      });
+    await slider.fill("0");
+    check("0% gives the original plan back", (await heading(page)) === before);
+    await page.getByRole("button", { name: /Open to anything/ }).click();
+    const moved = page.getByText(/Your requests would be processed by .+ Check where it processes/);
+    check("a new provider carries the data note", (await moved.count()) > 0, await moved.count());
+    const rows = page.getByRole("button", { name: /^(Move from|Test|Route)/ });
+    for (const row of await rows.all()) await row.click();
+    check(
+      "each model action states its break-even",
+      (await page
+        .getByRole("listitem")
+        .filter({ hasText: /^This change still saves/ })
+        .count()) === (await rows.count()),
+    );
+  }),
+
+  flow("measured cache hit rate", {}, async (page) => {
+    await page.goto(`${BASE}/optimize`);
+    await page.getByRole("button", { name: /^Enter it/ }).click();
+    await page.getByLabel("Model you use today").selectOption("claude-opus-5-5");
+    await page.getByLabel("Avg input tokens").fill("4000");
+    await page.getByText("More settings").click();
+    check(
+      "the assumed hit rate is on the workload",
+      await page.getByText(/\d+% assumed from your volume/).isVisible(),
+    );
+    const saving = async () => {
+      await page.getByRole("button", { name: "Compare scenarios" }).click();
+      const row = page.getByRole("button", { name: /^Cache the/ });
+      await row.waitFor();
+      return (await row.innerText()).match(/−\$[\d,.]+/)?.[0];
+    };
+    const assumed = await saving();
+    await page.getByRole("link", { name: "Workload" }).click();
+    await page.getByText("More settings").click();
+    await page.getByRole("button", { name: "Use my measured rate" }).click();
+    await page.getByLabel("Cache hit rate").fill("95");
+    check("a rate over the cap says so", await page.getByText(/^Capped at 90%/).isVisible());
+    await page.getByLabel("Cache hit rate").fill("50");
+    if (SHOTS)
+      await page.screenshot({
+        path: `${SHOTS}/hit.jpg`,
+        fullPage: true,
+        quality: 70,
+        type: "jpeg",
+      });
+    const entered = await saving();
+    check(
+      "a measured rate changes the caching saving",
+      assumed !== entered,
+      `${assumed} ${entered}`,
+    );
+    await page.getByRole("button", { name: /^Cache the/ }).click();
+    check(
+      "the action says the rate was entered",
+      await page
+        .getByText("50% of repeated tokens are read from cache, the rate you entered.")
+        .isVisible(),
+    );
+  }),
+
   flow("manual entry", {}, async (page) => {
     await page.goto(`${BASE}/optimize`);
     await page.getByRole("button", { name: /^Enter it/ }).click();
@@ -108,6 +203,8 @@ const flows = [
       await page.getByRole("button", { name: /^Use / }).click();
       const n = await page.getByLabel("Requests per month").count();
       check(`${file} becomes 3 workloads`, n === 3, n);
+      const seen = await page.getByText(/^Your export: \d+% of input tokens were read/).count();
+      check(`${file} shows its cached share`, seen === 3, seen);
       await page.getByRole("button", { name: "Compare scenarios" }).click();
       await page.getByRole("heading", { name: /^(Pay|Stay)/ }).waitFor();
     }
