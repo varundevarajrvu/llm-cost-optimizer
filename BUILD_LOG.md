@@ -64,7 +64,7 @@
 
 ## Day 5 — 2026-12-25
 
-**Hours worked:** [Varun: …]
+**Hours worked:** 4
 **Shipped today:**
 
 - Wrote up customer conversation 1 and what it changed
@@ -81,7 +81,7 @@
 
 ## Day 6 — 2026-12-26
 
-**Hours worked:** [Varun: …]
+**Hours worked:** 5
 **Shipped today:**
 
 - Replaced the whole site with one built around a savings plan you can check. It is a single commit, `4e746f9` (141 files, about 15,500 lines), made late on 25 December after the Day 5 entry: a deliberate change of direction, not a day's normal work. RETRO answer 2 says why
