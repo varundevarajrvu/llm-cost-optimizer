@@ -151,16 +151,17 @@ export function Hero({ scenarios, title }: { scenarios: HeroScenario[]; title: s
           See where your LLM bill goes, what would lower it, and how to check that quality holds.
           Free, with no login.
         </p>
-        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="mt-7 flex flex-wrap items-center gap-2 sm:gap-3">
           <Link
             href="/optimize"
-            className="inline-flex min-h-12 items-center rounded-control bg-gold px-6 font-semibold text-ink hover:bg-gold-hover"
+            className="inline-flex min-h-12 items-center rounded-control bg-gold px-4 font-semibold sm:px-6 text-ink hover:bg-gold-hover"
           >
             Start optimizing
           </Link>
           <Link
             href="/optimize?start=sample"
-            className="flex min-h-11 items-center font-medium underline decoration-white/50 underline-offset-4 hover:decoration-white"
+            // Its own dark background: on short windows the grass, not the sky, is behind it.
+            className="inline-flex min-h-12 items-center rounded-control bg-[#0b2c5c] px-3 font-medium text-white hover:bg-[#123d7a] sm:px-6"
           >
             See an example plan
           </Link>
