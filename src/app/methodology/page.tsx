@@ -239,6 +239,20 @@ export default function MethodologyPage() {
           </p>
         </Section>
 
+        <Section id="testing" title="Test it on your own traffic">
+          <p className="max-w-[70ch]">
+            Before you switch, replay a sample of recent production traces through the new setup.
+            Langfuse and Helicone can both supply them. Compare total tokens and cost, how often the
+            JSON or schema is valid, whether each field is right on messy real inputs, latency, and
+            how many calls needed a retry or fallback.
+          </p>
+          <p className="mt-3 max-w-[70ch]">
+            Then put what you measured back into the plan. The share of redone calls goes in the
+            what-if slider, which charges them at today’s model’s price. The cache hit rate goes in
+            the workload’s settings, in place of ours.
+          </p>
+        </Section>
+
         <Section id="limits" title="What this can’t tell you">
           <List items={LIMITS} />
         </Section>

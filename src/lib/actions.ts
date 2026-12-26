@@ -207,6 +207,10 @@ const LITELLM_KEY: Record<string, string> = {
   together: "TOGETHERAI_API_KEY",
 };
 
+/** First step of every model and cache test: real traffic, not made-up prompts. */
+const REPLAY =
+  "Replay a sample of recent production traces, for example from Langfuse or Helicone, through the new setup.";
+
 /** The what-if slider's name, quoted wherever the copy sends people to it. */
 export const REDO_LABEL = "Calls that fail checks and are redone on today’s model";
 
@@ -301,8 +305,9 @@ export function detailFor(
           `${line.prefixPct}% of your prompt is identical every time and comes first.`,
         ],
         test: [
-          "Turn it on for one endpoint and read the cached-token count in the API’s usage field.",
-          "Compare that share with the one used here after a day of traffic.",
+          REPLAY,
+          "Compare total tokens, cost and latency with today. JSON or schema pass rates, field accuracy on messy inputs, and retries or fallbacks should stay the same.",
+          "Divide the cached tokens in the API’s usage field by the repeated tokens you sent. Enter that under “Cache hit rate” on the Workload tab.",
         ],
         recipe:
           today.provider === "anthropic"
@@ -384,8 +389,9 @@ export function detailFor(
           ...(breakEven ? [breakEven] : []),
         ],
         test: [
-          "Take 100 or more real requests, including your hardest ones.",
-          "Run both models and mark each answer pass or fail against the same written rubric. Langfuse and Helicone datasets can hold the runs.",
+          `${REPLAY} Use 100 or more, with your hardest and messiest inputs.`,
+          "Compare total tokens and cost, how often the JSON or schema is valid, whether each field is right, and latency.",
+          `Count the calls that needed a retry or fallback, and set the “${REDO_LABEL}” slider to that share.`,
           "Enter both pass rates under “Your test results”. If the new model misses your bar, the plan drops it.",
         ],
         recipe: {
@@ -438,7 +444,9 @@ prompt = result["compressed_prompt"]`,
           "Answers don’t depend on who is asking or on data that changes.",
         ],
         test: [
-          "Replay a day of real questions offline and read every hit by hand.",
+          `${REPLAY} Read every hit by hand.`,
+          "Compare total tokens and cost, latency, JSON or schema pass rates, field accuracy on messy inputs, and calls that needed a retry or fallback.",
+          "Enter the hit rate you measured on the Response cache tab.",
           "Start with exact matches. Loosen the threshold only while wrong hits stay at zero.",
         ],
         recipe: {

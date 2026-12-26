@@ -121,6 +121,24 @@ describe("actions", () => {
   });
 });
 
+describe("test steps", () => {
+  it("replay real traces for every model and cache change, in three or four lines", () => {
+    const seen = new Set<string>();
+    const optIn = { ...HERO_WORKLOAD[0], modelId: "claude-opus-5-5" };
+    for (const line of [...HERO_WORKLOAD, optIn])
+      for (const a of actionsFor(analyzeLine(line), line, all, DEFAULT_SETTINGS)) {
+        if (!["model", "prefixCache", "responseCache"].includes(a.lever)) continue;
+        seen.add(a.lever);
+        const { test } = detailFor(a, line, all, DEFAULT_SETTINGS);
+        expect([3, 4]).toContain(test.length);
+        const text = test.join(" ");
+        for (const word of ["production traces", "cost", "JSON or schema", "latency", "fallback"])
+          expect(text, `${a.lever}: ${word}`).toContain(word);
+      }
+    expect(seen.size).toBe(3);
+  });
+});
+
 describe("break-even redo rate in the copy", () => {
   const line = HERO_WORKLOAD[0];
   const actions = actionsFor(analyzeLine(line), line, all, DEFAULT_SETTINGS);
