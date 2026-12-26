@@ -48,6 +48,7 @@ Also in the chat:
 **What we changed**
 
 - Commit `a333e5f`, "feat(results): watch the bill come down, step by step, with the real maths", built in direct response to the last three quotes above.
+- Replaced in the 25 Dec rebuild by the "How it adds up" waterfall on the savings plan, which starts at today's bill and takes off one change at a time, and by opening any saving to see its formula. The scroll effect he described is gone; the total now changes as you switch changes on and off.
 
 **Not changed yet (backlog)**
 
@@ -89,11 +90,12 @@ Asked: [Varun: paste what you asked]
 
 - Commit `2e98364`, "style: one typeface across the site".
 - Commit `e527098`, "feat(onboarding): a plain-English guide and one line saying what each section is for".
+- Replaced in the 25 Dec rebuild by a plain-words line under the headline, a short line under most section titles, and `/methodology`, where `/guide` now redirects. `/methodology` explains how the numbers are made, not what each section is for.
+- The rebuild uses two typefaces, one for headings and one for everything else, so the single typeface from `2e98364` is no longer exact. The animations with their own lettering are gone.
 
 **Not changed yet (backlog)**
 
-- The animations still contain their own lettering in a different typeface.
-- A guided walkthrough inside the calculator; for now it's a separate guide page and short help text.
+- A page or walkthrough saying what each section does. The rebuild removed the guide page, and only short help text is left.
 
 ## Conversation 3: an AI product engineer (anonymous)
 
