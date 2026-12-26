@@ -3,6 +3,7 @@
  * disagree. Run: npm run gen:pricing-doc
  */
 import { writeFileSync } from "node:fs";
+import { ENDPOINTS } from "../src/data/endpoints";
 import { MODELS, PRICING_VERSION, PROVIDER_NAMES } from "../src/data/pricing";
 import { PROVIDERS, type ModelPricing } from "../src/engine/types";
 
@@ -63,7 +64,9 @@ const out: string[] = [
   "",
   `Pricing version: **${PRICING_VERSION}**. All prices in USD per 1M tokens, standard (non-priority) tier, as published on the linked page on the checked date. Saved reports keep the pricing version they were calculated with.`,
   "",
-  "Values a provider does not publish are marked as such (or TODO_VERIFY) instead of guessed.",
+  "Where a provider does not publish a value, the note says so and states what the engine assumes instead.",
+  "",
+  `These ${MODELS.length} models are the ones a plan can use. The site's /models page also lists ${ENDPOINTS.length} endpoints from other hosts (src/data/endpoints.ts) for comparison only, ${MODELS.length + ENDPOINTS.length} prices in all; those never enter a plan.`,
   "",
 ];
 

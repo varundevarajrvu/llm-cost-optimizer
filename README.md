@@ -19,9 +19,11 @@ The cloud's volume is the monthly bill and the train drops wagons as it falls, u
 ## What it does
 
 - **Workload:** type it, describe it (when AI intake is on), or import Langfuse, Helicone or plain CSV/JSON. Files are read in the browser.
-- **Savings plan:** response cache, shorter prompts, model change, prefix caching and batch, applied in that order and recalculated each time. Export as PDF, CSV, JSON or a LiteLLM config.
+- **Savings plan:** response cache, shorter prompts, a cheaper model or routing, prefix caching and batch, applied in that order and recalculated each time. The total is followed by what Meterline's committed capacity would make it. Export as PDF, CSV, JSON or a LiteLLM config.
+- **Top three models** for each workload, with price, quality tier and trade-offs.
+- **After the results:** email yourself the report. Above $1,000 a month of savings there's an offer of a Meterline call; under $50 it says you're already lean and offers price-drop alerts.
 - **Labs:** prompt trimming with a line-by-line diff, exact-repeat counting, and a GPU break-even. Each sits next to a recorded run of the real tool.
-- **Models:** 49 prices across providers and hosts, sorted by your workload, each with its source and date.
+- **Models:** 49 prices, sorted by your workload, each with its source and date: the 27 models a plan can use, plus 22 endpoints from other hosts for comparison only.
 
 | Tool      | How it's used                                                                               |
 | --------- | ------------------------------------------------------------------------------------------- |
@@ -47,25 +49,30 @@ node scripts/check-browser.mjs  # flows, four widths, keyboard, no WebGL (needs 
 npm run check-docs           # required docs present (add -- --strict before submitting)
 ```
 
-Without any env vars everything works except “Describe it” and share links. In development, share links use an in-memory store; in production they need Supabase.
+Without any env vars everything works except “Describe it”, share links and the email forms. In development, those use an in-memory store and no email is sent; in production they need Supabase, and the forms are hidden without it.
 
 ### Environment variables
 
-| Variable                                                              | Needed for                             | Notes                                                                                                           |
-| --------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                                                | share links, emails, OG images         | e.g. `https://llm-cost-optimizer-tau.vercel.app`                                                                |
-| `AI_INTAKE_ENABLED`                                                   | plain-English input                    | `true` to enable; also needs `LLM_API_KEY`                                                                      |
-| `LLM_API_KEY`                                                         | plain-English input                    | any OpenAI-compatible provider                                                                                  |
-| `LLM_BASE_URL`, `LLM_MODEL`                                           | plain-English input                    | default Groq + `openai/gpt-oss-20b`                                                                             |
-| `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL` | optional                               | backup provider for plain-English input, tried once if the main one is busy or times out; all three must be set |
-| `LLM_DAILY_SPEND_CAP_USD`                                             | spend cap                              | default `2`                                                                                                     |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                           | share links, rate limits, spend cap    | server-side only; run `supabase/migrations/0001_init.sql` once                                                  |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                        | nothing on the current site            | only the old lead and alert routes send email; see below                                                        |
-| `RATE_LIMIT_SALT`                                                     | hashing IPs, signing unsubscribe links | any random string; `UNSUBSCRIBE_SECRET` (optional) signs unsubscribe links separately                           |
+| Variable                                                              | Needed for                                       | Notes                                                                                                           |
+| --------------------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                                | share links, emails, OG images                   | e.g. `https://llm-cost-optimizer-tau.vercel.app`                                                                |
+| `AI_INTAKE_ENABLED`                                                   | plain-English input                              | `true` to enable; also needs `LLM_API_KEY`                                                                      |
+| `LLM_API_KEY`                                                         | plain-English input                              | any OpenAI-compatible provider                                                                                  |
+| `LLM_BASE_URL`, `LLM_MODEL`                                           | plain-English input                              | default Groq + `openai/gpt-oss-20b`                                                                             |
+| `LLM_FALLBACK_BASE_URL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL` | optional                                         | backup provider for plain-English input, tried once if the main one is busy or times out; all three must be set |
+| `LLM_DAILY_SPEND_CAP_USD`                                             | spend cap                                        | default `2`                                                                                                     |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                           | share links, email forms, rate limits, spend cap | server-side only; run `supabase/migrations/0001_init.sql` once                                                  |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                        | emailed reports, alert confirmations             | without them the lead is still saved and the page shows the report link; see below                              |
+| `RATE_LIMIT_SALT`                                                     | hashing IPs, signing unsubscribe links           | any random string; `UNSUBSCRIBE_SECRET` (optional) signs unsubscribe links separately                           |
 
 ### Email
 
-The redesign has no email form. The `/api/lead`, `/api/alerts` and `/api/unsubscribe` routes are still there so that unsubscribe links in emails already sent keep working.
+The form appears only after results. Email is required; company, role and monthly spend are optional. `/api/lead` stores it in Supabase and sends the report through Resend. `/api/alerts` stores a price-drop signup and confirms it with a one-click unsubscribe link.
+
+- **Abuse protection:** a hidden honeypot field, five submissions an hour per IP, and validation on the server.
+- **Test sender:** until a domain is verified in Resend, its shared sender delivers only to the account owner. Anyone else sees “Saved” with the report link on screen instead.
+- **Price drops:** signups are stored and confirmed. Sending the alert when a price changes is a manual step, not automated.
+- **Meterline is fictional** (it comes from the assignment), so call requests go to this project's author, and the page says so.
 
 ### Deploy
 
@@ -122,7 +129,7 @@ Not modelled:
 - A multi-step workflow as one unit. Enter its steps as separate calls.
 - Embeddings and vector search.
 - Human review time.
-- Negotiated or committed-use discounts.
+- Discounts you have negotiated with a provider. Meterline's committed capacity is modelled, as an assumed flat 20% off list on its own line.
 
 ## Credits
 

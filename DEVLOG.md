@@ -101,7 +101,7 @@ The render sources for the three films aren't available, only the MP4s, so the f
 
 - **Editable routing share.** Routing assumed a fixed easy share per task type (40% for chat, 15% for agentic). A user who knows their traffic can now set their own share per line, from 0 (don't route) to 90%. A test caught that `1 − 0.7` is `0.30000000000000004`; cost totals were unaffected because money is rounded to whole micro-dollars, but the shown split is now rounded to four decimals.
 - **Price freshness.** Reports keep the prices they were calculated with, so a report now says when the calculator has newer prices, or when its prices are over 30 days old. "Today" only becomes known after hydration (via `useSyncExternalStore`), so the server and first client render can't disagree; the comparison with the calculator's own price date needs no clock and shows straight away.
-- **Pre-submit checks run today:** no secret patterns anywhere in git history, only `.env.example` tracked, every commit authored with the RVU email, and the public report page contains no email or company.
+- **Pre-submit checks run today:** no secret patterns anywhere in git history, only `.env.example` tracked, every commit up to that day authored with the RVU email (12 commits from the 25 December rebuild onwards are authored "Claude", and so are later ones), and the public report page contains no email or company.
 - **Not done, on purpose:** savings ranges instead of point estimates. A range needs a defensible source of uncertainty per input (token counts, cache hit rates), and inventing a ±20% band would be the kind of made-up number this tool exists to avoid.
 
 ### Outside review of the live site (afternoon)
@@ -171,7 +171,7 @@ Lighthouse mobile (v12, simulated throttling) against a local production build (
 
 ### Open items
 
-- Minimum cacheable length is unpublished for Mistral, DeepSeek, Groq, Together and Gemini Flash-Lite (TODO_VERIFY).
+- Minimum cacheable length is unpublished for Mistral, DeepSeek, Groq, Together and Gemini Flash-Lite; we assume no minimum.
 - A verified Resend sending domain, so report emails reach addresses other than the account owner's.
 - Lighthouse on the local production build: Accessibility 100, Best Practices 100, SEO 100, Performance 85. FCP/LCP 0.9 s, CLS 0.004, but TBT 590 ms and ~82 KiB of unused JS. Likely causes: Zod and the whole engine and catalog hydrate with the calculator, plus Motion. Next step: lazy-load the results half of the calculator and check whether `zod/mini` is enough on the client.
 - Vercel: the first CLI deploy built in 41 s; the next three sat in UNKNOWN with no logs and Vercel's status page showed no incident. Cause: commits were authored with an email that isn't on the GitHub account, so GitHub couldn't link them to a user (`author_login: null`), and Vercel's Hobby plan wouldn't deploy them from the private repo. Switched the repo to the RVU email (the one verified on GitHub) and rewrote the 23 commits' author email only: dates and messages are unchanged (diffed before and after). The next push deployed in under a minute.
@@ -271,3 +271,13 @@ The site was rebuilt around one job: enter or import a workload, get a plan you 
 - **Scenario cards** now price exactly what the button switches on, so they include redone calls and drop a model that failed the user's own test.
 - **Docs:** the customer notes say what replaced the features the rebuild removed, and `GTM.md`, `UNIT_ECONOMICS.md` and `METRICS.md` say the site no longer captures leads.
 - **Not done:** estimating vision and OCR tokens from page counts, and running a trace replay inside the tool.
+
+## 26 Dec: checking the rebuilt site against the assignment
+
+- **Put back:** the emailed report, a Meterline call offer above $1,000 a month of savings, price-drop signup under $50, the FAQ, and quotes labelled as mocked. The API routes had survived the rebuild, so this was mostly interface work.
+- **Which saving decides the offer:** the best scenario on the page, not the switches you happen to have on. The example's best is $1,010, so it shows the offer.
+- **Committed capacity** is 20% of what the plan would still pay for models, on its own row after the total. Cache hosting is excluded and it never counts as a saving.
+- **Found on the way:** a second submission from the same person for the same report was dropped as a duplicate, so asking for a call after emailing the report was lost. It now updates the first lead.
+- **Found on the way:** the email quoted the riskiest scenario ($12,125 a year) and linked to a page that said $7,885. Both now use the same-provider figure.
+- **Checked:** both forms were run against the dev server with the in-memory store and no email key. Real delivery through Resend was not tested again.
+- **Not done:** sending the alert when a price changes. Signups are stored; the send is manual.

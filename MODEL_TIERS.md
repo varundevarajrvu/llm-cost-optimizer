@@ -58,6 +58,10 @@ Why the split: the Intelligence Index leans on hard reasoning, agentic and codin
 - **Claude Mythos 5.2** added as preview (limited availability on Anthropic's pricing page) and **Claude Haiku 4.5** as an older small model; neither has a current Artificial Analysis score, so both are judgment.
 - **Mistral 5 Flash and Nano** are Public Preview on Mistral's own model pages: listed as options with a badge, never the default pick.
 
+## Providers with no mid model
+
+DeepSeek sells only two API models (V4 Pro and V4.1 Flash), and Groq self-serves only two (GPT-OSS 120B and 20B); its Llama models are "Contact sales". Both were checked on the providers' own pages on 21 December 2026. Their rows here are a larger and a smaller model with nothing in between, because there is no third one to list.
+
 ## Still judgment (no current score on its page)
 
 GPT-4o, GPT-4o mini and Claude Sonnet 4.6 are legacy models we price as what you use today and never recommend. Claude Mythos 5.2, Claude Haiku 4.5, Gemini 3.5 Flash-Lite, DeepSeek V4 Pro, GPT-OSS 120B and 20B, GLM-5.3 and Qwen3.5 9B keep levels read from their provider docs, linked in the table. Models in this group are listed as options but only picked for you under "cheapest that works", and are then labelled needs testing.

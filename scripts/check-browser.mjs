@@ -202,6 +202,12 @@ const flows = [
       (await page.locator('ol[aria-label^="Three cheapest models for"]').count()) === 2 &&
         (await page.getByRole("list", { name: "Trade-offs" }).count()) === 6,
     );
+    if ((await page.getByLabel("Work email").count()) === 0) {
+      console.log(
+        "SKIPPED the email forms: this build has no SUPABASE_URL (see the top of this file)",
+      );
+      return;
+    }
     const call = page.getByRole("button", { name: "Ask Meterline for a call" });
     check("a large saving offers a Meterline call", await call.isVisible());
     await call.click();

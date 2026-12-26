@@ -13,6 +13,7 @@ flowchart LR
   subgraph "Next.js on Vercel"
     I["/api/intake"]
     P["/api/report"]
+    LD["/api/lead, /api/alerts,<br/>/api/unsubscribe"]
     PR["/r/[id] page + OG image"]
     G[Guards: rate limit,<br/>spend cap, honeypot, Zod]
   end
@@ -22,11 +23,14 @@ flowchart LR
   J --> LB
   LLM[(Small LLM<br/>OpenAI-compatible)]
   DB[(Supabase Postgres<br/>RLS on, no policies)]
+  M[Resend email]
 
   W -- plain English, optional --> I --> G
   I -- one call, strict JSON schema --> LLM
   V -- share, optional --> P -- recompute with same engine --> DB
   PR -- read, strip PII --> DB
+  V -- email, call or price alert, optional --> LD -- lead or signup --> DB
+  LD -- report or confirmation --> M
 ```
 
 ## Data flow: plain English to shared report
@@ -37,6 +41,8 @@ flowchart LR
 4. **Plan.** The browser validates each line with the shared Zod schema and builds the plan locally, so it works with AI off.
 5. **Save/share** (`/api/report`): the server re-validates and **recomputes** everything with the same engine (a client can't store made-up numbers), assigns a random 12-character id, and stores `{lines, result, pricingVersion}`. No contact details are in this record.
 6. **Public page** (`/r/[id]`): loads the report through an allow-list (`toPublicReport`), renders the saved scenarios, and serves a 1200×630 OG image with the savings figure.
+7. **Email the report** (`/api/lead`, optional, after results): honeypot → 5 an hour per IP → Zod. The lead goes to its own table, linked to the report id, and the public page never reads it. A repeat submission that now asks for a call updates the first one. Resend sends the report; if it can't, the lead is still saved and the page shows the link.
+8. **Price-drop signup** (`/api/alerts`, offered when no scenario saves $50 a month): stores the email and model names, and sends a confirmation with a signed one-click unsubscribe link. Nothing yet sends the alert itself when a price changes.
 
 ## The cost engine
 
@@ -52,6 +58,8 @@ Pure functions in `src/engine/`, no I/O. Money is integer micro-dollars: `tokens
 ### The savings plan
 
 `src/engine/plan.ts` wraps the same pricing code with two levers the model comparison doesn't have, and always applies five in this order: response cache, shorter prompts, model, prefix caching, batch. Each stage reprices the whole bill, so savings can't be counted twice. Cache running costs are added back, calls that fail checks and are redone on today's model are charged on every switch and route, and a model whose recorded pass rate is below your requirement is rejected at any price. With the first two off, the plan matches the saved report's scenarios exactly (tested).
+
+The model stage is shown as two rows, "Cheaper model" and "Routing", which sum to it. Meterline's committed capacity comes after the total: 20% (`COMMITTED_DISCOUNT`, an assumption) of what would still be paid for models, excluding cache hosting. It is never added to the saving (tested).
 
 ## The landing scene
 
