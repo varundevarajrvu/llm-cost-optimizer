@@ -6,7 +6,7 @@ import llmiser from "@/data/benchmarks/llmiser.json";
 import llmlingua from "@/data/benchmarks/llmlingua.json";
 import { analyzeLine } from "@/engine/analyze";
 import { buildPlan, DEFAULT_SETTINGS, type LineLevers, NO_CHANGES } from "@/engine/plan";
-import { actionsFor, detailFor, litellmConfig, rankActions } from "@/lib/actions";
+import { actionsFor, detailFor, litellmConfig, rankActions, redoPctText } from "@/lib/actions";
 import { exactCache, readRequests } from "@/lib/exact-cache";
 import { csvCell, planCsv, planJson } from "@/lib/export-plan";
 import { parseCsv } from "@/lib/import-usage";
@@ -118,6 +118,27 @@ describe("actions", () => {
       for (const part of [d.math, d.assumptions, d.test]) expect(part.length).toBeGreaterThan(0);
       expect(d.recipe.code + d.math.join()).not.toMatch(/undefined|NaN/);
     }
+  });
+});
+
+describe("break-even redo rate in the copy", () => {
+  const line = HERO_WORKLOAD[0];
+  const actions = actionsFor(analyzeLine(line), line, all, DEFAULT_SETTINGS);
+  it("is on every model change that saves money, and in both exports", () => {
+    const models = actions.filter((a) => a.lever === "model" && a.aloneMicros > 0);
+    expect(models.length).toBeGreaterThan(0);
+    for (const a of models)
+      expect(detailFor(a, line, all, DEFAULT_SETTINGS).assumptions.join()).toMatch(
+        /still saves money until [\d.]+% of calls have to be redone on /,
+      );
+    const plan = buildPlan(items);
+    const pct = JSON.parse(planJson(plan, DEFAULT_SETTINGS, "v")).lines[0].breakEvenRedoPct;
+    expect(pct).toBeGreaterThan(0);
+    const rows = parseCsv(planCsv(plan));
+    expect(Number(rows[1][rows[0].indexOf("Model change saves until redone %")])).toBe(pct);
+  });
+  it("rounds down, so it never promises more than the plan", () => {
+    expect([49.99, 9.99, 0.04].map(redoPctText)).toEqual(["49%", "9.9%", "less than 0.1%"]);
   });
 });
 

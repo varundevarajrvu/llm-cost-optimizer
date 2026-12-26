@@ -1,5 +1,11 @@
 import { DEFAULT_CATALOG, findModel } from "@/engine/catalog";
-import { type Plan, PLAN_LEVERS, type PlanLever, type PlanSettings } from "@/engine/plan";
+import {
+  breakEvenRedoPct,
+  type Plan,
+  PLAN_LEVERS,
+  type PlanLever,
+  type PlanSettings,
+} from "@/engine/plan";
 
 export const LEVER_NAME: Record<PlanLever, string> = {
   responseCache: "Response cache",
@@ -22,6 +28,12 @@ export function csvCell(v: string | number): string {
   return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
+/** Rounded down to a tenth: a share the change can still absorb. null = no saving to lose. */
+const redoLimit = (p: Plan["lines"][number]) => {
+  const pct = breakEvenRedoPct(p.line, p.levers);
+  return pct === null ? null : Math.floor(pct * 10) / 10;
+};
+
 const strategyText = (p: Plan["lines"][number]) =>
   p.strategy.slices
     .map((s) => {
@@ -42,6 +54,8 @@ export function planCsv(plan: Plan): string {
     ...PLAN_LEVERS.map((k) => `${LEVER_NAME[k]} saving USD`),
     "Planned USD per month",
     "Quality evidence",
+    "Calls redone on today's model %",
+    "Model change saves until redone %",
   ];
   const rows = plan.lines.map((p) => [
     p.line.label,
@@ -56,6 +70,8 @@ export function planCsv(plan: Plan): string {
     p.levers.quality?.candidatePct !== undefined
       ? `${p.levers.quality.candidatePct}% passed (user supplied)`
       : "Not tested",
+    p.strategy.kind === "keep" ? "" : p.levers.escalationPct,
+    redoLimit(p) ?? "",
   ]);
   const lineSum = plan.lines.reduce((s, l) => s + l.plannedMicros, 0);
   // Hosting is charged once for the whole workload, so it gets its own row.
@@ -76,6 +92,8 @@ export function planCsv(plan: Plan): string {
       0,
       Number(usd(fixed)),
       "",
+      "",
+      "",
     ]);
   }
   rows.push([
@@ -88,6 +106,8 @@ export function planCsv(plan: Plan): string {
     Number(usd(plan.currentMicros)),
     ...PLAN_LEVERS.map((k) => Number(usd(plan.savings[k]))),
     Number(usd(plan.plannedMicros)),
+    "",
+    "",
     "",
   ]);
   return [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
@@ -113,6 +133,7 @@ export function planJson(plan: Plan, settings: PlanSettings, pricingVersion: str
         qualityEvidence: p.levers.quality ?? null,
         rejected: p.rejected ?? null,
         plannedModels: p.strategy.slices,
+        breakEvenRedoPct: redoLimit(p),
         stagesUsd: p.stages.map((s) => s / 1e6),
       })),
     },

@@ -2,8 +2,15 @@
 
 import { DEFAULT_CATALOG, findModel } from "@/engine/catalog";
 import { formatUsd } from "@/engine/money";
-import { NO_WHAT_IF, type Plan, type WhatIf } from "@/engine/plan";
-import { actionsFor, rankActions } from "@/lib/actions";
+import {
+  buildPlan,
+  type LinePlan,
+  NO_WHAT_IF,
+  type Plan,
+  type PlanSettings,
+  type WhatIf,
+} from "@/engine/plan";
+import { actionsFor, breakEvenText, rankActions, REDO_LABEL } from "@/lib/actions";
 import { Button, Card, cx, Field, NumberInput } from "../ui";
 import { ActionRow } from "./ActionRow";
 import { ExportBar } from "./ExportBar";
@@ -11,16 +18,14 @@ import { SCENARIO_LEVERS, scenarioOf, type Workspace } from "./state";
 import { Waterfall } from "./Waterfall";
 
 const SCENARIOS = [
-  { id: "safe", bucket: "safe", title: "Keep my models", body: "Caching and batch only" },
+  { id: "safe", title: "Keep my models", body: "Caching and batch only" },
   {
     id: "lowRisk",
-    bucket: "lowRisk",
     title: "Same provider",
     body: "A cheaper model, scored close",
   },
   {
     id: "needsTesting",
-    bucket: "needsTesting",
     title: "Open to anything",
     body: "Needs your own testing",
   },
@@ -76,6 +81,14 @@ function headline(plan: Plan): string {
   return `Stay at ${usd(plan.currentMicros)} a month`;
 }
 
+/** The break-even redo rate, under the model change it belongs to. Printed with the plan. */
+function RedoLimit({ plan, settings }: { plan: LinePlan; settings: PlanSettings }) {
+  const text = breakEvenText(plan.line, plan.levers, settings);
+  return text ? (
+    <span className="mt-1 block max-w-[52ch] text-sm font-normal text-muted">{text}</span>
+  ) : null;
+}
+
 export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled: boolean }) {
   const { plan } = ws;
   if (!plan) {
@@ -93,19 +106,21 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
   }
 
   const scenario = scenarioOf(plan.lines.map((l) => l.levers));
-  const buckets = SCENARIOS.map((s) => {
-    const monthly = plan.lines.reduce((sum, l) => {
-      const b = l.result.buckets;
-      const own =
-        s.bucket === "safe"
-          ? b.safe
-          : s.bucket === "lowRisk"
-            ? (b.lowRisk ?? b.safe)
-            : (b.needsTesting ?? b.lowRisk ?? b.safe);
-      return sum + own.monthlyMicros;
-    }, 0);
-    return { ...s, monthly };
+  const escalation = Math.max(0, ...plan.lines.map((l) => l.levers.escalationPct));
+  // What each button switches on, redone calls and test results included.
+  const pick = (id: keyof typeof SCENARIO_LEVERS) => ({
+    ...SCENARIO_LEVERS[id],
+    hitPct: 0,
+    trimTokens: 0,
+    escalationPct: escalation,
   });
+  const buckets = SCENARIOS.map((s) => ({
+    ...s,
+    monthly: buildPlan(
+      plan.lines.map((l) => ({ line: l.line, levers: { ...l.levers, ...pick(s.id) } })),
+      ws.settings,
+    ).plannedMicros,
+  }));
 
   const actions = rankActions(
     plan.lines.flatMap((l) => actionsFor(l.result, l.line, l.levers, ws.settings)),
@@ -117,8 +132,6 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
   const tested = plan.lines.filter(
     (l) => l.strategy.kind !== "keep" && l.levers.quality?.candidatePct !== undefined,
   ).length;
-  const routed = plan.lines.filter((l) => l.strategy.kind === "route");
-  const escalation = routed[0]?.levers.escalationPct ?? 0;
   const { whatIf } = ws;
   const scaled = Object.values(whatIf).some((v) => v !== 100);
   const setWhat = (patch: Partial<WhatIf>) => ws.setWhatIf({ ...whatIf, ...patch });
@@ -141,7 +154,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
           ws.setLever(
             a.lineId,
             a.lever === "model"
-              ? { model: on ? a.on.model : { kind: "keep" } }
+              ? { model: on ? a.on.model : { kind: "keep" }, escalationPct: escalation }
               : a.lever === "trim"
                 ? { trimTokens: on ? a.on.trimTokens : 0 }
                 : a.lever === "responseCache"
@@ -199,7 +212,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
             key={s.id}
             type="button"
             aria-pressed={scenario === s.id}
-            onClick={() => ws.setAll({ ...SCENARIO_LEVERS[s.id], hitPct: 0, trimTokens: 0 })}
+            onClick={() => ws.setAll(pick(s.id))}
             className={cx(
               "flex items-center justify-between gap-3 rounded-control border bg-surface px-4 py-3 text-left sm:flex-col sm:items-start",
               scenario === s.id
@@ -312,17 +325,22 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
                 format={per}
                 onChange={(n) => setWhat({ outputPct: n })}
               />
-              {routed.length > 0 && (
-                <Slider
-                  label="Routed requests that have to be redone"
-                  value={escalation}
-                  min={0}
-                  max={60}
-                  format={(n) => `${n}%`}
-                  onChange={(n) =>
-                    routed.forEach((l) => ws.setLever(l.line.id, { escalationPct: n }))
-                  }
-                />
+              {changed > 0 && (
+                <div>
+                  <Slider
+                    label={REDO_LABEL}
+                    value={escalation}
+                    min={0}
+                    max={100}
+                    step={1}
+                    format={(n) => `${n}%`}
+                    onChange={(n) => ws.setAll({ escalationPct: n })}
+                  />
+                  <p className="mt-1 text-sm text-muted">
+                    Malformed JSON, schema failures, low-confidence answers sent to a stronger
+                    model. Measure it on a sample of your own traffic; 0% means none are redone.
+                  </p>
+                </div>
               )}
             </div>
           </Card>
@@ -372,6 +390,7 @@ export function PlanStep({ ws, sharingEnabled }: { ws: Workspace; sharingEnabled
                             )
                             .join(" + ")}`}
                       </span>
+                      <RedoLimit plan={l} settings={ws.settings} />
                       {l.result.warnings.map((w) => (
                         <span
                           key={w}

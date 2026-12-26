@@ -49,7 +49,10 @@ export interface LineLevers {
   model: ModelChoice;
   prefixCache: boolean;
   batch: boolean;
-  /** Share of routed requests that come back and are run again on today's model, 0–100. */
+  /**
+   * Share of the requests sent to a new model that fail checks and run again on today's model,
+   * 0–100. Applies to a switch and to the routed share alike.
+   */
   escalationPct: number;
   quality?: QualityEvidence;
 }
@@ -125,7 +128,7 @@ function strategyFor(result: LineResult, line: WorkloadLine, choice: ModelChoice
   }
 }
 
-/** Routed requests that fail and are repeated on today's model: a real cost of routing. */
+/** Requests the new model gets wrong are repeated on today's model: a real cost of changing. */
 function escalationMicros(
   catalog: Catalog,
   line: WorkloadLine,
@@ -133,8 +136,10 @@ function escalationMicros(
   pct: number,
   flags: { optInCaching: boolean; batch: boolean },
 ): number {
-  if (strategy.kind !== "route" || pct <= 0) return 0;
-  const requests = line.requestsPerMonth * strategy.slices[1].share * (pct / 100);
+  if (strategy.kind === "keep" || pct <= 0) return 0;
+  // A switch sends everything to the new model; a route only its second slice.
+  const share = strategy.kind === "route" ? strategy.slices[1].share : 1;
+  const requests = line.requestsPerMonth * share * (Math.min(100, pct) / 100);
   return strategyCostMicros(
     catalog,
     { ...line, requestsPerMonth: requests },
@@ -230,6 +235,34 @@ export function buildPlan(
     plannedMicros,
     savedMicros: stages[0] - plannedMicros,
   };
+}
+
+/**
+ * Share of calls sent to the new model that can be redone on today's model before the line's
+ * model change stops saving money, 0–100. null = the change saves nothing to begin with.
+ * Solved on the plan's own stage costs, because redone calls hit the cache at a different rate
+ * than the full traffic does, so the cost isn't a straight line.
+ */
+export function breakEvenRedoPct(
+  line: WorkloadLine,
+  levers: LineLevers,
+  settings: PlanSettings = DEFAULT_SETTINGS,
+  catalog: Catalog = DEFAULT_CATALOG,
+): number | null {
+  const plan = planLine(line, { ...levers, escalationPct: 0 }, settings, catalog);
+  const saving = plan.savings.model;
+  if (plan.strategy.kind === "keep" || saving <= 0) return null;
+  const reached = trimLine({ ...line, requestsPerMonth: plan.modelRequests }, levers.trimTokens);
+  const redone = (pct: number) => escalationMicros(catalog, reached, plan.strategy, pct, NO_LEVERS);
+  if (redone(100) <= saving) return 100;
+  let low = 0;
+  let high = 100;
+  for (let i = 0; i < 50; i++) {
+    const mid = (low + high) / 2;
+    if (redone(mid) <= saving) low = mid;
+    else high = mid;
+  }
+  return low;
 }
 
 // ── Baseline breakdown ──────────────────────────────────────────────────────────────────────

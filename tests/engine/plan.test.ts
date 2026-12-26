@@ -3,11 +3,12 @@ import { HERO_WORKLOAD } from "@/content/examples";
 import { PRESETS } from "@/content/presets";
 import { analyzeWorkload } from "@/engine/analyze";
 import { makeCatalog } from "@/engine/catalog";
-import { currentCostMicros } from "@/engine/cost";
+import { currentCostMicros, strategyCostMicros } from "@/engine/cost";
 import { DEFAULT_CATALOG } from "@/engine/catalog";
 import { gpuBreakEven } from "@/engine/gpu";
 import {
   breakEvenHitPct,
+  breakEvenRedoPct,
   buildPlan,
   type LineLevers,
   NO_CHANGES,
@@ -172,6 +173,96 @@ describe("honest edges", () => {
   it("scales a workload and keeps whole tokens", () => {
     const s = scaleLine(line, { volumePct: 150, inputPct: 33, outputPct: 0 });
     expect([s.requestsPerMonth, s.avgInputTokens, s.avgOutputTokens]).toEqual([150_000, 660, 1]);
+  });
+});
+
+describe("redone calls", () => {
+  const toB: LineLevers = { ...NO_CHANGES, model: { kind: "model", modelId: "B" } };
+  const auto = HERO_WORKLOAD[0];
+
+  it("changes nothing at 0%", () => {
+    for (const l of HERO_WORKLOAD)
+      for (const kind of ["keep", "lowRisk", "needsTesting"] as const) {
+        const on: LineLevers = { ...NO_CHANGES, batch: true, model: { kind } };
+        expect(planLine(l, { ...on, escalationPct: 0 }).plannedMicros).toBe(
+          strategyCostMicros(DEFAULT_CATALOG, l, planLine(l, on).strategy, {
+            optInCaching: false,
+            batch: true,
+          }),
+        );
+      }
+  });
+
+  it("charges a switch today's price for the redone share", () => {
+    // A costs $800, B $400. 10% redone on A adds $80: 400 + 80 = 480.
+    const p = planLine(line, { ...toB, escalationPct: 10 }, undefined, AB);
+    expect(usd(p.plannedMicros)).toBe(480);
+    expect(usd(p.savings.model)).toBe(320);
+  });
+
+  it("charges a route only for the share it sends to the new model", () => {
+    const route: WorkloadLine = {
+      ...HERO_WORKLOAD[0],
+      modelId: "deepseek-flash",
+      avgOutputTokens: 800,
+      taskType: "chat",
+      quality: "good_enough",
+      prefixPct: 0,
+    };
+    const on: LineLevers = { ...NO_CHANGES, model: { kind: "needsTesting" } };
+    const clean = planLine(route, on);
+    expect(clean.strategy.kind).toBe("route");
+    const added = planLine(route, { ...on, escalationPct: 40 }).plannedMicros - clean.plannedMicros;
+    const share = clean.strategy.slices[1].share;
+    expect(Math.abs(added - clean.currentMicros * share * 0.4)).toBeLessThanOrEqual(1);
+  });
+
+  it("breaks even where the saving reaches zero, and shows the loss beyond it", () => {
+    // B saves $400 of A's $800, so half the calls can be redone.
+    expect(breakEvenRedoPct(line, toB, undefined, AB)).toBeCloseTo(50, 6);
+    // The same with a real catalog, trimming and a response cache in the way.
+    const real: LineLevers = {
+      ...NO_CHANGES,
+      hitPct: 15,
+      trimTokens: 100,
+      model: { kind: "lowRisk" },
+    };
+    for (const [l, levers, cat] of [
+      [line, toB, AB],
+      [auto, real, DEFAULT_CATALOG],
+    ] as const) {
+      const pct = breakEvenRedoPct(l, levers, undefined, cat)!;
+      const at = (n: number) => planLine(l, { ...levers, escalationPct: n }, undefined, cat);
+      expect(at(pct).strategy.kind).toBe("switch");
+      expect(Math.abs(at(pct).savings.model)).toBeLessThanOrEqual(10_000); // one cent
+      expect(at(pct - 1).savings.model).toBeGreaterThan(0);
+      expect(at(pct + 1).savings.model).toBeLessThan(0);
+    }
+  });
+
+  it("has no break-even when the model stays or the change saves nothing", () => {
+    expect(breakEvenRedoPct(line, NO_CHANGES, undefined, AB)).toBeNull();
+    const toA: LineLevers = { ...NO_CHANGES, model: { kind: "model", modelId: "A" } };
+    expect(breakEvenRedoPct({ ...line, modelId: "B" }, toA, undefined, AB)).toBeNull();
+  });
+
+  it("savings still sum exactly", () => {
+    for (const escalationPct of [1, 33, 100]) {
+      const p = buildPlan(
+        HERO_WORKLOAD.map((l) => ({
+          line: l,
+          levers: {
+            ...NO_CHANGES,
+            prefixCache: true,
+            batch: true,
+            model: { kind: "lowRisk" },
+            escalationPct,
+          },
+        })),
+      );
+      expect(p.lines.some((l) => l.strategy.kind === "switch")).toBe(true);
+      expect(PLAN_LEVERS.reduce((s, k) => s + p.savings[k], 0)).toBe(p.savedMicros);
+    }
   });
 });
 

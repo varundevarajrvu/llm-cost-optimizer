@@ -1,6 +1,7 @@
 import { DEFAULT_CATALOG, findModel } from "@/engine/catalog";
 import { cacheEligibility, prefixTokens } from "@/engine/cost";
 import {
+  breakEvenRedoPct,
   buildPlan,
   type LineLevers,
   NO_CHANGES,
@@ -95,7 +96,7 @@ export function actionsFor(
         evidence: levers.quality?.candidatePct === undefined ? "estimated" : "validated",
         effort: 2,
         title: `Move from ${name(line.modelId)} to ${name(id)}`,
-        on: { model: { kind: "lowRisk" } },
+        on: { model: { kind: "lowRisk" }, escalationPct: levers.escalationPct },
         active: levers.model.kind === "lowRisk",
         targetId: id,
       }),
@@ -163,6 +164,22 @@ export function rankActions(actions: Action[]): Action[] {
 
 const usd4 = (n: number) => `$${n < 0.01 ? n.toPrecision(3) : n.toFixed(4)}`;
 
+/** A break-even share, rounded down so the sentence never promises more than the plan shows. */
+export const redoPctText = (pct: number) =>
+  pct < 0.1 ? "less than 0.1%" : `${Math.floor(pct * (pct < 10 ? 10 : 1)) / (pct < 10 ? 10 : 1)}%`;
+
+/** How many redone calls a line's model change can absorb, or null when it saves nothing. */
+export function breakEvenText(
+  line: WorkloadLine,
+  levers: LineLevers,
+  settings: PlanSettings,
+): string | null {
+  const pct = breakEvenRedoPct(line, levers, settings);
+  return pct === null
+    ? null
+    : `This change still saves money until ${redoPctText(pct)} of calls have to be redone on ${name(line.modelId)}.`;
+}
+
 export interface ActionDetail {
   math: string[];
   assumptions: string[];
@@ -188,6 +205,9 @@ const LITELLM_KEY: Record<string, string> = {
   groq: "GROQ_API_KEY",
   together: "TOGETHERAI_API_KEY",
 };
+
+/** The what-if slider's name, quoted wherever the copy sends people to it. */
+export const REDO_LABEL = "Calls that fail checks and are redone on today’s model";
 
 /** YAML double-quoted string: safe for any label the user typed. */
 const yaml = (s: string) => JSON.stringify(s);
@@ -319,6 +339,11 @@ export function detailFor(
       const route = only.strategy.kind === "route";
       const from = DEFAULT_CATALOG.indexOf(today.modelId);
       const to = DEFAULT_CATALOG.indexOf(target.modelId);
+      const breakEven = breakEvenText(
+        line,
+        { ...levers, model: action.on.model!, quality: undefined },
+        settings,
+      );
       return {
         math: [
           ...base,
@@ -335,13 +360,10 @@ export function detailFor(
           ...(target.provider !== today.provider
             ? ["Another provider counts tokens differently, often by 10–30%."]
             : []),
-          ...(route
-            ? [
-                levers.escalationPct > 0
-                  ? `${levers.escalationPct}% of easy requests come back and run again on ${today.displayName}.`
-                  : "No routed request has to be repeated. Raise the retry slider to test that.",
-              ]
-            : []),
+          levers.escalationPct > 0
+            ? `${levers.escalationPct}% of ${route ? "routed calls" : "calls"} fail checks and run again on ${today.displayName}.`
+            : `No ${route ? "routed call" : "call"} has to be redone. Raise the “${REDO_LABEL}” slider to test that.`,
+          ...(breakEven ? [breakEven] : []),
         ],
         test: [
           "Take 100 or more real requests, including your hardest ones.",
